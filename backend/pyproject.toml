@@ -39,6 +39,7 @@ packages = ["src/causaltwin"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["slow: real-scenario checks (~30 s)"]
 
 [tool.ruff]
 line-length = 110

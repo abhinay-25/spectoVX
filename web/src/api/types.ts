@@ -475,6 +475,12 @@ export interface components {
              * @default []
              */
             alt_lags: number[];
+            /**
+             * Origin
+             * @default discovered
+             * @enum {string}
+             */
+            origin: "discovered" | "knowledge" | "definition";
         };
         /** ErrorBody */
         ErrorBody: {

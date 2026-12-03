@@ -76,6 +76,8 @@ class CloudCheckoutSim(StructuralSimulator):
             # optional "evening config" the team applies before the peak: (step, ttl, pool, payment)
             "config_at": -1,
             "config": (300.0, 40.0, 5.0),
+            # how often humans retune config in history (1.0 = baseline rates below)
+            "retune_rate": 1.0,
         }
 
     def _params_state(self) -> dict:
@@ -150,7 +152,7 @@ class CloudCheckoutSim(StructuralSimulator):
         humans = t < self.p["operators_until"]
         # change freeze before the peak: no random retunes after the evening config is applied
         retunes = humans and (self.p["config_at"] < 0 or t < self.p["config_at"])
-        if retunes and u[4] < 1 / 900:
+        if retunes and u[4] < self.p["retune_rate"] / 900:
             new += int(np.floor(z[2] * 3))
         reps = self.set("web_replicas", t, float(min(max(round(new), 2), 30)))
 
@@ -158,7 +160,7 @@ class CloudCheckoutSim(StructuralSimulator):
         cpu = self.set("web_cpu_pct", t, min(max(cpu, 3.0), 100.0))
 
         # cache: operators occasionally retune TTL
-        if retunes and u[5] < 1 / 500:
+        if retunes and u[5] < self.p["retune_rate"] / 500:
             self.p["ttl"] = float(self.rng_choice([60, 120, 300, 600], u[6]))
         ttl = self.set("cache_ttl_s", t, self.p["ttl"])
         hit = 0.95 * (1 - math.exp(-g("cache_ttl_s", t - 1, ttl) / 200.0))
@@ -171,7 +173,7 @@ class CloudCheckoutSim(StructuralSimulator):
         pool = g("db_pool_size", t - 1, self.p["pool_base"])
         if t == self.p["config_at"]:
             pool = self.p["pool_base"]
-        if retunes and u[7] < 1 / 450:
+        if retunes and u[7] < self.p["retune_rate"] / 450:
             self.p["pool_base"] = float(self.rng_choice([20, 30, 40, 60, 80], u[6]))
             pool = self.p["pool_base"]
         db3 = g("db_latency_ms", t - 3, 30.0)
@@ -193,7 +195,7 @@ class CloudCheckoutSim(StructuralSimulator):
         pr = g("payment_replicas", t - 1, self.p["pay_base"])
         if t == self.p["config_at"]:
             pr = self.p["pay_base"]
-        if retunes and u[9] < 1 / 350:
+        if retunes and u[9] < self.p["retune_rate"] / 350:
             self.p["pay_base"] = float(self.rng_choice([3, 4, 5, 6, 7], u[6]))
             pr = self.p["pay_base"]
         pay3 = g("payment_latency_ms", t - 3, 150.0)
@@ -260,18 +262,25 @@ class CloudCheckoutSim(StructuralSimulator):
 
 
 # ---- scenarios ------------------------------------------------------------------------------------
+# 7 days of history: with 3 days, rarely-changed levers (replica counts) were not identifiable on 2 of 3
+# seeds; with 7 days the payment lever is found on all tested seeds (measured 3 Dec, see DECISIONS.md).
+HISTORY_STEPS = 7 * 1440
+N_HISTORY_FAULTS = 15
 SCENARIOS: dict[str, Scenario] = {
     s.id: s
     for s in [
         Scenario("payment_slowdown_dinner", "Payment slowdown at dinner rush",
                  "The payment provider degrades at 20:00 on the busiest evening.",
-                 "payment_provider_slowdown", seed=7, start_minute_of_day=20 * 60 - 10),
+                 "payment_provider_slowdown", seed=7, start_minute_of_day=20 * 60 - 10,
+                 history_steps=HISTORY_STEPS, n_history_faults=N_HISTORY_FAULTS),
         Scenario("bad_deploy", "Bad deploy before dinner",
                  "A deploy ships a slow query at 19:30; DB latency climbs three minutes later.",
-                 "bad_deploy_query", seed=11, start_minute_of_day=19 * 60 + 20),
+                 "bad_deploy_query", seed=11, start_minute_of_day=19 * 60 + 20,
+                 history_steps=HISTORY_STEPS, n_history_faults=N_HISTORY_FAULTS),
         Scenario("cache_storm", "Cache flush storm",
                  "A misconfigured job flushes the cache every 8 minutes during the evening peak.",
-                 "cache_flush_storm", seed=23, start_minute_of_day=20 * 60 + 20),
+                 "cache_flush_storm", seed=23, start_minute_of_day=20 * 60 + 20,
+                 history_steps=HISTORY_STEPS, n_history_faults=N_HISTORY_FAULTS),
     ]
 }
 

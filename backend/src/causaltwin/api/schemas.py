@@ -75,6 +75,7 @@ class Edge(_M):
     n_boot: int = Field(ge=0)
     p_value: float | None = None
     alt_lags: list[int] = []
+    origin: Literal["discovered", "knowledge", "definition"] = "discovered"
 
 
 class Node(_M):

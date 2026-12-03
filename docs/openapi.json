@@ -1453,6 +1453,16 @@
             "type": "array",
             "title": "Alt Lags",
             "default": []
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "discovered",
+              "knowledge",
+              "definition"
+            ],
+            "title": "Origin",
+            "default": "discovered"
           }
         },
         "additionalProperties": false,

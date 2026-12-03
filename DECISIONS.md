@@ -24,3 +24,9 @@
 - 2026-12-03 — Did not tune the sim to force the reactive-operator trap after measuring it is weak (corr -0.10); kept realistic behaviour.
 - 2026-12-03 — Risk after an intervention is measured from step t+settle (settle = shortest causal lag on the path + 1, default 2) to t+horizon: minutes before a fix can physically act are not counted against it. Risk before uses the same window for a fair comparison.
 - 2026-12-03 — Web TS types generated with 'pnpm dlx openapi-typescript@7 + typescript@5' because openapi-typescript needs the TS 5 compiler API (TS 7 removed it). App itself stays on TS 7.
+- 2026-12-03 — Discovery config: PCMCI+ ParCorr, alpha 0.001, min |partial corr| 0.05, auto log transform for positive skewed vars (skew > 0.75), tau_max 5.
+- 2026-12-03 — Spec rules.tiers: optional same-step ordering (demand/config -> resources -> latency -> user-facing). Without it PCMCI+ left key same-minute links as conflicts (x-x).
+- 2026-12-03 — History 7 days (was 3): with 3 days the payment lever was missed on 2 of 3 seeds; with 7 days found on all 3.
+- 2026-12-03 — Two knowledge edges in the cloud spec (db_pool_size -> db_latency_ms, cache_hit_rate -> db_latency_ms): not identifiable from observational data after 5 attempts; strength measured from data; labelled origin=knowledge; excluded from scores.
+- 2026-12-03 — Tried and rejected: RobustParCorr (worse), boosting lever check (fails null tests), stress-regime masking (no gain), 3x more config changes (worse).
+- 2026-12-03 — Scores reported as strict (direct link) and ancestral precision (source truly affects target). Bootstrap: blocks of 360 steps, seams masked for tau_max.

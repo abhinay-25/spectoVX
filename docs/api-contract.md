@@ -40,7 +40,8 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 ```ts
 type EdgeKind = "causal" | "correlation_only" | "hidden_confounder" | "undirected";
 interface Edge { id: string; source: string; target: string; lag: number; kind: EdgeKind;
-  strength: number; stability: number; /* 0..1 */ n_boot: number; p_value: number | null; alt_lags: number[]; }
+  strength: number; stability: number; /* 0..1 */ n_boot: number; p_value: number | null; alt_lags: number[];
+  origin: "discovered" | "knowledge" | "definition"; /* knowledge = spec required_edges; definition = failure rule */ }
 interface CausalGraph { system_id: string; rev: number; created_at: string;
   data_window: { start: string; end: string; n_steps: number };
   nodes: { id: string; label: string; role: "measured"|"controllable"|"exogenous"|"failure"|"hidden"|"event"; unit: string }[];

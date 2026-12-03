@@ -5,103 +5,103 @@
   "risk_trace": [
     {
       "t": 0,
-      "value": 0.874
+      "value": 0.728
     },
     {
       "t": 3,
-      "value": 0.825
+      "value": 0.765
     },
     {
       "t": 6,
-      "value": 0.835
+      "value": 0.752
     },
     {
       "t": 9,
-      "value": 0.814
+      "value": 0.821
     },
     {
       "t": 12,
-      "value": 0.832
+      "value": 0.78
     },
     {
       "t": 15,
-      "value": 0.917
+      "value": 0.818
     },
     {
       "t": 18,
-      "value": 0.826
+      "value": 0.812
     },
     {
       "t": 21,
-      "value": 0.837
+      "value": 0.899
     },
     {
       "t": 24,
-      "value": 0.833
+      "value": 0.806
     },
     {
       "t": 27,
-      "value": 0.773
+      "value": 0.841
     },
     {
       "t": 30,
-      "value": 0.825
+      "value": 0.839
     },
     {
       "t": 33,
-      "value": 0.77
+      "value": 0.785
     },
     {
       "t": 36,
-      "value": 0.838
+      "value": 0.709
     },
     {
       "t": 39,
-      "value": 0.838
+      "value": 0.771
     },
     {
       "t": 42,
-      "value": 0.743
+      "value": 0.805
     },
     {
       "t": 45,
-      "value": 0.797
+      "value": 0.833
     },
     {
       "t": 48,
-      "value": 0.761
+      "value": 0.785
     },
     {
       "t": 51,
-      "value": 0.753
+      "value": 0.784
     },
     {
       "t": 54,
-      "value": 0.798
+      "value": 0.854
     },
     {
       "t": 57,
-      "value": 0.756
+      "value": 0.792
     },
     {
       "t": 60,
-      "value": 0.815
+      "value": 0.811
     },
     {
       "t": 63,
-      "value": 0.746
-    },
-    {
-      "t": 66,
       "value": 0.823
     },
     {
+      "t": 66,
+      "value": 0.769
+    },
+    {
       "t": 69,
-      "value": 0.817
+      "value": 0.777
     }
   ],
-  "failure_steps_before": 42,
-  "failure_steps_after": 41,
+  "failure_steps_before": 47,
+  "failure_steps_after": 44,
   "cost": 0.571,
   "confidence_update": [
     {

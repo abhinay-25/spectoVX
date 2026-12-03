@@ -13,7 +13,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T01 | System spec schema + cloud spec | must | done | 22 spec tests incl. property test + PCMCI link-assumption run |
 | T02 | Simulator engine + cloud checkout domain | must | done | 24 sim tests; 3 scenarios fail cleanly; traps verified |
 | T03 | API contract + fixtures (unblocks web) | must | done | 17 routes; TS types generated; 16 contract tests |
-| T04 | Causal discovery + confidence + ground-truth scoring | must | todo | |
+| T04 | Causal discovery + confidence + ground-truth scoring | must | done | strict F1 0.60 (target 0.75 NOT met), ancestral precision 0.91; demo lever found |
 | T05 | Structural model + what-if (do) simulation | must | todo | |
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | todo | |
 | T07 | Minimum-cost fix recommender + abstain | must | todo | |
@@ -48,18 +48,22 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-03 22:05 IST
-- Task: T03
-- Done: api/schemas.py (all contract models), api/contract_app.py (17 routes), docs/openapi.json, web/src/api/types.ts
-  (generated with an isolated TypeScript 5 because openapi-typescript does not support TS 7), fixtures generated from the
-  real simulator where possible (stream, what-if bands, verify) and marked _fixture, contract tests incl. doc/route sync.
+- Date/time: 2026-12-03 21:30 IST
+- Task: T04
+- Done: engine/ingest.py (align, gaps, events, auto log transform, warnings), engine/discovery.py (PCMCI+ ParCorr with spec
+  link assumptions incl. same-step tiers and knowledge edges, one edge per pair, undirected kept, correlation look-alikes,
+  failure definition edges), engine/confidence.py (block bootstrap with masked seams, joblib, disk cache),
+  evaluate/truth_score.py (strict + ancestral precision, SHD, CLI). Spec gained rules.tiers. History now 7 days.
 - Half-done: none.
-- Next exact step: T04 causal discovery + confidence (engine session). Web session can start T10 now.
-- Files touched: backend/src/causaltwin/api/*, backend/tests/test_contract.py, scripts/*, fixtures/*, docs/api-contract.md, docs/openapi.json, web/src/api/types.ts, web/package.json
-- Test output summary: backend 65 passed; ruff clean; web typecheck OK.
+- Next exact step: T05 structural model + what-if.
+- Files touched: engine/{ingest,discovery,confidence,spec}.py, evaluate/truth_score.py, specs/cloud_checkout.yaml, sim (7-day history), api/schemas.py (edge origin), tests.
+- Test output summary: 79 passed (incl. slow demo-quality test), ruff clean, deterministic across hash seeds.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
+- T04 target strict F1 >= 0.75 NOT met: strict P 0.55 / R 0.67 / F1 0.60. Most "extra" edges are real indirect effects (ancestral precision 0.91). Report both numbers honestly in README/deck.
+- DB pool -> DB latency and cache hit -> DB latency are not identifiable from this observational data (tried log transform, tiers, rank test, nonlinear lever check, regime masking, more history). They are given as spec knowledge edges, labelled in the UI, excluded from scores.
+- Bootstrap is slow on 2 cores (20 runs ~ 4 min). Precompute + cache for the demo; scoreboard must reuse graphs.
 - Docker build not tested in the cloud workspace (no Docker there). Test on the human's machine or in deploy.
 
 ## Real results (only numbers produced by code that ran)
@@ -69,4 +73,6 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
 | Failure share after fault: payment / bad deploy / cache storm | 37.5% / 60.8% / 48.3% | python -m causaltwin.sim.domains.cloud_checkout --scenario <id> --out x.csv |
 | Payment scenario, true sim, 70 min after fix | causal fix (payment replicas → 9): 42 → 1 failing min; ML-style fix (web replicas +8): 42 → 41 | scripts/make_fixtures.py (verify_*.json) |
 | Payment scenario risk (15 min, after 2 min settle), true sim 30 rollouts | none 1.00, payment fix 0.03, web fix 1.00 | scripts/make_fixtures.py |
+| Discovery on demo history (7 days, 10080 x 15) | 20 s; strict P 0.545 R 0.667 F1 0.60 SHD 15; ancestral precision 0.909 | python -m causaltwin.evaluate.truth_score |
+| Bootstrap 20 resamples (2 cores) | 233 s; overall stability 0.857 | python -m causaltwin.evaluate.truth_score --n-boot 20 |
 | Right vs wrong fix (payment) | do(payment_replicas=10) ≤ 2 failing steps; do(web_replicas=30) no improvement | test_right_fix_prevents_failure_and_wrong_fix_does_not |

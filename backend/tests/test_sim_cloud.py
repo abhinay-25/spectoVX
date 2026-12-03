@@ -67,11 +67,11 @@ def test_physical_sanity(seed):
     assert np.isfinite(df.to_numpy(dtype=float)).all()
 
 
-def test_speed_three_days_under_two_seconds():
+def test_speed_seven_days_under_four_seconds():
     sim, sc, _ = build_scenario("payment_slowdown_dinner")
     t0 = time.perf_counter()
     sim.run_until(sc.history_steps)
-    assert time.perf_counter() - t0 < 2.0
+    assert time.perf_counter() - t0 < 4.0
 
 
 def test_snapshot_restore_is_exact(payment):

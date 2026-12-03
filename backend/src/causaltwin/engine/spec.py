@@ -115,6 +115,10 @@ class Rules(_Strict):
     forbidden_edges: list[EdgeRule] = []
     required_edges: list[EdgeRule] = []
     max_lag: int = 6
+    # Optional tiered background knowledge for SAME-STEP effects: a node may cause another node within the
+    # same time step only if its tier is <= the other's. Lagged effects (feedback over time) are unrestricted.
+    # Nodes not listed are unconstrained.
+    tiers: list[list[str]] = []
 
     @field_validator("max_lag")
     @classmethod
@@ -159,6 +163,14 @@ class SystemSpec(_Strict):
                         raise ValueError(f"rules.{kind} references unknown id '{end}'.")
                 if e.lag is not None and e.lag > self.rules.max_lag:
                     raise ValueError(f"rules.{kind} edge {e.source}->{e.target} has lag {e.lag} > max_lag.")
+        seen_tier: set[str] = set()
+        for k, tier in enumerate(self.rules.tiers):
+            for node in tier:
+                if node not in all_ids:
+                    raise ValueError(f"rules.tiers[{k}] references unknown id '{node}'.")
+                if node in seen_tier:
+                    raise ValueError(f"'{node}' appears in more than one tier. Each node belongs to one tier.")
+                seen_tier.add(node)
         if not any(v.role == "controllable" for v in self.variables):
             raise ValueError("no controllable variables. The engine needs at least one lever it may recommend.")
         return self
@@ -202,6 +214,16 @@ class SystemSpec(_Strict):
             v.id == node_id and v.role == "exogenous" for v in self.variables
         )
 
+    def tier_of(self, node_id: str) -> int | None:
+        for k, tier in enumerate(self.rules.tiers):
+            if node_id in tier:
+                return k
+        return None
+
+    def may_cause_same_step(self, src: str, tgt: str) -> bool:
+        a, b = self.tier_of(src), self.tier_of(tgt)
+        return a is None or b is None or a <= b
+
     def may_cause(self, src: str, tgt: str) -> bool:
         """Structural permission from roles alone (before forbidden-edge rules)."""
         if src == tgt:
@@ -232,6 +254,8 @@ class SystemSpec(_Strict):
 
         def allowed(src: str, tgt: str, lag: int) -> bool:
             if not self.may_cause(src, tgt):
+                return False
+            if lag == 0 and not self.may_cause_same_step(src, tgt):
                 return False
             return (src, tgt, None) not in forbidden and (src, tgt, lag) not in forbidden
 

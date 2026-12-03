@@ -91,5 +91,18 @@ rules:
   exogenous_have_no_parents: true
   forbidden_edges:
     - { source: p99_latency_ms, target: traffic_rps }
-  required_edges: []
+  # Engineering facts the team is sure of. The engine keeps these links and measures their size and
+  # confidence from data; they are shown as "from your knowledge" and excluded from discovery scores.
+  required_edges:
+    - { source: db_pool_size, target: db_latency_ms, lag: 1 }
+    - { source: cache_hit_rate, target: db_latency_ms, lag: 1 }
   max_lag: 5
+  # Within the same minute, effects flow from demand and config, through resources, to user-facing metrics.
+  # Reactions in the other direction (on-call scaling, autoscaling) happen minutes later and stay allowed.
+  tiers:
+    - [traffic_rps, deploy, cache_flush, campaign_start, provider_degradation]
+    - [web_replicas, payment_replicas, db_pool_size, cache_ttl_s]
+    - [web_cpu_pct, cache_hit_rate]
+    - [db_latency_ms, payment_latency_ms]
+    - [p99_latency_ms]
+    - [error_rate_pct]
