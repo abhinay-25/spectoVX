@@ -1,0 +1,171 @@
+"""Generalisation test: the unchanged engine on systems invented at random (never designed by us).
+
+For each random system: discovery is scored against the exact ground truth, then an incident is injected and both
+the causal engine and the ML baseline get one recommendation, verified in the true system over the next hour.
+A lever counts as effective if, tried alone, it avoids at least half the failing minutes. When no lever is
+effective, the right answer is to abstain or to mitigate, and we score that separately.
+
+Run: uv run python -m causaltwin.evaluate.generalization --n 30 --seed 1000
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+from joblib import Parallel, delayed
+
+from causaltwin.engine.baseline import fit_baseline
+from causaltwin.engine.discovery import discover
+from causaltwin.engine.ingest import prepare
+from causaltwin.engine.recommend import Recommender
+from causaltwin.engine.scm import StructuralModel
+from causaltwin.evaluate.truth_score import score
+from causaltwin.evaluate.verify import effective_levers, outcome
+from causaltwin.sim.domains.random_system import random_system
+
+PAGE_DELAY = 8
+
+
+@dataclass
+class SystemResult:
+    seed: int
+    n_vars: int
+    precision: float
+    recall: float
+    ancestral_precision: float
+    failing_no_action: int
+    effective: list[str]
+    causal_lever: list[str]
+    causal_reduction: float
+    causal_abstained: bool
+    ml_lever: list[str]
+    ml_reduction: float
+    seconds: float
+
+
+def one(seed: int) -> SystemResult | None:
+    t0 = time.perf_counter()
+    sim, _sc, fs = random_system(seed)
+    now = fs + PAGE_DELAY
+    sim.run_until(now)
+    good, base = effective_levers(sim, now)
+    if base < 10:
+        return None
+    prep = prepare(sim.spec, sim.history())
+    g = discover(sim.spec, prep=prep)
+    s = score(g, sim.truth())
+    rec = Recommender(StructuralModel(sim.spec, prep, g).fit(), g).recommend(0.2)
+    c_lever, c_red = [], 0.0
+    if rec.options:
+        ch = {k: v[1] for k, v in rec.options[0].changes.items()}
+        c_lever, c_red = list(ch), outcome(sim, now, ch).reduction
+    m_lever, m_red = [], 0.0
+    try:
+        b = fit_baseline(sim.spec, prep)
+        if b.naive_fix and b.naive_fix.to_value != b.naive_fix.from_value:
+            m_lever = [b.naive_fix.var]
+            m_red = outcome(sim, now, {b.naive_fix.var: b.naive_fix.to_value}).reduction
+    except ValueError:
+        pass
+    return SystemResult(seed, len(sim.spec.variables), s.precision, s.recall, s.ancestral_precision, base,
+                        sorted(good), c_lever, round(c_red, 3), bool(rec.abstain and not rec.options),
+                        m_lever, round(m_red, 3), round(time.perf_counter() - t0, 1))
+
+
+def summarise(rows: list[SystemResult]) -> dict:
+    fixable = [r for r in rows if r.effective]
+    unfixable = [r for r in rows if not r.effective]
+
+    def hit(levers, r):
+        return bool(levers) and bool(set(levers) & set(r.effective))
+
+    return {
+        "n_systems": len(rows),
+        "discovery": {"precision": round(float(np.mean([r.precision for r in rows])), 3),
+                      "recall": round(float(np.mean([r.recall for r in rows])), 3),
+                      "ancestral_precision": round(float(np.mean([r.ancestral_precision for r in rows])), 3)},
+        ("fixable": {
+            "n": len(fixable)),
+            "causal_right_lever": round(float(np.mean([hit(r.causal_lever, r) for r in fixable])), 3) if fixable else None,
+            "ml_right_lever": round(float(np.mean([hit(r.ml_lever, r) for r in fixable])), 3) if fixable else None,
+            "causal_mean_reduction": round(float(np.mean([r.causal_reduction for r in fixable])), 3) if fixable else None,
+            "ml_mean_reduction": round(float(np.mean([r.ml_reduction for r in fixable])), 3) if fixable else None,
+            "causal_prevented_half": round(float(np.mean([r.causal_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
+            "ml_prevented_half": round(float(np.mean([r.ml_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
+        },
+        ("unfixable_by_one_lever": {
+            "n": len(unfixable)),
+            "causal_abstained": int(sum(r.causal_abstained for r in unfixable)),
+            "causal_mean_reduction": round(float(np.mean([r.causal_reduction for r in unfixable])), 3) if unfixable else None,
+            "ml_mean_reduction": round(float(np.mean([r.ml_reduction for r in unfixable])), 3) if unfixable else None,
+        },
+        "mean_seconds_per_system": round(float(np.mean([r.seconds for r in rows])), 1),
+    }
+
+
+def to_markdown(res: dict) -> str:
+    s = res["summary"]
+    d, f, u = s["discovery"], s["fixable"], s["unfixable_by_one_lever"]
+    pc = lambda x: "–" if x is None else f"{x:.0%}"
+    return "\n".join([
+        f"# Generalisation: {s['n_systems']} random systems (seeds {res['params']['seed']}..)",
+        "",
+        ("Systems invented at random (size, wiring, delays, nonlinear effects, levers, costs, failure rule). "
+        "No tiers, no knowledge links: everything discovered from data."),
+        "",
+        (f"Discovery vs exact truth: precision {d['precision']:.2f}, recall {d['recall']:.2f}, "
+        f"ancestral precision {d['ancestral_precision']:.2f}"),
+        "",
+        f"| Incidents a single lever can fix (n = {f['n']}) | Causal engine | ML baseline |",
+        "|---|---|---|",
+        f"| Picked an effective lever | {pc(f['causal_right_lever'])} | {pc(f['ml_right_lever'])} |",
+        f"| Avoided at least half the failing minutes | {pc(f['causal_prevented_half'])} | {pc(f['ml_prevented_half'])} |",
+        f"| Mean share of failing minutes avoided | {pc(f['causal_mean_reduction'])} | {pc(f['ml_mean_reduction'])} |",
+        "",
+        (f"Incidents no single lever can fix (n = {u['n']}): the engine abstained on {u['causal_abstained']}; "
+        f"mean failing minutes avoided: causal {pc(u['causal_mean_reduction'])}, ML {pc(u['ml_mean_reduction'])}."),
+        "",
+        f"Engine errors (crashes): {s.get('engine_errors', 0)}.",
+        "",
+        (f"Mean time per system (generate, discover, fit, recommend, verify): {s['mean_seconds_per_system']} s. "
+        f"Command: `uv run python -m causaltwin.evaluate.generalization --n {res['params']['n']} --seed {res['params']['seed']}`"),
+        "",
+    ])
+
+
+def _safe(seed: int):
+    try:
+        return one(seed)
+    except Exception as exc:  # noqa: BLE001 - an engine crash on unseen data is a result we must report
+        return {"seed": seed, "error": f"{type(exc).__name__}: {exc}"}
+
+
+def run(n: int = 30, seed: int = 1000, n_jobs: int = -1) -> dict:
+    raw = Parallel(n_jobs=n_jobs)(delayed(_safe)(seed + k) for k in range(n))
+    errors = [r for r in raw if isinstance(r, dict)]
+    rows = [r for r in raw if isinstance(r, SystemResult)]
+    summary = summarise(rows)
+    summary["engine_errors"] = len(errors)
+    return {"params": {"n": n, "seed": seed, "skipped_harmless": n - len(rows) - len(errors)}, "summary": summary,
+            "systems": [asdict(r) for r in rows], "errors": errors}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--n", type=int, default=30)
+    ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[4] / "docs" / "results")
+    args = ap.parse_args()
+    res = run(args.n, args.seed)
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "generalization.json").write_text(json.dumps(res, indent=2) + "\n")
+    (args.out / "generalization.md").write_text(to_markdown(res))
+    print(to_markdown(res))
+
+
+if __name__ == "__main__":
+    main()

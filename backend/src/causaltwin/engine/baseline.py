@@ -70,7 +70,7 @@ def fit_baseline(spec: SystemSpec, prep: Prepared, seed: int = 0, shap_rows: int
     n = len(y)
     cut, es = int(n * 0.8), int(n * 0.7)
     params = {"n_estimators": 600, "learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 10, "subsample": 0.8,
-                  "subsample_freq": 1, "colsample_bytree": 0.8, "random_state": seed, "verbose": -1}
+                  "subsample_freq": 1, "colsample_bytree": 0.8, "random_state": seed, "verbose": -1, "n_jobs": 1}
     if y.nunique() < 2 or y.sum() < 10:
         raise ValueError("not enough failures in history to train a predictive baseline")
     model = lgb.LGBMClassifier(**params)

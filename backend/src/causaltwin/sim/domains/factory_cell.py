@@ -170,6 +170,22 @@ def _history_faults(sim: StructuralSimulator, sc: Scenario) -> None:
                          duration=int(rng.integers(60, 120)), severity=float(rng.uniform(0.8, 1.1)))
 
 
+PEAKS = (14 * 60 + 30, 16 * 60)   # the hot afternoon: when overheating hurts
+PEAK_WEIGHTS = (0.5, 0.5)
+
+
+def scoreboard_base(seed: int) -> tuple[FactoryCellSim, int]:
+    sc = Scenario("scoreboard", "Scoreboard base", "", "pump_degradation", seed=seed, history_steps=HISTORY_STEPS,
+                  n_history_faults=N_HISTORY_FAULTS, start_minute_of_day=0)
+    sim = FactoryCellSim(start_minute_of_day=0)
+    sim.reset(seed)
+    sim.p["operators_until"] = sc.history_steps
+    sim.p["config_at"] = sc.history_steps - 240
+    _history_faults(sim, sc)
+    sim.run_until(sc.history_steps)
+    return sim, sc.history_steps
+
+
 def build_scenario(scenario_id: str, seed: int | None = None) -> tuple[FactoryCellSim, Scenario, int]:
     if scenario_id not in SCENARIOS:
         raise KeyError(f"unknown scenario '{scenario_id}'. Known: {list(SCENARIOS)}")

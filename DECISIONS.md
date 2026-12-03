@@ -48,3 +48,8 @@
 - 2026-12-03 — Baseline trains without early stopping when the early-stop slice has no failures (instead of crashing).
 - 2026-12-03 — Fixtures are recorded from the real engine via scripts/record_session.py (make_fixtures.py with hand-made placeholders removed).
 - 2026-12-03 — Final scoreboard runs only on frozen code: every seed in one batch, same commit.
+- 2026-12-04 — Model fitting, forecasting and the ML baseline run single-threaded (threadpoolctl / n_jobs=1): fits went from 212 s to 18 s when cores are shared (thread oversubscription).
+- 2026-12-04 — Variables with no discovered causes get a "level + persistent deviation" equation (DummyRegressor) instead of crashing (found by the random-system tests).
+- 2026-12-04 — Generalisation test: sim/domains/random_system.py invents systems (random size, wiring, delays, nonlinear links, levers, costs, failure rule), NO tiers and NO knowledge edges; faults are calibrated to really hurt. Evaluated on seed ranges never used during development.
+- 2026-12-04 — Scoreboard is domain-generic: each domain module provides scoreboard_base(seed), PEAKS, PEAK_WEIGHTS.
+- 2026-12-04 — UI follows engine readiness via SSE job events; graph query retries on 409 until ready; "Find the fix" disabled until the first risk estimate exists.

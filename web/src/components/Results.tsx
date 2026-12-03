@@ -11,6 +11,8 @@ const FAULT_LABEL: Record<string, string> = {
   host_contention_burst: 'Noisy neighbour (hidden)',
 }
 
+const humanize = (id: string) => FAULT_LABEL[id] ?? (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('_', ' ')
+
 /** The scoreboard: many random incidents, judged by the simulator's ground truth. */
 export function Results() {
   const systemId = useApp((s) => s.systemId)
@@ -49,7 +51,7 @@ export function Results() {
           <th className="py-2 font-medium">Fixable by one lever</th><th className="py-2 font-medium text-cause">Causal prevented</th><th className="py-2 font-medium text-ink-2">ML prevented</th></tr></thead>
         <tbody>{Object.entries(sb.summary.by_fault).map(([f, v]) => (
           <tr key={f} className="border-b border-rule">
-            <td className="py-2 font-sans">{FAULT_LABEL[f] ?? f}</td><td>{v.n}</td><td>{v.fixable_by_a_lever}</td>
+            <td className="py-2 font-sans">{humanize(f)}</td><td>{v.n}</td><td>{v.fixable_by_a_lever}</td>
             <td>{v.causal_prevented}</td><td className="text-ink-2">{v.ml_prevented}</td>
           </tr>
         ))}</tbody>

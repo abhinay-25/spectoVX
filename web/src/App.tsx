@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { api, subscribe } from './api/client'
 import { TopBar } from './components/TopBar'
@@ -15,7 +15,8 @@ import { useApp } from './state/store'
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } })
 
 function useSession() {
-  const { systemId, scenarioId, setSession, sessionId, setGraph, addTick, setRisk, setStreamStatus } = useApp()
+  const { systemId, scenarioId, setSession, sessionId, setGraph, addTick, setRisk, setStreamStatus, graph: current } = useApp()
+  const qc = useQueryClient()
   useEffect(() => {
     let cancelled = false
     api.startSession(systemId, scenarioId).then((id) => { if (!cancelled) setSession(id) })
@@ -27,9 +28,18 @@ function useSession() {
       if (e.event === 'tick') addTick(e.data)
       else if (e.event === 'risk') setRisk(e.data)
       else if (e.event === 'graph') setGraph(e.data)
+      else if (e.event === 'job') {
+        useApp.setState({ job: { status: e.data.status, message: e.data.message, progress: e.data.progress } })
+        if (e.data.status === 'done') qc.invalidateQueries({ queryKey: ['graph', sessionId] })
+      }
     }, setStreamStatus)
-  }, [sessionId, addTick, setRisk, setGraph, setStreamStatus])
-  const graph = useQuery({ queryKey: ['graph', sessionId], queryFn: () => api.graph(sessionId!), enabled: !!sessionId })
+  }, [sessionId, addTick, setRisk, setGraph, setStreamStatus, qc])
+  // the server answers "not ready" (409) while it learns: keep asking every few seconds until it is
+  const graph = useQuery({
+    queryKey: ['graph', sessionId], queryFn: () => api.graph(sessionId!), enabled: !!sessionId,
+    retry: (n, err) => (err as { status?: number }).status === 409 || n < 2, retryDelay: 3000,
+    refetchInterval: current ? false : 4000,
+  })
   useEffect(() => { if (graph.data) setGraph(graph.data) }, [graph.data, setGraph])
 }
 

@@ -48,7 +48,7 @@ function Legend() {
 }
 
 function Sheet() {
-  const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying } = useApp()
+  const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying, job } = useApp()
   const [showCorr, setShowCorr] = useState(true)
   const [layout, setLayout] = useState<Awaited<ReturnType<typeof layoutGraph>> | null>(null)
   const prevPos = useRef<Map<string, { x: number; y: number }> | undefined>(undefined)
@@ -165,7 +165,18 @@ function Sheet() {
       </div>
       <div className="relative min-h-0 flex-1">
         <SvgDefs />
-        {!graph && <p className="p-6 text-ink-2">Learning the causal graph from seven days of history.</p>}
+        {!graph && (
+          <div className="p-6 text-ink-2" role="status" aria-live="polite">
+            <p>Learning what causes what from the history.</p>
+            {job && job.status !== 'done' && (
+              <>
+                <p className="mt-1 text-sm">{job.message}</p>
+                <div className="mt-2 h-[3px] w-64 bg-rule"><div className="h-full bg-ink" style={{ width: `${Math.max(5, job.progress * 100)}%`, transition: 'width 400ms' }} /></div>
+              </>
+            )}
+            {job?.status === 'failed' && <p className="mt-1 text-sm text-risk">Learning failed: {job.message}</p>}
+          </div>
+        )}
         {graph && (
           <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
             fitView fitViewOptions={{ padding: { top: 0.06, left: 0.05, bottom: 0.1, right: 0.09 } }} minZoom={0.4} maxZoom={1.6}

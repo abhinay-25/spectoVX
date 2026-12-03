@@ -23,6 +23,7 @@ interface AppState {
   view: 'room' | 'results'
   story: number | null                     // story-mode step, null when off
   heldRisk: number | null                  // recorded mode only: risk after a verified fix (the recording cannot react)
+  job: { status: string; message: string; progress: number } | null   // what the engine is doing right now
   setView: (v: AppState['view']) => void
   setStory: (s: number | null) => void
   holdRisk: (r: number | null) => void
@@ -61,6 +62,7 @@ export const useApp = create<AppState>((set) => ({
   view: 'room',
   story: null,
   heldRisk: null,
+  job: null,
   setView: (v) => set({ view: v }),
   setStory: (st) => set({ story: st }),
   holdRisk: (r) => set({ heldRisk: r }),

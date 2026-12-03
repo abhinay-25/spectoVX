@@ -1,4 +1,6 @@
 import { useApp } from '../../state/store'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '../../api/client'
 
 const TARGET = 0.2
 const R = 70
@@ -12,6 +14,9 @@ function arc(from: number, to: number) {
 /** Failure risk for the next horizon. Red only above the target line. */
 export function RiskGauge() {
   const risk = useApp((s) => s.risk)
+  const systemId = useApp((s) => s.systemId)
+  const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
+  const what = (spec.data?.failure.label ?? 'failure').toLowerCase()
   const r = risk?.risk ?? null
   const over = r !== null && r > TARGET
   return (
@@ -32,7 +37,7 @@ export function RiskGauge() {
             fill={over ? 'var(--color-risk)' : 'var(--color-ink)'}>{r === null ? '–' : `${Math.round(r * 100)}%`}</text>
         </svg>
         <p className="mb-2 text-sm text-ink-2">
-          chance checkout fails<br />in the next {risk?.horizon_steps ?? 15} min.<br />Target: under {TARGET * 100}%.
+          chance of {what}<br />in the next {risk?.horizon_steps ?? spec.data?.failure.horizon_steps ?? 15} min.<br />Target: under {TARGET * 100}%.
         </p>
       </div>
     </section>

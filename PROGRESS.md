@@ -29,6 +29,11 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T17 | Deploy, README, demo script, final QA | must | todo | |
 | T18 | Submission pack: deck (PDF on Drive), form text, AI checklist numbers, video ≤ 5 min | must | todo | |
 | T19 | "Explain to me" button (LLM rephrases audit trace, grounded) | optional | todo | only if T08/T13/T17/T18 safe |
+| T20 | Extras plan + robustness gate (tasks/T20-extras-plan.md) | gate | in progress | random-system generalisation test built |
+| T21 | Random-system playground in the UI | extra | todo | after gate |
+| T22 | Bring your own data (CSV + spec builder) | extra | todo | after gate |
+| T23 | Incident report export | extra | todo | after gate |
+| T24 | Scalability benchmark | extra | todo | after gate |
 
 Status values: todo, in progress, done, blocked (say why), cut (say why).
 

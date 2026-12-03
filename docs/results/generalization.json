@@ -1,0 +1,221 @@
+{
+  "params": {
+    "n": 30,
+    "seed": 1000,
+    "skipped_harmless": 20
+  },
+  "summary": {
+    "n_systems": 10,
+    "discovery": {
+      "precision": 0.941,
+      "recall": 0.831,
+      "ancestral_precision": 0.95
+    },
+    "fixable": {
+      "n": 1,
+      "causal_right_lever": 1.0,
+      "ml_right_lever": 0.0,
+      "causal_mean_reduction": 0.791,
+      "ml_mean_reduction": 0.209,
+      "causal_prevented_half": 1.0,
+      "ml_prevented_half": 0.0
+    },
+    "unfixable_by_one_lever": {
+      "n": 9,
+      "causal_abstained": 4,
+      "causal_mean_reduction": 0.093,
+      "ml_mean_reduction": 0.062
+    },
+    "mean_seconds_per_system": 12.0,
+    "engine_errors": 0
+  },
+  "systems": [
+    {
+      "seed": 1000,
+      "n_vars": 7,
+      "precision": 1.0,
+      "recall": 0.833,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 43,
+      "effective": [
+        "x3"
+      ],
+      "causal_lever": [
+        "x3",
+        "x4"
+      ],
+      "causal_reduction": 0.791,
+      "causal_abstained": false,
+      "ml_lever": [
+        "x4"
+      ],
+      "ml_reduction": 0.209,
+      "seconds": 11.3
+    },
+    {
+      "seed": 1002,
+      "n_vars": 9,
+      "precision": 1.0,
+      "recall": 0.833,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "x3"
+      ],
+      "causal_reduction": 0.0,
+      "causal_abstained": false,
+      "ml_lever": [
+        "x3"
+      ],
+      "ml_reduction": 0.0,
+      "seconds": 11.1
+    },
+    {
+      "seed": 1004,
+      "n_vars": 10,
+      "precision": 0.818,
+      "recall": 0.6,
+      "ancestral_precision": 0.909,
+      "failing_no_action": 56,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "x1"
+      ],
+      "ml_reduction": 0.071,
+      "seconds": 13.2
+    },
+    {
+      "seed": 1005,
+      "n_vars": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 56,
+      "effective": [],
+      "causal_lever": [
+        "x2"
+      ],
+      "causal_reduction": 0.054,
+      "causal_abstained": false,
+      "ml_lever": [
+        "x2"
+      ],
+      "ml_reduction": 0.054,
+      "seconds": 10.7
+    },
+    {
+      "seed": 1006,
+      "n_vars": 9,
+      "precision": 0.857,
+      "recall": 0.75,
+      "ancestral_precision": 0.857,
+      "failing_no_action": 55,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "x1"
+      ],
+      "ml_reduction": 0.0,
+      "seconds": 14.0
+    },
+    {
+      "seed": 1007,
+      "n_vars": 6,
+      "precision": 1.0,
+      "recall": 0.714,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "x3"
+      ],
+      "ml_reduction": 0.0,
+      "seconds": 6.1
+    },
+    {
+      "seed": 1013,
+      "n_vars": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "x2"
+      ],
+      "causal_reduction": 0.0,
+      "causal_abstained": false,
+      "ml_lever": [
+        "x2"
+      ],
+      "ml_reduction": 0.0,
+      "seconds": 4.8
+    },
+    {
+      "seed": 1014,
+      "n_vars": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 53,
+      "effective": [],
+      "causal_lever": [
+        "x1",
+        "x2"
+      ],
+      "causal_reduction": 0.642,
+      "causal_abstained": false,
+      "ml_lever": [
+        "x1"
+      ],
+      "ml_reduction": 0.434,
+      "seconds": 14.3
+    },
+    {
+      "seed": 1015,
+      "n_vars": 9,
+      "precision": 1.0,
+      "recall": 0.846,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "x1"
+      ],
+      "causal_reduction": 0.138,
+      "causal_abstained": false,
+      "ml_lever": [
+        "x1"
+      ],
+      "ml_reduction": 0.0,
+      "seconds": 14.2
+    },
+    {
+      "seed": 1017,
+      "n_vars": 11,
+      "precision": 0.733,
+      "recall": 0.733,
+      "ancestral_precision": 0.733,
+      "failing_no_action": 54,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "x2"
+      ],
+      "ml_reduction": 0.0,
+      "seconds": 20.3
+    }
+  ],
+  "errors": []
+}

@@ -26,19 +26,14 @@ from causaltwin.engine.learn import EdgeReliability
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel
 from causaltwin.evaluate.verify import OBSERVE_MINUTES, SETTLE, effective_levers
-from causaltwin.sim.base import Scenario
-from causaltwin.sim.domains.cloud_checkout import (
-    HISTORY_STEPS,
-    N_HISTORY_FAULTS,
-    CloudCheckoutSim,
-    _history_faults,
-)
+from causaltwin.sim.domains import cloud_checkout, factory_cell
+
+DOMAINS = {"cloud_checkout": cloud_checkout, "factory_cell": factory_cell}
 
 PAGE_DELAY = 8          # minutes from fault start until the engine is asked
 OBSERVE = 4             # minutes between attempts
 ATTEMPTS = 2
 TARGET = 0.2
-PEAKS = (13 * 60, 20 * 60 + 30)
 
 
 @dataclass
@@ -58,17 +53,8 @@ class IncidentResult:
     ml_changes: list[dict]
 
 
-def _base(seed: int) -> tuple[CloudCheckoutSim, Scenario]:
-    sc = Scenario("scoreboard", "Scoreboard base", "", "payment_provider_slowdown", seed=seed,
-                  history_steps=HISTORY_STEPS, n_history_faults=N_HISTORY_FAULTS, start_minute_of_day=0)
-    sim = CloudCheckoutSim(start_minute_of_day=0)
-    sim.reset(seed)
-    sim.p["operators_until"] = sc.history_steps
-    sim.p["config_at"] = sc.history_steps - 240
-    sim.p["config"] = (300.0, 50.0, 5.0)
-    _history_faults(sim, sc)
-    sim.run_until(sc.history_steps)
-    return sim, sc
+def _base(seed: int, domain: str = "cloud_checkout"):
+    return DOMAINS[domain].scoreboard_base(seed)
 
 
 def _failing_after(sim, now: int) -> int:
@@ -133,13 +119,14 @@ def _ml_loop(sim, now) -> tuple[int, list[str], list[dict]]:
     return k, sorted(set(levers)), log
 
 
-def _one_incident(seed: int, k: int, graph: DiscoveredGraph) -> IncidentResult | None:
-    sim, sc = _base(seed)
+def _one_incident(seed: int, k: int, graph: DiscoveredGraph, domain: str = "cloud_checkout") -> IncidentResult | None:
+    mod = DOMAINS[domain]
+    sim, history_steps = _base(seed, domain)
     rng = np.random.default_rng(seed * 1000 + k)
     day = int(rng.integers(0, 2))
-    peak = PEAKS[1] if rng.random() < 0.75 else PEAKS[0]   # most incidents that matter happen at dinner rush
+    peak = mod.PEAKS[int(rng.choice(len(mod.PEAKS), p=mod.PEAK_WEIGHTS))]   # when incidents hurt in this domain
     minute = int(peak + rng.normal(0, 25))
-    fault_t = sc.history_steps + day * 1440 + minute
+    fault_t = history_steps + day * 1440 + minute
     fault = sim.FAULTS[int(rng.integers(0, len(sim.FAULTS)))]
     severity = float(rng.uniform(1.0, 1.3))
     sim.run_until(fault_t)
@@ -192,18 +179,19 @@ def summarise(rows: list[IncidentResult]) -> dict:
             "baseline": stats("ml_failing", "ml_levers"), "by_fault": by_fault}
 
 
-def run(n: int = 30, seed: int = 1, n_boot: int = 10, n_jobs: int = -1, cache_dir: str = ".cache/discovery") -> dict:
+def run(n: int = 30, seed: int = 1, n_boot: int = 10, n_jobs: int = -1, cache_dir: str = ".cache/discovery",
+        domain: str = "cloud_checkout") -> dict:
     t0 = time.perf_counter()
-    sim, _ = _base(seed)
+    sim, _ = _base(seed, domain)
     prep = prepare(sim.spec, sim.history())
     graph = discover(sim.spec, prep=prep)
     if n_boot:
         bootstrap_stability(sim.spec, prep, graph, n_boot=n_boot, cache_dir=cache_dir)
     t_graph = time.perf_counter() - t0
-    raw = Parallel(n_jobs=n_jobs)(delayed(_one_incident)(seed, k, graph) for k in range(n))
+    raw = Parallel(n_jobs=n_jobs)(delayed(_one_incident)(seed, k, graph, domain) for k in range(n))
     rows = [r for r in raw if r is not None]
     result = {
-        "params": {"n_requested": n, "seed": seed, "n_boot": n_boot, "attempts": ATTEMPTS, "observe_min": OBSERVE,
+        "params": {"domain": domain, "n_requested": n, "seed": seed, "n_boot": n_boot, "attempts": ATTEMPTS, "observe_min": OBSERVE,
                    "page_delay_min": PAGE_DELAY, "target_risk": TARGET, "harmless_skipped": n - len(rows)},
         "summary": summarise(rows),
         "incidents": [asdict(r) for r in rows],
@@ -216,7 +204,7 @@ def to_markdown(res: dict) -> str:
     s = res["summary"]
     c, b = s["causal"], s["baseline"]
     lines = [
-        f"# Impact scoreboard ({s['n_incidents']} incidents that hurt users; seed {res['params']['seed']})",
+        f"# Impact scoreboard: {res['params'].get('domain', 'cloud_checkout')} ({s['n_incidents']} incidents that hurt; seed {res['params']['seed']})",
         "",
         "| Metric | Causal engine | ML baseline (LightGBM + SHAP) |",
         "|---|---|---|",
@@ -242,9 +230,10 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--n-boot", type=int, default=10)
+    ap.add_argument("--domain", default="cloud_checkout", choices=list(DOMAINS))
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[4] / "docs" / "results")
     args = ap.parse_args()
-    res = run(args.n, args.seed, args.n_boot)
+    res = run(args.n, args.seed, args.n_boot, domain=args.domain)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "scoreboard.json").write_text(json.dumps(res, indent=2) + "\n")
     (args.out / "scoreboard.md").write_text(to_markdown(res))

@@ -311,6 +311,24 @@ def _history_faults(sim: StructuralSimulator, sc: Scenario) -> None:
         sim.inject_fault(name, at=int(t), duration=int(rng.integers(40, 90)), severity=float(rng.uniform(0.8, 1.2)))
 
 
+PEAKS = (13 * 60, 20 * 60 + 30)    # lunch and dinner rush: when incidents hurt
+PEAK_WEIGHTS = (0.25, 0.75)
+
+
+def scoreboard_base(seed: int) -> tuple[CloudCheckoutSim, int]:
+    """A fresh 7-day history (with past incidents), ready for random incidents after it."""
+    sc = Scenario("scoreboard", "Scoreboard base", "", "payment_provider_slowdown", seed=seed,
+                  history_steps=HISTORY_STEPS, n_history_faults=N_HISTORY_FAULTS, start_minute_of_day=0)
+    sim = CloudCheckoutSim(start_minute_of_day=0)
+    sim.reset(seed)
+    sim.p["operators_until"] = sc.history_steps
+    sim.p["config_at"] = sc.history_steps - 240
+    sim.p["config"] = (300.0, 50.0, 5.0)
+    _history_faults(sim, sc)
+    sim.run_until(sc.history_steps)
+    return sim, sc.history_steps
+
+
 def build_scenario(scenario_id: str, seed: int | None = None) -> tuple[CloudCheckoutSim, Scenario, int]:
     """Create a simulator with history incidents and the scenario's fault scheduled.
 

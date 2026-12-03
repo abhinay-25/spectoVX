@@ -16,8 +16,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
+from threadpoolctl import threadpool_limits
 
 from causaltwin.engine.discovery import FAILURE_NODE, DiscoveredGraph
 from causaltwin.engine.ingest import Prepared
@@ -35,7 +37,7 @@ class NodeModel:
     node: str
     inputs: list[tuple[str, int, str]]   # (source, lag, kind) kind: "value" | "window"
     model: object
-    kind: str                             # "ridge" | "hgb" | "hgb_fine"
+    kind: str                             # "ridge" | "hgb" | "hgb_fine" | "mean" (no known causes)
     space: str                            # "z" (prepared: log/standardised) | "raw" (original units)
     r2: float
     resid_sd: float
@@ -142,6 +144,11 @@ class StructuralModel:
 
     # ---- fit ------------------------------------------------------------------------------------
     def fit(self, seed: int = 0) -> StructuralModel:
+        # small data: one thread per fit is faster and avoids oversubscribing cores shared with other work
+        with threadpool_limits(limits=1):
+            return self._fit(seed)
+
+    def _fit(self, seed: int) -> StructuralModel:
         self._stress = self._stress_mask()
         for node in self.modelled_nodes():
             best = None  # (score, kind, r2, inputs)
@@ -153,9 +160,9 @@ class StructuralModel:
                 cut = int(len(yz) * 0.8)
                 for space in spaces:
                     X, y = self._design(node, inputs, space)
-                    for kind in ("ridge", "hgb", "hgb_fine"):
-                        if kind != "ridge" and X.shape[1] == 0:
-                            continue
+                    # no known causes: model the variable as its typical level plus persistent deviations
+                    kinds = ("ridge", "hgb", "hgb_fine") if X.shape[1] else ("mean",)
+                    for kind in kinds:
                         mdl = self._new(kind, seed)
                         mdl.fit(X[:cut], y[:cut])
                         r2 = self._multistep_r2(node, inputs, space, mdl, X, y, yz, cut)
@@ -279,6 +286,10 @@ class StructuralModel:
         Members disagree where data is thin (e.g. the few minutes of each past incident): that spread is the
         model's uncertainty about the learned function, used to make recommendations robust.
         """
+        with threadpool_limits(limits=1):
+            return self._bootstrap_copy(seed, block)
+
+    def _bootstrap_copy(self, seed: int, block: int) -> StructuralModel:
         rng = np.random.default_rng(seed)
         clone = StructuralModel(self.spec, self.prep, self.graph)
         clone._stress = getattr(self, "_stress", None)
@@ -299,6 +310,8 @@ class StructuralModel:
     def _new(kind: str, seed: int):
         """ridge: linear. hgb: boosting with default leaves. hgb_fine: small leaves, so rare incident rows
         (a few minutes per incident) can form their own branches. Validation picks per node."""
+        if kind == "mean":
+            return DummyRegressor(strategy="mean")
         if kind == "ridge":
             return Ridge(alpha=1.0)
         leaf = 4 if kind == "hgb_fine" else 20
@@ -319,6 +332,10 @@ class StructuralModel:
         model is somewhat wrong (robust search), not for the displayed forecast.
         exo_stress > 1 scales every exogenous input (e.g. traffic +15%): a fix should keep working if load grows.
         """
+        with threadpool_limits(limits=1):
+            return self._simulate(horizon, interventions, n_samples, seed, end, noise_scale, exo_stress)
+
+    def _simulate(self, horizon, interventions, n_samples, seed, end, noise_scale, exo_stress) -> Rollout:
         interventions = interventions or {}
         z_hist = self.prep.data if end is None else self.prep.data[:end]
         T = z_hist.shape[0]

@@ -32,7 +32,8 @@ function Sure({ o }: { o: InterventionOption }) {
 
 /** The recommended fix, the ML model's fix, and what happened when each was applied. */
 export function FixPanel() {
-  const { sessionId, rec, setRec, baseline, setBaseline, verify, playing } = useApp()
+  const { sessionId, rec, setRec, baseline, setBaseline, verify, playing, graph, risk, job } = useApp()
+  const ready = !!graph && risk !== null   // risk is only estimated once the equations are fitted
   const [showMore, setShowMore] = useState(false)
   const find = useMutation({
     mutationFn: async () => {
@@ -47,10 +48,13 @@ export function FixPanel() {
     return (
       <section aria-label="Recommended fix" className="border-t border-rule py-4">
         <h2 className="text-sm text-ink-2">Recommended fix</h2>
-        <p className="mt-1 text-sm">Find the smallest change that brings the risk under target.</p>
-        <button type="button" disabled={!sessionId || find.isPending} onClick={() => find.mutate()}
+        <p className="mt-1 text-sm">
+          {ready ? 'Find the smallest change that brings the risk under target.'
+            : `The engine is learning from history${job?.message ? `: ${job.message.toLowerCase()}` : ''}.`}
+        </p>
+        <button type="button" disabled={!sessionId || !ready || find.isPending} onClick={() => find.mutate()}
           className="mt-3 rounded-[var(--radius-ctl)] bg-ink px-4 py-2 text-sm text-sheet disabled:opacity-50">
-          {find.isPending ? 'Finding the fix…' : 'Find the fix'}
+          {find.isPending ? 'Finding the fix…' : ready ? 'Find the fix' : 'Learning…'}
         </button>
         {find.isError && <p className="mt-2 text-sm text-risk">{(find.error as Error).message}. Try again.</p>}
       </section>

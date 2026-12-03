@@ -23,6 +23,7 @@ dependencies = [
   "structlog>=24.1",
   "psutil>=5.9",
   "matplotlib>=3.8",
+  "threadpoolctl>=3.2",
   "python-multipart>=0.0.34",
 ]
 

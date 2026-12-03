@@ -91,6 +91,7 @@ dependencies = [
     { name = "shap", version = "0.54.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "sse-starlette" },
     { name = "structlog" },
+    { name = "threadpoolctl" },
     { name = "tigramite" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -124,6 +125,7 @@ requires-dist = [
     { name = "shap", specifier = ">=0.45" },
     { name = "sse-starlette", specifier = ">=2.0" },
     { name = "structlog", specifier = ">=24.1" },
+    { name = "threadpoolctl", specifier = ">=3.2" },
     { name = "tigramite", specifier = ">=5.2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.29" },
 ]
