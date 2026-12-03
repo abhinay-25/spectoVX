@@ -16,13 +16,16 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from causaltwin.engine.discovery import FAILURE_NODE, DiscoveredGraph, GraphEdge
-from causaltwin.engine.scm import StructuralModel, risk
+from causaltwin.engine.scm import Rollout, StructuralModel, risk
 
 MIN_CONFIDENCE = 0.5
 MIN_EFFECT = 0.05          # a lever must lower risk by at least this much to count
 UNBOOTSTRAPPED_STABILITY = 0.5
 ROBUST_NOISE = 1.5         # fixes must also work if unexplained variation is 50% larger than measured
 ENSEMBLE_QUANTILE = 0.8    # ...and for a pessimistic member of the bootstrap ensemble (model uncertainty)
+ACTIVE_WINDOW, ACTIVE_MIN = 3, 2   # failing in >= 2 of the last 3 minutes = an incident is active now
+ANOMALY_Z = 4.0            # robust z-score above which a variable counts as abnormal right now
+SHORT_STEPS = 4            # in active-incident mode, levers are judged on their near-term effect
 
 
 @dataclass
@@ -48,6 +51,9 @@ class Recommendation:
     abstain_reason: str | None
     next_step: str | None
     audit: dict = field(default_factory=dict)
+    # "risk": options compared by failure probability. "severity": an incident is active but the model expects
+    # it to end by itself, which history cannot confirm; options compared by how far they push failure metrics down.
+    mode: str = "risk"
 
 
 class Recommender:
@@ -64,7 +70,11 @@ class Recommender:
         self.reliability = edge_reliability or {}
         self.current = {v.id: float(model.prep.raw[v.id].iloc[-1]) for v in self.spec.variables}
         self._cache: dict[tuple, float] = {}
+        self._sev_cache: dict[tuple, float] = {}
         self.n_evals = 0
+        self.mode = "risk"
+        self.root: str | None = None
+        self.root_sign = 1.0
 
     # ---- risk evaluation (cached; common random numbers via fixed seed) --------------------------
     def risk_of(self, changes: dict[str, float]) -> float:
@@ -78,6 +88,81 @@ class Recommender:
             self._cache[key] = max(nominal, wide, pess)
             self.n_evals += 1
         return self._cache[key]
+
+    def severity_of(self, changes: dict[str, float]) -> float:
+        """Active-incident objective: near-term level of the root-cause variable (prepared scale, lower is better).
+
+        Falls back to how far failure metrics sit above their limits when no root variable was localised.
+        """
+        key = tuple(sorted((k, round(v, 6)) for k, v in changes.items()))
+        if key not in self._sev_cache:
+            r = self.m.simulate(self.H, changes, self.S, self.seed)
+            if self.root:
+                z = r.z[self.root][:, self.settle - 1: self.settle - 1 + SHORT_STEPS]
+                self._sev_cache[key] = float(np.mean(z)) * self.root_sign
+            else:
+                self._sev_cache[key] = _severity(self.spec, r, self.settle)
+            self.n_evals += 1
+        return self._sev_cache[key]
+
+    def _effect_sign(self, var: str) -> float | None:
+        """Sign of var's effect on failure along its strongest causal path (product of link signs)."""
+        path = self.best_path(var)
+        if not path:
+            return None
+        sign = 1.0
+        for e in path:
+            if e.origin != "definition":
+                sign *= 1.0 if e.strength >= 0 else -1.0
+        # definition edges: '>' conditions mean "higher is worse"; '<' would flip
+        last = path[-1]
+        cond = next((c for c in self.spec.failure.any_of if c.var == last.source), None)
+        if cond is not None and cond.op in ("<", "<="):
+            sign = -sign
+        return sign
+
+    def localise_root(self) -> tuple[str | None, list[dict]]:
+        """Where is the fire? Variables upstream of failure that are abnormal NOW (robust z vs their own history);
+        the root is the abnormal one with no abnormal causal parent."""
+        raw = self.m.prep.raw
+        T = len(raw)
+        upstream = _ancestors(self.g, FAILURE_NODE)
+        cands = [v.id for v in self.spec.variables if v.role == "measured" and v.id in upstream]
+        # "normal" = what is usual at this time of day (same minutes on previous days), else the whole history
+        P = self.m.period
+        idx = np.concatenate([np.arange(T - k * P - 15, T - k * P + 15) for k in range(1, T // P + 1)])
+        idx = idx[(idx >= 0) & (idx < T - ACTIVE_WINDOW)]
+        report, abnormal = [], {}
+        for v in cands:
+            x = raw[v].to_numpy()[idx] if len(idx) >= 60 else raw[v].to_numpy()[:-ACTIVE_WINDOW]
+            med = float(np.median(x))
+            mad = float(np.median(np.abs(x - med))) * 1.4826 or float(np.std(x)) or 1.0
+            now = float(raw[v].iloc[-ACTIVE_WINDOW:].mean())
+            z = (now - med) / mad
+            sign = self._effect_sign(v)
+            harmful = sign is not None and z * sign > 0   # deviating in the direction that raises failure
+            report.append({"var": v, "z": round(z, 1), "now": round(now, 3), "normal": round(med, 3),
+                           "harmful": harmful})
+            if abs(z) >= ANOMALY_Z and harmful:
+                abnormal[v] = z
+        parents = {}
+        for e in self.g.causal_edges():
+            parents.setdefault(e.target, set()).add(e.source)
+        symptoms = set(self.spec.failure_vars)   # failure metrics are symptoms: they never disqualify a root
+        roots = [v for v in abnormal if not (parents.get(v, set()) & (set(abnormal) - symptoms))]
+        # among roots prefer those not themselves failure metrics (the cause, not the symptom), then largest |z|
+        roots.sort(key=lambda v: (v in self.spec.failure_vars, -abs(abnormal[v])))
+        return (roots[0] if roots else None), report
+
+    def objective(self, changes: dict[str, float]) -> float:
+        return self.risk_of(changes) if self.mode == "risk" else self.severity_of(changes)
+
+    def incident_active(self) -> bool:
+        raw = self.m.prep.raw.iloc[-ACTIVE_WINDOW:]
+        fail = np.zeros(len(raw), dtype=bool)
+        for c in self.spec.failure.any_of:
+            fail |= c.holds(raw[c.var].to_numpy())
+        return int(fail.sum()) >= ACTIVE_MIN
 
     # ---- causal paths ------------------------------------------------------------------------------
     def _stab(self, e: GraphEdge) -> float:
@@ -163,25 +248,32 @@ class Recommender:
         """Smallest change of one lever reaching target (or the best it can do). Returns (value, risk)."""
         lo, hi = self._bounds(var)
         cur = self.current[var]
-        ends = [(x, self.risk_of({var: x})) for x in {self._snap(var, lo), self._snap(var, hi)} if x != cur]
+        f = self.objective
+        ends = [(x, f({var: x})) for x in {self._snap(var, lo), self._snap(var, hi)} if x != cur]
         if not ends:
             return None
         end, r_end = min(ends, key=lambda p: p[1])
-        if r0 - r_end < MIN_EFFECT:
-            return None
-        target = min(target, r0 - MIN_EFFECT)  # a fix must lower risk meaningfully, not just cross the line
-        if r_end > target:
-            return end, r_end
+        if self.mode == "severity":
+            gain = r0 - r_end
+            if gain < 0.05 * r0:      # moves failure metrics by < 5%: not a lever for this incident
+                return None
+            target = r0 - 0.9 * gain  # smallest change that gets 90% of what this lever can do
+        else:
+            if r0 - r_end < MIN_EFFECT:
+                return None
+            target = min(target, r0 - MIN_EFFECT)  # a fix must lower risk meaningfully, not just cross the line
+            if r_end > target:
+                return end, r_end
         a, b = cur, end  # risk(a) > target >= risk(b); find the smallest change that reaches target
         for _ in range(12):
             mid = self._snap(var, (a + b) / 2)
             if mid in (a, b):
                 break
-            if self.risk_of({var: mid}) <= target:
+            if f({var: mid}) <= target:
                 b = mid
             else:
                 a = mid
-        return b, self.risk_of({var: b})
+        return b, f({var: b})
 
     def search_pairs(self, singles: dict[str, tuple[float, float]], target: float) -> list[dict[str, float]]:
         out = []
@@ -208,28 +300,45 @@ class Recommender:
         r0 = self.risk_of({})
         rec_id = "rec-" + uuid.uuid4().hex[:8]
         rejected: list[dict] = []
-        if r0 <= target_risk:
+        active = self.incident_active()
+        if active and r0 <= target_risk:
+            # failing now, yet the model expects it to end by itself: history cannot confirm that (people
+            # always intervened), so never answer "no action needed" during an active incident
+            self.mode = "severity"
+            self.root, anomaly_report = self.localise_root()
+            if self.root:
+                z_now = next(a["z"] for a in anomaly_report if a["var"] == self.root)
+                self.root_sign = 1.0 if z_now > 0 else -1.0
+            r0 = self.severity_of({})
+        if not active and r0 <= target_risk:
             return Recommendation(rec_id, target_risk, r0, [], False, None, None,
                                   {"message": f"risk {r0:.0%} is already below the {target_risk:.0%} target",
                                    "time_taken_s": round(time.perf_counter() - t0, 2)})
+
         singles: dict[str, tuple[float, float]] = {}
         paths: dict[str, list[GraphEdge]] = {}
+        root_up = _ancestors(self.g, self.root) if self.mode == "severity" and self.root else None
         for v in self.spec.controllables:
             path = self.best_path(v.id)
             if path is None:
                 rejected.append({"var": v.id, "reason": "no causal path to failure"})
                 continue
+            if root_up is not None and v.id not in root_up:
+                rejected.append({"var": v.id, "reason": f"does not affect {self.root}, where the problem is now"})
+                continue
             res = self.search_single(v.id, target_risk, r0)
             if res is None:
-                rejected.append({"var": v.id, "reason": f"changing it within its allowed step lowers risk by < {MIN_EFFECT:.0%}"})
+                what = f"moves {self.root} by < 5%" if self.mode == "severity" and self.root else \
+                    f"lowers risk by < {MIN_EFFECT:.0%}"
+                rejected.append({"var": v.id, "reason": f"changing it within its allowed step {what}"})
                 continue
             singles[v.id], paths[v.id] = res, path
         candidates: list[dict[str, float]] = [{v: val} for v, (val, _) in singles.items()]
-        if singles and not any(r <= target_risk for _, r in singles.values()):
+        if self.mode == "risk" and singles and not any(r <= target_risk for _, r in singles.values()):
             candidates += self.search_pairs(singles, target_risk)
         options: list[Option] = []
         for ch in candidates:
-            r = self.risk_of(ch)
+            r = self.risk_of(ch) if self.mode == "risk" else min(self.risk_of(ch), 1.0)
             lever_paths = [paths[v] for v in ch]
             conf = min(self.confidence(p) for p in lever_paths)
             extrap = any(not (self.m.observed_min[v] <= x <= self.m.observed_max[v]) for v, x in ch.items())
@@ -241,10 +350,25 @@ class Recommender:
                 path_edge_ids=[e.id for e in path],
                 explanation="; ".join(self.explain(paths[v]) for v in ch),
             ))
-        options.sort(key=lambda o: (o.risk_after > target_risk, o.cost if o.risk_after <= target_risk else o.risk_after))
+        if self.mode == "severity":
+            sev = {o.id: self.severity_of({v: to for v, (_, to) in o.changes.items()}) for o in options}
+            options.sort(key=lambda o: (sev[o.id], o.cost))
+            for o in options:
+                o.risk_before = 1.0   # it is failing now
+        else:
+            options.sort(key=lambda o: (o.risk_after > target_risk,
+                                        o.cost if o.risk_after <= target_risk else o.risk_after))
         options = options[:3]
         abstain, reason, nxt = False, None, None
-        if not options:
+        if self.mode == "severity" and options:
+            abstain = True
+            where = (f" The problem is in {self.spec.var(self.root).label.lower()}, which is far from normal right now."
+                     if self.root else "")
+            reason = ("Checkout is failing now, but our model expects it to recover by itself, and the history cannot "
+                      "confirm that: in past incidents people always stepped in." + where +
+                      " This change acts on it most directly, so it is our best mitigation.")
+            nxt = "Apply it, watch the next few minutes, and escalate if failures continue."
+        elif not options:
             abstain = True
             reason = "No controllable change lowers the risk. The cause may be outside your levers or not in the data."
             nxt = "Check for a hidden factor (host, network, provider) and collect data on it."
@@ -266,8 +390,35 @@ class Recommender:
                           f"(seen {self.m.observed_min[var]:g}–{self.m.observed_max[var]:g}).")
                 nxt = f"Run a controlled test raising {self.spec.var(var).label.lower()} to {to:g}, or collect more data."
         audit = {
-            "risk_now": r0, "target_risk": target_risk, "current": {v.id: self.current[v.id] for v in self.spec.controllables},
+            "risk_now": r0, "target_risk": target_risk, "mode": self.mode, "incident_active": active,
+            "root": self.root, "current": {v.id: self.current[v.id] for v in self.spec.controllables},
             "rejected_candidates": rejected, "evaluations": self.n_evals,
             "fit_quality": self.m.fit_quality, "time_taken_s": round(time.perf_counter() - t0, 2),
         }
-        return Recommendation(rec_id, target_risk, round(r0, 3), options, abstain, reason, nxt, audit)
+        return Recommendation(rec_id, target_risk, round(1.0 if self.mode == "severity" else r0, 3), options,
+                              abstain, reason, nxt, audit, self.mode)
+
+
+def _ancestors(g: DiscoveredGraph, node: str | None) -> set[str]:
+    if node is None:
+        return set()
+    parents: dict[str, set[str]] = {}
+    for e in g.causal_edges(include_definition=True):
+        parents.setdefault(e.target, set()).add(e.source)
+    out, stack = set(), [node]
+    while stack:
+        for p in parents.get(stack.pop(), ()):
+            if p not in out:
+                out.add(p)
+                stack.append(p)
+    return out
+
+
+def _severity(spec, r: Rollout, settle: int) -> float:
+    """How far failure metrics sit relative to their limits, averaged over samples and steps (1.0 = at the limit)."""
+    worst = None
+    for c in spec.failure.any_of:
+        v = np.maximum(r.raw[c.var][:, settle:], 1e-9)
+        ratio = v / c.value if c.op in (">", ">=") else c.value / v
+        worst = ratio if worst is None else np.maximum(worst, ratio)
+    return float(np.mean(worst))

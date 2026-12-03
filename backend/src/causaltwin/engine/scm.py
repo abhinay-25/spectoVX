@@ -26,6 +26,8 @@ from causaltwin.engine.spec import SystemSpec
 RANGE_SLACK = 0.2
 MIN_STABILITY = 0.5      # only stable links become equations (when a bootstrap has run)
 PARSIMONY_R2 = 0.02      # keep a node's own past only if it improves validation R2 by more than this
+SELECT_STEPS = 8         # equations are chosen by how well they forecast this many steps ahead
+STRESS_WEIGHT = 10.0     # ...weighting minutes near or during failure this much more than calm minutes
 
 
 @dataclass
@@ -38,6 +40,8 @@ class NodeModel:
     r2: float
     resid_sd: float
     resid_rho: float
+    big_rho: float = 0.0       # persistence of LARGE deviations (incidents), estimated separately
+    big_threshold: float = 0.0  # |deviation| above which big_rho applies (2 residual sd)
 
 
 @dataclass
@@ -138,6 +142,7 @@ class StructuralModel:
 
     # ---- fit ------------------------------------------------------------------------------------
     def fit(self, seed: int = 0) -> StructuralModel:
+        self._stress = self._stress_mask()
         for node in self.modelled_nodes():
             best = None  # (score, kind, r2, inputs)
             variants = [False, True] if self.graph.self_lags.get(node) else [True]
@@ -154,10 +159,7 @@ class StructuralModel:
                             continue
                         mdl = self._new(kind, seed)
                         mdl.fit(X[:cut], y[:cut])
-                        pred = mdl.predict(X[cut:])
-                        if space == "raw":  # score every candidate on the same (prepared) scale
-                            pred = self.prep.transform(node, np.clip(pred, 1e-9, None))
-                        r2 = 1 - float(np.sum((yz[cut:] - pred) ** 2)) / ss
+                        r2 = self._multistep_r2(node, inputs, space, mdl, X, y, yz, cut)
                         # parsimony: own-past inertia must earn its place over explaining by causes
                         score = r2 - (PARSIMONY_R2 if own and len(variants) == 2 else 0.0)
                         score -= 0.005 if kind != "ridge" else 0.0  # prefer the simpler model on ties
@@ -175,7 +177,16 @@ class StructuralModel:
             rho = float(np.corrcoef(resid[:-1], resid[1:])[0, 1]) if len(resid) > 3 and resid.std() > 0 else 0.0
             rho = float(np.clip(rho, 0.0, 0.98))
             innov_sd = float(resid.std() * np.sqrt(max(1 - rho**2, 1e-4)))
-            self.models[node] = NodeModel(node, inputs, mdl, kind, space, round(r2, 4), innov_sd, rho)
+            # incidents are a regime: large deviations persist far longer than everyday noise
+            thr = 2.0 * float(resid.std())
+            big = np.abs(resid[:-1]) > thr
+            if big.sum() >= 10:
+                a, b = resid[:-1][big], resid[1:][big]
+                big_rho = float(np.clip(np.sum(a * b) / np.sum(a * a), rho, 0.99))
+            else:
+                big_rho = rho
+            self.models[node] = NodeModel(node, inputs, mdl, kind, space, round(r2, 4), innov_sd, rho,
+                                          round(big_rho, 4), thr)
             self.models[node].resid_tail = resid[-10:]  # type: ignore[attr-defined]
         self._exo_noise, self._exo_method, self._exo_rho = {}, {}, {}
         H = self.spec.failure.horizon_steps
@@ -195,6 +206,49 @@ class StructuralModel:
                 self._exo_noise[v.id] = float(s.std() * np.sqrt(max(1 - rho**2, 1e-4)))
         return self
 
+    def _stress_mask(self) -> np.ndarray:
+        """Minutes that are failing, or fail within the next horizon (from the spec's failure rule)."""
+        raw = self.prep.raw
+        fail = np.zeros(len(raw), dtype=bool)
+        for c in self.spec.failure.any_of:
+            fail |= c.holds(raw[c.var].to_numpy())
+        H = self.spec.failure.horizon_steps
+        soon = np.convolve(fail.astype(float), np.ones(H + 1), mode="full")[H: H + len(fail)] > 0
+        return fail | soon
+
+    def _multistep_r2(self, node, inputs, space, mdl, X, y, yz, cut, k: int = SELECT_STEPS,
+                      stride: int = 8) -> float:
+        """R2 of forecasts 1..k steps ahead on held-out data (prepared scale).
+
+        Own-past inputs are fed with the model's own earlier predictions (as in a real forecast); other inputs
+        use observed values. The unexplained deviation at the forecast origin carries forward as rho^j, with
+        rho estimated on training residuals. This is what the equation is used for, so it is how we choose it.
+        """
+        to_z = (lambda v: self.prep.transform(node, np.clip(v, 1e-9, None))) if space == "raw" else (lambda v: v)
+        train_pred = mdl.predict(X[:cut])
+        r_tr = to_z(y[:cut]) - to_z(train_pred)
+        rho = float(np.clip(np.corrcoef(r_tr[:-1], r_tr[1:])[0, 1], 0, 0.98)) if r_tr.std() > 0 else 0.0
+        own_cols = [(c, lag) for c, (src, lag, kind) in enumerate(inputs) if src == node and kind == "value"]
+        starts = np.arange(cut + max([lag for _, lag in own_cols] + [1]) + 1, len(y) - k, stride)
+        if not len(starts):
+            return -np.inf
+        r0 = to_z(y[starts - 1]) - to_z(mdl.predict(X[starts - 1]))   # deviation at the forecast origin
+        preds = np.zeros((len(starts), k))   # in model space
+        for j in range(k):
+            rows = X[starts + j].copy()
+            for c, lag in own_cols:
+                if j - lag >= 0:
+                    rows[:, c] = preds[:, j - lag]
+            preds[:, j] = mdl.predict(rows)
+        fz = np.column_stack([to_z(preds[:, j]) + (rho ** (j + 1)) * r0 for j in range(k)])
+        truth = np.column_stack([yz[starts + j] for j in range(k)])
+        # accuracy where it matters: forecasts that start near or during failure count STRESS_WEIGHT times more
+        offset = len(self.prep.raw) - len(yz)
+        w = np.where(self._stress[starts + offset], STRESS_WEIGHT, 1.0)[:, None]
+        mean = np.sum(w * truth) / np.sum(w * np.ones_like(truth))
+        ss = float(np.sum(w * (truth - mean) ** 2)) or 1.0
+        return 1 - float(np.sum(w * (truth - fz) ** 2)) / ss
+
     def with_data(self, prep: Prepared) -> StructuralModel:
         """Same fitted equations, newer data (prepared with prepare_like). Cheap: no refitting.
 
@@ -205,7 +259,7 @@ class StructuralModel:
         clone.prep = prep
         clone.models = {}
         for node, nm in self.models.items():
-            new = NodeModel(node, nm.inputs, nm.model, nm.kind, nm.space, nm.r2, nm.resid_sd, nm.resid_rho)
+            new = NodeModel(node, nm.inputs, nm.model, nm.kind, nm.space, nm.r2, nm.resid_sd, nm.resid_rho, nm.big_rho, nm.big_threshold)
             new.resid_tail = np.array([clone._last_residual(node, nm)])  # type: ignore[attr-defined]
             clone.models[node] = new
         return clone
@@ -228,6 +282,7 @@ class StructuralModel:
         """
         rng = np.random.default_rng(seed)
         clone = StructuralModel(self.spec, self.prep, self.graph)
+        clone._stress = getattr(self, "_stress", None)
         clone._exo_noise, clone._exo_method, clone._exo_rho = self._exo_noise, self._exo_method, self._exo_rho
         for node, nm in self.models.items():
             X, y = self._design(node, nm.inputs, nm.space)
@@ -236,7 +291,7 @@ class StructuralModel:
             rows = np.concatenate([np.arange(st, min(st + block, n)) for st in starts])
             mdl = self._new(nm.kind, seed)
             mdl.fit(X[rows], y[rows])
-            new = NodeModel(node, nm.inputs, mdl, nm.kind, nm.space, nm.r2, nm.resid_sd, nm.resid_rho)
+            new = NodeModel(node, nm.inputs, mdl, nm.kind, nm.space, nm.r2, nm.resid_sd, nm.resid_rho, nm.big_rho, nm.big_threshold)
             new.resid_tail = nm.resid_tail  # type: ignore[attr-defined]
             clone.models[node] = new
         return clone
@@ -248,7 +303,7 @@ class StructuralModel:
         if kind == "ridge":
             return Ridge(alpha=1.0)
         leaf = 4 if kind == "hgb_fine" else 20
-        return HistGradientBoostingRegressor(max_iter=200, learning_rate=0.08, max_leaf_nodes=31,
+        return HistGradientBoostingRegressor(max_iter=120, learning_rate=0.12, max_leaf_nodes=31,
                                              l2_regularization=1.0, random_state=seed, min_samples_leaf=leaf)
 
     @property
@@ -317,7 +372,8 @@ class StructuralModel:
                     # in "do nothing" nobody retunes them
                     state[n] = np.zeros(S)
                 else:
-                    state[n] = m.resid_rho * state[n] + m.resid_sd * noise[ki, :, h]
+                    persist = np.where(np.abs(state[n]) > m.big_threshold, m.big_rho, m.resid_rho)
+                    state[n] = persist * state[n] + m.resid_sd * noise[ki, :, h]
                 if m.space == "raw":
                     Xr = np.column_stack([
                         X[:, k] if kind == "window" else self.prep.inverse(src, X[:, k])
