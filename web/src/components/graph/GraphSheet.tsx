@@ -1,0 +1,191 @@
+import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, type Edge as RFEdge, type Node as RFNode } from '@xyflow/react'
+import '@xyflow/react/dist/base.css'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { CausalGraph } from '../../api/models'
+import { clockTime, pct } from '../../lib/format'
+import { useApp } from '../../state/store'
+import { SvgDefs, type LinkData, type Pulse } from './edges'
+import { edgeTypes, nodeTypes } from './types'
+import { ancestorsOf, layoutGraph, pathEdges } from './layout'
+import type { BubbleData } from './nodes'
+
+function TitleBlock({ g }: { g: CausalGraph }) {
+  const nBoot = Math.max(0, ...g.edges.map((e) => e.n_boot))
+  const rows: [string, string][] = [
+    ['Revision', String(g.rev)],
+    ['Data', `${g.data_window.n_steps.toLocaleString()} min to ${clockTime(g.data_window.end)}`],
+    ['Re-tests', nBoot ? `${nBoot} resamples` : 'not yet'],
+    ['Stability', nBoot ? pct(g.overall_stability) : '–'],
+    ['Last change', g.trigger],
+  ]
+  return (
+    <dl className="absolute right-3 bottom-3 z-10 grid grid-cols-[auto_auto] border border-ink bg-sheet text-xs" aria-label="Graph details">
+      {rows.map(([k, v]) => (
+        <div key={k} className="contents">
+          <dt className="border-b border-r border-rule px-2 py-0.5 text-ink-2">{k}</dt>
+          <dd className="num m-0 border-b border-rule px-2 py-0.5">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Legend() {
+  const item = (svg: React.ReactNode, text: string) => (
+    <span className="flex items-center gap-1.5">{svg}<span>{text}</span></span>
+  )
+  const line = (color: string, dash?: string) => (
+    <svg width={26} height={8} aria-hidden><line x1={0} x2={26} y1={4} y2={4} stroke={color} strokeWidth={2} strokeDasharray={dash} /></svg>
+  )
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2">
+      {item(line('var(--color-cause)'), 'Causes')}
+      {item(line('var(--color-corr)', '4 3'), 'Only correlated')}
+      {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="var(--color-sheet)" stroke="var(--color-ink)" /><line x1={1} x2={13} y1={7} y2={7} stroke="var(--color-ink)" /></svg>, 'You can change it')}
+      {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="none" stroke="var(--color-ink)" /><circle cx={7} cy={7} r={4} fill="none" stroke="var(--color-ink)" /></svg>, 'Outside your control')}
+    </div>
+  )
+}
+
+function Sheet() {
+  const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying } = useApp()
+  const [showCorr, setShowCorr] = useState(true)
+  const [layout, setLayout] = useState<Awaited<ReturnType<typeof layoutGraph>> | null>(null)
+  const prevPos = useRef<Map<string, { x: number; y: number }> | undefined>(undefined)
+
+  useEffect(() => {
+    if (!graph) return
+    let alive = true
+    layoutGraph(graph, prevPos.current).then((l) => {
+      if (!alive) return
+      prevPos.current = l.pos
+      setLayout(l)
+    })
+    return () => { alive = false }
+  }, [graph])
+
+  const latest = ticks[ticks.length - 1]
+  const recentEvents = useMemo(() => new Set(ticks.slice(-10).flatMap((t) => t.events)), [ticks])
+  const focus = useMemo(() => {
+    if (!graph || !selectedNode) return null
+    const path = pathEdges(graph, selectedNode)
+    const nodes = new Set([selectedNode, 'failure'])
+    for (const e of graph.edges) if (path.has(e.id)) { nodes.add(e.source); nodes.add(e.target) }
+    if (!path.size) for (const a of ancestorsOf(graph, selectedNode)) nodes.add(a)
+    return { path, nodes }
+  }, [graph, selectedNode])
+  const acting = useMemo(() => new Set(Object.keys(pending)), [pending])
+  // ---- the signature moment: schedule the pulse along the chosen path --------------------------------
+  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const schedule = useMemo(() => {
+    const out = new Map<string, Pulse>()
+    if (!graph || !playing) return { pulses: out, total: 0, path: new Set<string>(), lever: null as string | null }
+    const MS_PER_MIN = reduced ? 175 : 350, HOP = reduced ? 300 : 520
+    const start = playStart
+    if (playing === 'causal' && rec?.options[0]) {
+      const ids = rec.options[0].path_edge_ids
+      let t = 120
+      for (const id of ids) {
+        const e = graph.edges.find((x) => x.id === id)
+        if (!e) continue
+        t += e.lag * MS_PER_MIN
+        out.set(id, { start, delay: t, duration: HOP, reduced })
+        t += HOP
+      }
+      return { pulses: out, total: t + 300, path: new Set(ids), lever: Object.keys(rec.options[0].changes)[0] }
+    }
+    if (playing === 'baseline' && baseline) {
+      const lever = Object.keys(baseline.naive_fix.changes)[0]
+      const corr = graph.edges.filter((e) => e.kind === 'correlation_only' && (e.source === lever || e.target === lever))
+        .sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))[0]
+      if (corr) out.set(corr.id, { start, delay: 120, duration: 900, stopAt: 0.5, reduced })
+      return { pulses: out, total: 120 + 900 + 700, path: new Set(corr ? [corr.id] : []), lever }
+    }
+    return { pulses: out, total: 0, path: new Set<string>(), lever: null }
+  }, [graph, playing, playStart, rec, baseline, reduced])
+  useEffect(() => {
+    if (!playing) return
+    const t = setTimeout(() => setPlaying(null), Math.max(schedule.total, 600))
+    return () => clearTimeout(t)
+  }, [playing, schedule.total, setPlaying])
+
+  // label only the strongest look-alike by default; more appear when a node is selected
+  const topCorr = useMemo(() => graph?.edges.filter((e) => e.kind === 'correlation_only')
+    .sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))[0]?.id, [graph])
+
+  const nodes: RFNode[] = useMemo(() => {
+    if (!graph || !layout) return []
+    return graph.nodes.filter((n) => layout.visible.has(n.id)).map((n) => {
+      const value = n.role === 'event' ? (recentEvents.has(n.id) ? 1 : 0) : latest?.values[n.id]
+      const data: BubbleData = {
+        label: n.label, role: n.role, unit: n.unit, value,
+        dim: focus ? !focus.nodes.has(n.id) : false,
+        emphasis: acting.has(n.id) || schedule.lever === n.id ? 'act'
+          : focus?.nodes.has(n.id) && n.id !== 'failure' ? 'path' : null,
+        riskLevel: n.role === 'failure' ? risk?.risk ?? 0 : undefined,
+      }
+      return {
+        id: n.id, position: layout.pos.get(n.id) ?? { x: 0, y: 0 }, data,
+        type: n.role === 'event' ? 'event' : n.role === 'failure' ? 'failure' : 'bubble',
+        ariaLabel: `${n.label}${value !== undefined && n.role !== 'event' ? `: ${value}` : ''}`,
+        draggable: false,
+      }
+    })
+  }, [graph, layout, latest, recentEvents, focus, acting, risk, schedule.lever])
+
+  const edges: RFEdge[] = useMemo(() => {
+    if (!graph || !layout) return []
+    return graph.edges
+      .filter((e) => layout.visible.has(e.source) && layout.visible.has(e.target) && e.source !== e.target)
+      .filter((e) => showCorr || e.kind !== 'correlation_only')
+      .map((e) => {
+        const onPath = focus?.path.has(e.id) ?? false
+        const data: LinkData = {
+          kind: e.kind, lag: e.lag, strength: e.strength, stability: e.stability, nBoot: e.n_boot, origin: e.origin,
+          dim: playing ? !schedule.path.has(e.id) && e.kind !== 'causal' : focus ? !onPath : false,
+          emphasis: onPath && acting.has(e.source) ? 'act' : onPath ? 'path' : null,
+          pulse: schedule.pulses.get(e.id),
+          showLabel: onPath || (!focus && e.id === topCorr)
+            || (!!focus && e.kind === 'correlation_only' && (e.source === selectedNode || e.target === selectedNode)),
+          points: layout.routes.get(e.id),
+        }
+        return { id: e.id, source: e.source, target: e.target, type: 'link', data, focusable: false }
+      })
+  }, [graph, layout, showCorr, focus, acting, topCorr, selectedNode, schedule, playing])
+
+  return (
+    <section id="graph" aria-label="Causal graph" className="relative m-4 mr-0 flex min-h-0 flex-col border border-rule bg-sheet">
+      <div className="flex items-center gap-4 border-b border-rule px-4 py-2">
+        <h2 className="text-base font-medium">What causes failure</h2>
+        <Legend />
+        <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-ink-2">
+          <input type="checkbox" checked={showCorr} onChange={(e) => setShowCorr(e.target.checked)} className="accent-[var(--color-cause)]" />
+          Show correlations
+        </label>
+      </div>
+      <div className="relative min-h-0 flex-1">
+        <SvgDefs />
+        {!graph && <p className="p-6 text-ink-2">Learning the causal graph from seven days of history.</p>}
+        {graph && (
+          <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
+            fitView fitViewOptions={{ padding: { top: 0.06, left: 0.05, bottom: 0.1, right: 0.09 } }} minZoom={0.4} maxZoom={1.6}
+            nodesConnectable={false} elementsSelectable
+            onNodeClick={(_, n) => select(selectedNode === n.id ? null : n.id)}
+            onPaneClick={() => select(null)}
+            onKeyDown={(ev) => { if (ev.key === 'Escape') select(null) }}>
+            <Background variant={BackgroundVariant.Lines} gap={24} color="var(--color-grid)" />
+          </ReactFlow>
+        )}
+        {graph && <TitleBlock g={graph} />}
+      </div>
+    </section>
+  )
+}
+
+export function GraphSheet() {
+  return (
+    <ReactFlowProvider>
+      <Sheet />
+    </ReactFlowProvider>
+  )
+}

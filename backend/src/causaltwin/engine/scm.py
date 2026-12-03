@@ -195,6 +195,31 @@ class StructuralModel:
                 self._exo_noise[v.id] = float(s.std() * np.sqrt(max(1 - rho**2, 1e-4)))
         return self
 
+    def with_data(self, prep: Prepared) -> StructuralModel:
+        """Same fitted equations, newer data (prepared with prepare_like). Cheap: no refitting.
+
+        Residual state is re-anchored on the newest minute so ongoing incidents persist in the forecast.
+        """
+        clone = StructuralModel.__new__(StructuralModel)
+        clone.__dict__.update(self.__dict__)
+        clone.prep = prep
+        clone.models = {}
+        for node, nm in self.models.items():
+            new = NodeModel(node, nm.inputs, nm.model, nm.kind, nm.space, nm.r2, nm.resid_sd, nm.resid_rho)
+            new.resid_tail = np.array([clone._last_residual(node, nm)])  # type: ignore[attr-defined]
+            clone.models[node] = new
+        return clone
+
+    def _last_residual(self, node: str, nm: NodeModel) -> float:
+        X, y = self._design(node, nm.inputs, nm.space)
+        if not len(y):
+            return 0.0
+        pred = nm.model.predict(X[-1:])
+        if nm.space == "raw":
+            return float(self.prep.transform(node, [max(float(y[-1]), 1e-9)])[0]
+                         - self.prep.transform(node, [max(float(pred[0]), 1e-9)])[0])
+        return float(y[-1] - pred[0])
+
     def bootstrap_copy(self, seed: int, block: int = 360) -> StructuralModel:
         """Same equations (inputs, model type, space) refitted on block-resampled history rows.
 

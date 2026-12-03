@@ -80,3 +80,15 @@ def test_demo_whatif_matches_true_simulator():
     r_pay = risk(model.simulate(15, {"payment_replicas": 9}, 200, seed=1))
     r_web = risk(model.simulate(15, {"web_replicas": 30}, 200, seed=1))
     assert r_none >= 0.8 and r_pay <= 0.15 and r_web >= 0.7
+
+
+def test_with_data_reuses_equations_on_newer_data():
+    from causaltwin.engine.ingest import prepare_like
+    spec, df = _toy()
+    prep = prepare(spec, df.iloc[:3000])
+    model = StructuralModel(spec, prep, discover(spec, prep=prep)).fit()
+    newer = model.with_data(prepare_like(prep, df))
+    assert newer.prep.data.shape[0] == 4000 and newer.models["y"].model is model.models["y"].model
+    assert np.allclose(newer.prep.means, prep.means)
+    r = newer.simulate(5, {"k": 1.0}, 20, seed=1)
+    assert r.raw["y"].shape == (20, 5)

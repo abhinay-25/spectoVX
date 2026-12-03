@@ -1,0 +1,95 @@
+"""HTTP API: contract parity, errors in the contract's shape, and the full demo flow end to end."""
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+from causaltwin.api import main
+from causaltwin.api.contract_app import build_contract_app
+from causaltwin.api.settings import settings
+
+
+@pytest.fixture(scope="module")
+def client():
+    settings.preload_demo = False
+    settings.n_boot = 0
+    settings.speed = 20.0
+    with TestClient(main.app) as c:
+        yield c
+
+
+def _routes(app):
+    out = set()
+    for path, ops in app.openapi()["paths"].items():
+        if path.startswith("/api/v1") and "_contract" not in path:
+            out |= {(m.upper(), path) for m in ops}
+    return out
+
+
+def test_real_app_matches_contract():
+    assert _routes(main.app) == _routes(build_contract_app())
+
+
+def test_systems_and_scenarios(client):
+    systems = client.get("/api/v1/systems").json()
+    assert any(s["id"] == "cloud_checkout" and s["has_simulator"] for s in systems)
+    sc = client.get("/api/v1/systems/cloud_checkout/scenarios").json()
+    assert {x["id"] for x in sc} >= {"payment_slowdown_dinner", "bad_deploy", "cache_storm"}
+
+
+def test_errors_use_contract_shape(client):
+    r = client.get("/api/v1/systems/nope")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "unknown_system" and r.json()["error"]["hint"]
+    r = client.post("/api/v1/systems", content="id: x\nname: X\nvariables: []\n")
+    assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_spec"
+    r = client.get("/api/v1/sessions/ses-missing/graph")
+    assert r.status_code == 404
+    r = client.post("/api/v1/systems/cloud_checkout/sessions", json={"scenario_id": "nope"})
+    assert r.status_code == 404 and r.json()["error"]["field"] == "scenario_id"
+
+
+def test_register_spec(client):
+    spec = (settings.specs_dir / "cloud_checkout.yaml").read_text().replace("id: cloud_checkout", "id: my_copy")
+    r = client.post("/api/v1/systems", content=spec)
+    assert r.status_code == 200 and r.json() == {"id": "my_copy"}
+    assert client.get("/api/v1/systems/my_copy/scenarios").json() == []
+
+
+@pytest.mark.slow
+def test_demo_flow_end_to_end(client):
+    sid = client.post("/api/v1/systems/cloud_checkout/sessions",
+                      json={"scenario_id": "payment_slowdown_dinner"}).json()["session_id"]
+    deadline = time.time() + 240
+    while time.time() < deadline:
+        r = client.get(f"/api/v1/sessions/{sid}/graph")
+        if r.status_code == 200:
+            break
+        assert r.status_code == 409 and r.json()["error"]["code"] in ("graph_not_ready",)
+        time.sleep(2)
+    g = r.json()
+    assert any(e["kind"] == "correlation_only" for e in g["edges"]) and any(n["id"] == "failure" for n in g["nodes"])
+    while client.post(f"/api/v1/sessions/{sid}/whatif", json={"interventions": {}}).status_code == 409:
+        time.sleep(1)
+    # let the live loop pass the fault start (+10 min) and the page delay
+    time.sleep(1.5)
+    w = client.post(f"/api/v1/sessions/{sid}/whatif", json={"interventions": {"payment_replicas": 9}}).json()
+    assert set(w["forecasts"]) >= {"p99_latency_ms"} and 0 <= w["risk_after"] <= 1
+    bad = client.post(f"/api/v1/sessions/{sid}/whatif", json={"interventions": {"p99_latency_ms": 1}})
+    assert bad.status_code == 422
+    rec = client.get(f"/api/v1/sessions/{sid}/recommend").json()
+    assert "options" in rec and "abstain" in rec
+    base = client.get(f"/api/v1/sessions/{sid}/baseline").json()
+    assert base["shap_ranking"] and base["naive_fix"]["changes"]
+    v = client.post(f"/api/v1/sessions/{sid}/verify",
+                    json={"option": "causal", "changes": {"payment_replicas": 9}}).json()
+    assert v["failure_steps_after"] <= v["failure_steps_before"]
+    assert client.get(f"/api/v1/sessions/{sid}/audit").json()
+    assert client.post(f"/api/v1/sessions/{sid}/reset").json()["ok"]
+    hist = client.get(f"/api/v1/sessions/{sid}/graph/history").json()
+    assert hist and hist[0]["rev"] == 1
+    ts = client.get(f"/api/v1/sessions/{sid}/truth-score").json()
+    assert 0 <= ts["precision"] <= 1
+    br = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "inject_fault",
+                                                           "params": {"fault": "cache_flush_storm", "delay": 2}})
+    assert br.json()["ok"]
+    assert client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {}}).status_code == 501

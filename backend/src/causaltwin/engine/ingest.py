@@ -116,3 +116,23 @@ def prepare(spec: SystemSpec, df: pd.DataFrame, tau_max: int | None = None) -> P
         z = np.where(mask, 0.0, z)
     return Prepared(names=var_ids + event_ids, data=z, mask=mask, transforms=transforms, means=means,
                     stds=stds, index=df.index, raw=raw, warnings=warnings)
+
+
+def prepare_like(ref: Prepared, df: pd.DataFrame) -> Prepared:
+    """Prepare new data with the SAME transforms and scaling as `ref` (so fitted equations still apply).
+
+    Used for live updates: equations are refitted occasionally, but risk and what-ifs must use the latest minute.
+    """
+    df = df[ref.names].copy()
+    raw = df.astype(float)
+    vals = raw.copy()
+    for c, tr in ref.transforms.items():
+        if tr == "log":
+            vals[c] = np.log(np.clip(raw[c], 1e-9, None))
+    z = (vals.to_numpy(dtype=float) - ref.means) / ref.stds
+    mask = None
+    if np.isnan(z).any():
+        mask = np.isnan(z)
+        z = np.where(mask, 0.0, z)
+    return Prepared(names=list(ref.names), data=z, mask=mask, transforms=dict(ref.transforms), means=ref.means,
+                    stds=ref.stds, index=df.index, raw=raw, warnings=[])

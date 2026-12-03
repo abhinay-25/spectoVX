@@ -1,0 +1,26 @@
+"""Runtime settings from environment variables (prefix CAUSALTWIN_)."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[4]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="CAUSALTWIN_")
+
+    specs_dir: Path = ROOT / "specs"
+    cache_dir: Path = ROOT / "backend" / ".cache"
+    results_dir: Path = ROOT / "docs" / "results"
+    speed: float = 2.0                 # simulated minutes per real second in live sessions
+    n_boot: int = 10                   # bootstrap resamples for the first graph of a session (cached on disk)
+    rediscover_every: int = 240        # simulated minutes between automatic re-discovery
+    risk_every: int = 2                # emit a risk estimate every N simulated minutes
+    preload_demo: bool = True          # warm the demo scenario's graph at startup
+    allowed_origins: str = "*"
+    max_sessions: int = 4
+
+
+settings = Settings()

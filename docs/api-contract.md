@@ -28,11 +28,15 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 - `GET  /sessions/{sid}/recommend?target_risk=0.2` → `Recommendation`
 - `GET  /sessions/{sid}/baseline` → `BaselineResult` (SHAP ranking + the ML model's naive fix)
 - `POST /sessions/{sid}/verify` body `{ option: "causal"|"baseline", changes: {var: value} }` → `VerifyResult`
+  (applies the change to the live system AND measures the next hour against doing nothing, from the same state)
+- `POST /sessions/{sid}/reset` → `{ ok, message }` — back to the start of the live window (undo applied fixes)
+- `GET  /jobs/{job_id}` → `JobEvent` (status of any background job)
 - `GET  /sessions/{sid}/audit` → list of decision traces (what evidence, edges, confidence, outcome)
 
 ## Evaluation (simulator domains)
 - `POST /systems/{system_id}/scoreboard` body `{ n_faults, seed }` → `{ job_id }`
 - `GET  /jobs/{job_id}/scoreboard` → `Scoreboard` (when the job is done)
+- `GET  /systems/{system_id}/scoreboard/latest` → `Scoreboard` (last saved run, docs/results/scoreboard.json)
 - `GET  /sessions/{sid}/truth-score` → `{ precision, recall, f1, shd, n_true, n_found }` (computed in evaluate/, demo transparency)
 - `POST /sessions/{sid}/break` body `{ kind: "inject_fault"|"rewire", params }` → `{ ok, message }` (Break-it mode)
 
@@ -62,11 +66,16 @@ interface Recommendation { id: string; target_risk: number; options: Interventio
 interface BaselineResult { shap_ranking: { var: string; importance: number; controllable: boolean }[];
   naive_fix: InterventionOption; model_auc: number; }
 interface VerifyResult { option: "causal"|"baseline"; prevented: boolean;
-  risk_trace: { t: number; value: number }[]; failure_steps_before: number; failure_steps_after: number;
-  cost: number; confidence_update: { edge_id: string; before: number; after: number }[]; }
-interface Scoreboard { n_faults: number; causal: Stats; baseline: Stats;
-  per_fault: { fault: string; causal_prevented: boolean; baseline_prevented: boolean;
-    causal_cost: number; baseline_cost: number; abstained: boolean }[]; }
-interface Stats { prevented_rate: number; wrong_lever_rate: number; mean_cost: number;
-  abstain_rate: number; mean_time_to_recommendation_s: number; }
+  risk_trace: { t: number; value: number }[];            // share of failing minutes, rolling 5 min
+  failure_steps_before: number; failure_steps_after: number; // failing minutes in the next hour: no action vs with fix
+  reduction: number; p99_trace: number[]; cost: number;
+  confidence_update: { edge_id: string; before: number; after: number }[]; }
+interface Stats { prevented_rate: number; mean_failure_reduction: number; wrong_lever_rate: number;
+  acted_rate: number; abstain_rate?: number; mean_time_to_recommendation_s?: number; }
+interface Scoreboard { params: Record<string, number>; runtime_s: Record<string, number>;
+  summary: { n_incidents: number; causal: Stats; baseline: Stats;
+    by_fault: Record<string, { n: number; causal_prevented: number; ml_prevented: number; fixable_by_a_lever: number }> };
+  incidents: { fault: string; at_minute_of_day: number; severity: number; failing_no_action: number;
+    effective_levers: string[]; causal_failing: number; causal_levers: string[]; causal_changes: object[];
+    causal_abstained: boolean; causal_time_s: number; ml_failing: number; ml_levers: string[]; ml_changes: object[] }[]; }
 ```

@@ -1,7 +1,8 @@
 """Generate JSON fixtures for the web (VITE_API_MODE=fixtures).
 
 Where possible the data comes from the real simulator (stream, what-if bands, verify traces) and the true
-graph. Engine-only quantities (stability, SHAP, recommendation, scoreboard) are PLAUSIBLE PLACEHOLDERS.
+graph. Engine-only quantities (stability, SHAP, recommendation) are PLAUSIBLE PLACEHOLDERS; the scoreboard fixture is a
+copy of the latest REAL run (docs/results/scoreboard.json).
 Every file carries "_fixture": true so it can never be mistaken for real engine output.
 
 Run: cd backend && uv run python ../scripts/make_fixtures.py
@@ -41,6 +42,8 @@ def main() -> None:
     now = fs + 5
     hist = sim.history()
     t_iso = lambda i: hist.index[min(i, len(hist) - 1)].isoformat()
+
+    dump("spec.json", spec.model_dump(mode="json"))
 
     # ---- graph -------------------------------------------------------------------------------
     nodes = []
@@ -177,33 +180,25 @@ def main() -> None:
         fail = sim.failing(now, now + n)
         p99 = sim.history(now, now + n)["p99_latency_ms"].to_numpy()
         sim.restore(snap)
-        trace = [{"t": i, "value": round(float(min(p99[i] / 1000, 1.0)), 3)} for i in range(0, n, 3)]
-        upd = [{"edge_id": path[0], "before": 0.96, "after": 0.98}] if fail.sum() < before else []
-        return {"option": option, "prevented": bool(fail.sum() <= 2), "risk_trace": trace,
-                "failure_steps_before": before, "failure_steps_after": int(fail.sum()), "cost": cost,
-                "confidence_update": upd}
+        roll = np.convolve(fail.astype(float), np.ones(5) / 5, mode="full")[:n]
+        trace = [{"t": i + 2, "value": round(float(v), 3)} for i, v in enumerate(roll)]
+        upd = [{"edge_id": path[0], "before": 0.8, "after": 0.833}] if fail.sum() < before else \
+              [{"edge_id": path[0], "before": 0.8, "after": 0.667}]
+        k = int(fail.sum())
+        return {"option": option, "prevented": bool(k <= 2), "risk_trace": trace,
+                "failure_steps_before": before, "failure_steps_after": k,
+                "reduction": round(1 - k / before, 3) if before else 0.0,
+                "p99_trace": [round(float(x), 1) for x in p99], "cost": cost, "confidence_update": upd}
 
     dump("verify_causal.json", verify("causal", {"payment_replicas": 9}, opt1["cost"]))
     dump("verify_baseline.json", verify("baseline", {"web_replicas": min(wr_now + 8, 30)}, naive["cost"]))
 
-    # ---- scoreboard placeholder (shape only) ---------------------------------------------------
-    faults = ["payment_provider_slowdown", "bad_deploy_query", "cache_flush_storm", "traffic_surge",
-              "host_contention_burst"]
-    per = []
-    for k in range(50):
-        f = faults[k % 5]
-        ab = f == "host_contention_burst" and k % 2 == 0
-        per.append({"fault": f, "causal_prevented": (not ab) and RNG.random() < 0.86,
-                    "baseline_prevented": RNG.random() < 0.3, "causal_cost": round(float(RNG.uniform(0.2, 1.2)), 3),
-                    "baseline_cost": round(float(RNG.uniform(0.3, 1.5)), 3), "abstained": ab})
-
-    def stats(key, cost_key, abstain):
-        return {"prevented_rate": float(np.mean([p[key] for p in per])), "wrong_lever_rate": 0.0 if abstain else 0.6,
-                "mean_cost": float(np.mean([p[cost_key] for p in per])),
-                "abstain_rate": float(np.mean([p["abstained"] for p in per])) if abstain else 0.0,
-                "mean_time_to_recommendation_s": 3.2 if abstain else 0.4}
-    dump("scoreboard.json", {"n_faults": 50, "causal": stats("causal_prevented", "causal_cost", True),
-                             "baseline": stats("baseline_prevented", "baseline_cost", False), "per_fault": per})
+    # ---- scoreboard: copy of the latest REAL run (docs/results/scoreboard.json) ------------------
+    real = Path(__file__).resolve().parents[1] / "docs" / "results" / "scoreboard.json"
+    if real.exists():
+        dump("scoreboard.json", json.loads(real.read_text()))
+    else:
+        print("WARNING: no docs/results/scoreboard.json yet; run the scoreboard first (fixture not written)")
 
     dump("audit.json", [{"recommendation_id": "rec-1", "created_at": t_iso(now), "evidence_edges": path,
                          "stabilities": {p: 0.96 for p in path}, "fit_quality": {"payment_latency_ms": 0.91,

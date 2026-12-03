@@ -298,6 +298,54 @@
         }
       }
     },
+    "/api/v1/sessions/{sid}/stream": {
+      "get": {
+        "summary": "Stream",
+        "description": "Server-Sent Events: tick, risk, graph, job (payloads: TickEvent, RiskEvent, CausalGraph, JobEvent).",
+        "operationId": "stream_api_v1_sessions__sid__stream_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/sessions/{sid}/discover": {
       "post": {
         "summary": "Discover",
@@ -674,6 +722,153 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VerifyResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/reset": {
+      "post": {
+        "summary": "Reset",
+        "operationId": "reset_api_v1_sessions__sid__reset_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "summary": "Job Status",
+        "operationId": "job_status_api_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobEvent"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/systems/{system_id}/scoreboard/latest": {
+      "get": {
+        "summary": "Scoreboard Latest",
+        "operationId": "scoreboard_latest_api_v1_systems__system_id__scoreboard_latest_get",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scoreboard"
                 }
               }
             }
@@ -1562,44 +1757,34 @@
         ],
         "title": "Extrapolation"
       },
-      "FaultResult": {
+      "FaultSummary": {
         "properties": {
-          "fault": {
-            "type": "string",
-            "title": "Fault"
+          "n": {
+            "type": "integer",
+            "title": "N"
           },
           "causal_prevented": {
-            "type": "boolean",
+            "type": "integer",
             "title": "Causal Prevented"
           },
-          "baseline_prevented": {
-            "type": "boolean",
-            "title": "Baseline Prevented"
+          "ml_prevented": {
+            "type": "integer",
+            "title": "Ml Prevented"
           },
-          "causal_cost": {
-            "type": "number",
-            "title": "Causal Cost"
-          },
-          "baseline_cost": {
-            "type": "number",
-            "title": "Baseline Cost"
-          },
-          "abstained": {
-            "type": "boolean",
-            "title": "Abstained"
+          "fixable_by_a_lever": {
+            "type": "integer",
+            "title": "Fixable By A Lever"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "fault",
+          "n",
           "causal_prevented",
-          "baseline_prevented",
-          "causal_cost",
-          "baseline_cost",
-          "abstained"
+          "ml_prevented",
+          "fixable_by_a_lever"
         ],
-        "title": "FaultResult"
+        "title": "FaultSummary"
       },
       "GraphRevision": {
         "properties": {
@@ -1645,6 +1830,97 @@
           "trigger"
         ],
         "title": "GraphRevision"
+      },
+      "IncidentRow": {
+        "properties": {
+          "fault": {
+            "type": "string",
+            "title": "Fault"
+          },
+          "at_minute_of_day": {
+            "type": "integer",
+            "title": "At Minute Of Day"
+          },
+          "severity": {
+            "type": "number",
+            "title": "Severity"
+          },
+          "failing_no_action": {
+            "type": "integer",
+            "title": "Failing No Action"
+          },
+          "effective_levers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Effective Levers"
+          },
+          "causal_failing": {
+            "type": "integer",
+            "title": "Causal Failing"
+          },
+          "causal_levers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Causal Levers"
+          },
+          "causal_changes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Causal Changes"
+          },
+          "causal_abstained": {
+            "type": "boolean",
+            "title": "Causal Abstained"
+          },
+          "causal_time_s": {
+            "type": "number",
+            "title": "Causal Time S"
+          },
+          "ml_failing": {
+            "type": "integer",
+            "title": "Ml Failing"
+          },
+          "ml_levers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ml Levers"
+          },
+          "ml_changes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Ml Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fault",
+          "at_minute_of_day",
+          "severity",
+          "failing_no_action",
+          "effective_levers",
+          "causal_failing",
+          "causal_levers",
+          "causal_changes",
+          "causal_abstained",
+          "causal_time_s",
+          "ml_failing",
+          "ml_levers",
+          "ml_changes"
+        ],
+        "title": "IncidentRow"
       },
       "InterventionOption": {
         "properties": {
@@ -1806,6 +2082,25 @@
         ],
         "title": "Node"
       },
+      "OkMessage": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ok",
+          "message"
+        ],
+        "title": "OkMessage"
+      },
       "Recommendation": {
         "properties": {
           "id": {
@@ -1917,11 +2212,11 @@
         ],
         "title": "ScenarioSummary"
       },
-      "Scoreboard": {
+      "ScoreSummary": {
         "properties": {
-          "n_faults": {
+          "n_incidents": {
             "type": "integer",
-            "title": "N Faults"
+            "title": "N Incidents"
           },
           "causal": {
             "$ref": "#/components/schemas/Stats"
@@ -1929,21 +2224,54 @@
           "baseline": {
             "$ref": "#/components/schemas/Stats"
           },
-          "per_fault": {
-            "items": {
-              "$ref": "#/components/schemas/FaultResult"
+          "by_fault": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaultSummary"
             },
-            "type": "array",
-            "title": "Per Fault"
+            "type": "object",
+            "title": "By Fault"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "n_faults",
+          "n_incidents",
           "causal",
           "baseline",
-          "per_fault"
+          "by_fault"
+        ],
+        "title": "ScoreSummary"
+      },
+      "Scoreboard": {
+        "properties": {
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "runtime_s": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Runtime S"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ScoreSummary"
+          },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentRow"
+            },
+            "type": "array",
+            "title": "Incidents"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "params",
+          "runtime_s",
+          "summary",
+          "incidents"
         ],
         "title": "Scoreboard"
       },
@@ -2035,24 +2363,42 @@
             "minimum": 0.0,
             "title": "Prevented Rate"
           },
+          "mean_failure_reduction": {
+            "type": "number",
+            "title": "Mean Failure Reduction"
+          },
           "wrong_lever_rate": {
             "type": "number",
             "maximum": 1.0,
             "minimum": 0.0,
             "title": "Wrong Lever Rate"
           },
-          "mean_cost": {
-            "type": "number",
-            "title": "Mean Cost"
-          },
-          "abstain_rate": {
+          "acted_rate": {
             "type": "number",
             "maximum": 1.0,
             "minimum": 0.0,
+            "title": "Acted Rate"
+          },
+          "abstain_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Abstain Rate"
           },
           "mean_time_to_recommendation_s": {
-            "type": "number",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Mean Time To Recommendation S"
           }
         },
@@ -2060,10 +2406,9 @@
         "type": "object",
         "required": [
           "prevented_rate",
+          "mean_failure_reduction",
           "wrong_lever_rate",
-          "mean_cost",
-          "abstain_rate",
-          "mean_time_to_recommendation_s"
+          "acted_rate"
         ],
         "title": "Stats"
       },
@@ -2288,6 +2633,19 @@
           "failure_steps_after": {
             "type": "integer",
             "title": "Failure Steps After"
+          },
+          "reduction": {
+            "type": "number",
+            "title": "Reduction",
+            "default": 0.0
+          },
+          "p99_trace": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "P99 Trace",
+            "default": []
           },
           "cost": {
             "type": "number",

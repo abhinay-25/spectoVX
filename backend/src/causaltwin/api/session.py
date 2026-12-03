@@ -1,0 +1,283 @@
+"""Live sessions: a simulated (or uploaded) system, its causal graph, model, learning state and subscribers.
+
+CPU-heavy engine work runs in worker threads; the asyncio loop only steps the simulator and fans out events.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+import structlog
+
+from causaltwin.api import convert
+from causaltwin.api import schemas as S
+from causaltwin.api.settings import settings
+from causaltwin.engine.baseline import fit_baseline
+from causaltwin.engine.confidence import bootstrap_stability
+from causaltwin.engine.discovery import DiscoveredGraph, discover
+from causaltwin.engine.ingest import Prepared, prepare, prepare_like
+from causaltwin.engine.learn import EdgeReliability
+from causaltwin.engine.recommend import Recommender
+from causaltwin.engine.scm import StructuralModel, risk
+from causaltwin.engine.spec import SystemSpec
+
+log = structlog.get_logger()
+POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="engine")
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str, field: str | None = None, hint: str | None = None):
+        super().__init__(message)
+        self.status, self.code, self.message, self.field, self.hint = status, code, message, field, hint
+
+
+# ---- jobs ------------------------------------------------------------------------------------------
+@dataclass
+class Job:
+    id: str
+    kind: str
+    status: str = "queued"
+    progress: float = 0.0
+    message: str = ""
+    result: object = None
+    session_id: str | None = None
+
+    def event(self) -> S.JobEvent:
+        return S.JobEvent(job_id=self.id, kind=self.kind, status=self.status, progress=self.progress,
+                          message=self.message)
+
+
+JOBS: dict[str, Job] = {}
+
+
+# ---- graph cache (survives restarts) ----------------------------------------------------------------
+def _graph_cache_path(key: str) -> Path:
+    return settings.cache_dir / "graphs" / f"{key}.joblib"
+
+
+def cached_discovery(spec: SystemSpec, prep: Prepared, n_boot: int) -> DiscoveredGraph:
+    h = hashlib.sha256(prep.data.tobytes()).hexdigest()[:16]
+    path = _graph_cache_path(f"{spec.id}_{h}_{n_boot}")
+    if path.exists():
+        return joblib.load(path)
+    g = discover(spec, prep=prep)
+    if n_boot:
+        bootstrap_stability(spec, prep, g, n_boot=n_boot, cache_dir=settings.cache_dir / "discovery")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(g, path)
+    return g
+
+
+@dataclass
+class Revision:
+    rev: int
+    created_at: str
+    graph: DiscoveredGraph
+    trigger: str
+
+
+@dataclass
+class Session:
+    id: str
+    spec: SystemSpec
+    sim: object | None = None                 # StructuralSimulator, or None for uploaded data
+    data: pd.DataFrame | None = None          # uploaded data
+    scenario_id: str | None = None
+    fault_start: int | None = None
+    live_start: int = 0
+    revisions: list[Revision] = field(default_factory=list)
+    prep: Prepared | None = None              # preparation the current equations were fitted on
+    model: StructuralModel | None = None
+    ensemble: list[StructuralModel] = field(default_factory=list)
+    reliability: EdgeReliability = field(default_factory=EdgeReliability)
+    recommendations: dict[str, object] = field(default_factory=dict)
+    audit: list[dict] = field(default_factory=list)
+    subscribers: list[asyncio.Queue] = field(default_factory=list)
+    lock: threading.RLock = field(default_factory=threading.RLock)
+    paused: bool = False
+    last_risk: float | None = None
+    _snapshot: dict | None = None
+    _risk_busy: bool = False
+    _task: asyncio.Task | None = None
+    _loop: asyncio.AbstractEventLoop | None = None
+
+    # ---- data ----------------------------------------------------------------------------------
+    def history(self) -> pd.DataFrame:
+        with self.lock:
+            return self.sim.history() if self.sim is not None else self.data
+
+    @property
+    def graph(self) -> DiscoveredGraph:
+        if not self.revisions:
+            raise ApiError(409, "graph_not_ready", "The causal graph is still being learned.",
+                           hint="Wait for the discovery job to finish (see the stream's job events).")
+        return self.revisions[-1].graph
+
+    # ---- engine --------------------------------------------------------------------------------
+    def build_first_graph(self, job: Job) -> None:
+        job.status, job.message = "running", "Learning the causal graph from history"
+        self.publish("job", job.event())
+        hist = self.history()
+        if self.sim is not None:
+            hist = hist.iloc[: self.live_start]
+        prep = prepare(self.spec, hist)
+        g = cached_discovery(self.spec, prep, settings.n_boot)
+        job.progress, job.message = 0.7, "Fitting cause-and-effect equations"
+        self.publish("job", job.event())
+        self._fit(prep, g)
+        self.add_revision(g, "initial history")
+        job.status, job.progress, job.message = "done", 1.0, "Causal graph ready"
+        self.publish("job", job.event())
+
+    def _fit(self, prep: Prepared, g: DiscoveredGraph) -> None:
+        model = StructuralModel(self.spec, prep, g).fit()
+        ens = [model.bootstrap_copy(k) for k in range(3)]
+        with self.lock:
+            self.prep, self.model, self.ensemble = prep, model, ens
+
+    def refit_on_latest(self) -> None:
+        """Refit equations on all data so far (same graph). Used after a fix is applied (closed loop)."""
+        prep = prepare(self.spec, self.history())
+        self._fit(prep, self.graph)
+
+    def live_model(self) -> tuple[StructuralModel, list[StructuralModel]]:
+        if self.model is None:
+            raise ApiError(409, "model_not_ready", "The model is still being fitted.")
+        df = self.history()
+        p = prepare_like(self.prep, df)
+        return self.model.with_data(p), [m.with_data(p) for m in self.ensemble]
+
+    def add_revision(self, g: DiscoveredGraph, trigger: str) -> Revision:
+        with self.lock:
+            prev = self.revisions[-1].graph if self.revisions else None
+            if prev is not None:  # keep confidence from the bootstrap for edges that persist
+                stab = {e.id: (e.stability, e.n_boot) for e in prev.edges}
+                for e in g.edges:
+                    if e.id in stab and e.n_boot == 0 and e.origin == "discovered":
+                        e.stability, e.n_boot = stab[e.id]
+                causal = [e.stability for e in g.edges if e.kind == "causal" and e.origin == "discovered"]
+                g.overall_stability = round(float(np.mean(causal)), 3) if causal else 0.0
+            rev = Revision(len(self.revisions) + 1, convert.now_iso(), g, trigger)
+            self.revisions.append(rev)
+        self.publish("graph", convert.graph(g, rev.rev, rev.created_at, trigger))
+        return rev
+
+    def rediscover(self, trigger: str) -> None:
+        prep = prepare(self.spec, self.history())
+        g = discover(self.spec, prep=prep)
+        self.add_revision(g, trigger)
+
+    def compute_risk(self) -> float:
+        m, _ = self.live_model()
+        return risk(m.simulate(self.spec.failure.horizon_steps, {}, 100, seed=0))
+
+    def recommend(self, target_risk: float) -> object:
+        m, ens = self.live_model()
+        rec = Recommender(m, self.graph, edge_reliability=self.reliability.as_dict(), ensemble=ens).recommend(target_risk)
+        with self.lock:
+            self.recommendations[rec.id] = rec
+            self.audit.append({"recommendation_id": rec.id, "created_at": convert.now_iso(),
+                               "evidence_edges": rec.options[0].path_edge_ids if rec.options else [],
+                               "stabilities": {e.id: e.stability for e in self.graph.edges if e.kind == "causal"},
+                               "fit_quality": m.fit_quality, "rejected_candidates": rec.audit.get("rejected_candidates", []),
+                               "chosen_option_id": rec.options[0].id if rec.options else None, "outcome": None,
+                               "time_taken_s": rec.audit.get("time_taken_s", 0.0)})
+        return rec
+
+    def baseline(self):
+        prep = prepare(self.spec, self.history())
+        return fit_baseline(self.spec, prep)
+
+    # ---- streaming -----------------------------------------------------------------------------
+    def publish(self, event: str, payload) -> None:
+        data = payload.model_dump_json(by_alias=True) if hasattr(payload, "model_dump_json") else payload
+        for q in list(self.subscribers):
+            if self._loop is not None:
+                self._loop.call_soon_threadsafe(_put_nowait, q, (event, data))
+
+    def tick_payload(self, t: int) -> S.TickEvent:
+        with self.lock:
+            row = self.sim.history(t, t + 1)
+        r = row.iloc[0]
+        return S.TickEvent(t=t, time=row.index[0].isoformat(),
+                           values={v.id: round(float(r[v.id]), 3) for v in self.spec.variables},
+                           events=[e.id for e in self.spec.events if int(r[e.id]) == 1])
+
+    async def run_live(self) -> None:
+        self._loop = asyncio.get_running_loop()
+        while True:
+            await asyncio.sleep(1.0 / max(settings.speed, 0.1))
+            if self.paused or self.sim is None or self.model is None:
+                continue
+            with self.lock:
+                self.sim.step(1)
+                t = self.sim.t - 1
+            self.publish("tick", self.tick_payload(t))
+            if t % settings.risk_every == 0 and not self._risk_busy:
+                self._risk_busy = True
+                self._loop.run_in_executor(POOL, self._risk_job, t)
+            if (t - self.live_start) > 0 and (t - self.live_start) % settings.rediscover_every == 0:
+                start_job(self, "discover", lambda job: self.rediscover("schedule"))
+
+    def _risk_job(self, t: int) -> None:
+        try:
+            r = self.compute_risk()
+            self.last_risk = r
+            self.publish("risk", S.RiskEvent(t=t, risk=r, horizon_steps=self.spec.failure.horizon_steps))
+        except Exception as exc:  # noqa: BLE001 - never let a background estimate kill the loop
+            log.warning("risk_failed", error=str(exc))
+        finally:
+            self._risk_busy = False
+
+    def snapshot_live_start(self) -> None:
+        with self.lock:
+            self._snapshot = self.sim.snapshot()
+
+    def reset(self) -> None:
+        if self.sim is None or self._snapshot is None:
+            raise ApiError(409, "no_simulator", "Only simulated sessions can be reset.")
+        with self.lock:
+            self.sim.restore(self._snapshot)
+            self.reliability = EdgeReliability()
+        if self.prep is not None:
+            self.refit_on_latest()
+
+
+def _put_nowait(q: asyncio.Queue, item) -> None:
+    try:
+        q.put_nowait(item)
+    except asyncio.QueueFull:
+        pass
+
+
+def start_job(session: Session | None, kind: str, fn) -> Job:
+    job = Job(id="job-" + uuid.uuid4().hex[:8], kind=kind, session_id=session.id if session else None)
+    JOBS[job.id] = job
+
+    def run():
+        t0 = time.perf_counter()
+        try:
+            job.status = "running"
+            if session:
+                session.publish("job", job.event())
+            out = fn(job)
+            job.result = out if out is not None else job.result
+            job.status, job.progress = "done", 1.0
+            job.message = job.message or f"done in {time.perf_counter() - t0:.1f}s"
+        except Exception as exc:
+            log.exception("job_failed", kind=kind)
+            job.status, job.message = "failed", str(exc)
+        if session:
+            session.publish("job", job.event())
+
+    POOL.submit(run)
+    return job

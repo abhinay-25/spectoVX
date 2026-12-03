@@ -1,0 +1,78 @@
+import { create } from 'zustand'
+import type { BaselineResult, CausalGraph, Recommendation, RiskEvent, TickEvent, VerifyResult } from '../api/models'
+
+const MAX_TICKS = 360
+
+interface AppState {
+  systemId: string
+  scenarioId: string
+  sessionId: string | null
+  live: boolean
+  streamStatus: 'idle' | 'open' | 'retrying'
+  graph: CausalGraph | null
+  ticks: TickEvent[]
+  risk: RiskEvent | null
+  selectedNode: string | null
+  selectedEdge: string | null
+  pending: Record<string, number>          // what-if slider values not yet applied
+  rec: Recommendation | null
+  baseline: BaselineResult | null
+  verify: { causal?: VerifyResult; baseline?: VerifyResult }
+  playing: 'causal' | 'baseline' | null    // the signature animation in progress
+  playStart: number                        // performance.now() when it started
+  setRec: (r: Recommendation | null) => void
+  setBaseline: (b: BaselineResult | null) => void
+  setVerify: (k: 'causal' | 'baseline', v: VerifyResult | null) => void
+  setPlaying: (p: AppState['playing']) => void
+  setSession: (id: string) => void
+  setLive: (v: boolean) => void
+  setStreamStatus: (s: AppState['streamStatus']) => void
+  setGraph: (g: CausalGraph) => void
+  addTick: (t: TickEvent) => void
+  setRisk: (r: RiskEvent) => void
+  select: (node: string | null, edge?: string | null) => void
+  setPending: (v: string, x: number | null) => void
+  resetLive: () => void
+}
+
+export const useApp = create<AppState>((set) => ({
+  systemId: 'cloud_checkout',
+  scenarioId: 'payment_slowdown_dinner',
+  sessionId: null,
+  live: true,
+  streamStatus: 'idle',
+  graph: null,
+  ticks: [],
+  risk: null,
+  selectedNode: null,
+  selectedEdge: null,
+  pending: {},
+  rec: null,
+  baseline: null,
+  verify: {},
+  playing: null,
+  playStart: 0,
+  setRec: (r) => set({ rec: r }),
+  setBaseline: (b) => set({ baseline: b }),
+  setVerify: (k, v) => set((s) => {
+    const next = { ...s.verify }
+    if (v) next[k] = v
+    else delete next[k]
+    return { verify: next }
+  }),
+  setPlaying: (p) => set({ playing: p, playStart: p ? performance.now() : 0 }),
+  setSession: (id) => set({ sessionId: id, ticks: [], risk: null }),
+  setLive: (v) => set({ live: v }),
+  setStreamStatus: (s) => set({ streamStatus: s }),
+  setGraph: (g) => set({ graph: g }),
+  addTick: (t) => set((s) => (s.live ? { ticks: [...s.ticks.slice(-MAX_TICKS + 1), t] } : s)),
+  setRisk: (r) => set({ risk: r }),
+  select: (node, edge = null) => set({ selectedNode: node, selectedEdge: edge }),
+  setPending: (v, x) => set((s) => {
+    const next = { ...s.pending }
+    if (x === null) delete next[v]
+    else next[v] = x
+    return { pending: next }
+  }),
+  resetLive: () => set({ ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null }),
+}))

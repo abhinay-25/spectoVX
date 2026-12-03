@@ -17,12 +17,12 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T05 | Structural model + what-if (do) simulation | must | done | payment what-if ≈ truth; DB-saturation faults under-predicted |
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | done | AUC 0.86 (payment); SHAP blames web_replicas; its fix fails in true sim |
 | T07 | Minimum-cost fix recommender + abstain | must | done | right lever on payment; first fix undersized (7), learns to 8 after 4 min |
-| T08 | Apply-and-verify loop + impact scoreboard | must | todo | |
-| T09 | FastAPI server, DuckDB, SSE, jobs | must | todo | |
-| T10 | Web foundation + design system | must | todo | |
-| T11 | Causal graph view | must | todo | |
-| T12 | Control-room panels | must | todo | |
-| T13 | Signature moment: apply fix pulse | must | todo | |
+| T08 | Apply-and-verify loop + impact scoreboard | must | done (results mixed) | seed 1: causal 41% prevented vs ML 0%; seed 2: causal 6% vs ML 31% — investigate |
+| T09 | FastAPI server, DuckDB, SSE, jobs | must | mostly done | all routes + SSE + jobs; DuckDB persistence NOT done (in-memory + joblib graph cache); slow e2e test not yet run |
+| T10 | Web foundation + design system | must | done | tokens, fonts, fixtures/live client, store, shell |
+| T11 | Causal graph view | must | done | ELK routes, P&ID bubbles, title block, legend, focus path |
+| T12 | Control-room panels | must | done | gauge, fix panel, ML vs causal, what-if sliders + band, timeline |
+| T13 | Signature moment: apply fix pulse | must | done | lag-timed pulse; ML pulse stops halfway; fixture-mode risk does not drop after fix yet |
 | T14 | Story mode, scoreboard view, states, accessibility | should | todo | |
 | T15 | Second domain, Break-it mode, CSV upload | should/stretch | todo | |
 | T16 | Credibility and scale: refuters, hidden confounder, benchmark | should/stretch | todo | |
@@ -48,19 +48,18 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-03 21:30 IST
-- Task: T07
-- Done: engine/recommend.py (levers with a causal path only; per-lever direction + bisection for the smallest change
-  that lowers risk by >= 5 points and reaches target; pairs if no single lever suffices; robust risk = worst of nominal,
-  1.5x noise, and 80th-percentile bootstrap-ensemble member; widest-path explanation with tie-break to shorter/stronger;
-  confidence = weakest link stability x fit; abstain on no option / low confidence / extrapolation, with next step;
-  audit trace). scm.py: bootstrap_copy (ensemble), exo_stress option, settings never drift in "do nothing",
-  exogenous forecast chosen by validation (same-time-yesterday vs AR(1)).
-- Half-done: none.
-- Next exact step: T08 verify loop + learn + scoreboard. Build the closed loop: recommend -> apply in sim -> observe
-  N min -> refit SCM on new data (same graph) -> recommend again; scoreboard reports first-attempt and after-learning.
-- Files touched: engine/recommend.py, engine/scm.py, tests/test_recommend.py
-- Test output summary: all backend tests pass.
+- Date/time: 2026-12-03 22:15 IST
+- Tasks: T08, T09, T10, T11, T12, T13 (built by Claude in the cloud workspace)
+- Done: engine/learn.py, evaluate/verify.py, evaluate/scoreboard.py (closed loop, empirical correct levers, both
+  methods get 2 attempts); api/{main,session,convert,settings}.py (all contract routes, SSE stream, jobs, live
+  simulator loop, verify applies fix + learns + refits); ingest.prepare_like + scm.with_data for live data;
+  web: design tokens, client (fixtures/live), store, top bar, graph sheet (ELK orthogonal routes, P&ID bubbles,
+  title block), risk gauge, fix panel, ML-vs-causal, what-if sliders with forecast band, timeline, pulse animation.
+  Third knowledge edge added (payment_replicas -> payment_latency_ms).
+- Half-done: DuckDB persistence (T09) skipped for now; fixture-mode risk after fix; slow API e2e test not run.
+- Next exact step: INVESTIGATE seed-2 scoreboard: causal engine acted in only 12% of incidents ("risk already below
+  target"): its failure forecast under-estimates incidents on that history. Then rerun both seeds.
+- Test output summary: 97 fast backend tests pass; web typecheck + lint clean; UI screenshots in docs/img/.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
@@ -79,6 +78,10 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
   history only shows degradations fixed by 7 replicas at lower traffic; ensemble and traffic stress do not reveal it.
   The closed loop corrects it: after 4 min of post-fix data the engine recommends 7->8 (true: 1.1 failing min/hour).
   Demo story = closed loop (this is what the problem statement asks for), not a perfect first shot.
+- SCOREBOARD (judged by the true simulator, 2 attempts each, 24 random incidents per seed):
+  seed 1 (17 harmful): causal prevented 41%, avoided 55% of failing minutes, wrong lever 20%; ML 0% / 0% / 100%.
+  seed 2 (16 harmful): causal prevented 6%, avoided 10%, acted only 12%; ML 31% / 44% / wrong lever 33%.
+  => Not robust yet. Seed 2 failure mode: engine says risk is already under target (forecast too optimistic).
 - Bootstrap is slow on 2 cores (20 runs ~ 4 min). Precompute + cache for the demo; scoreboard must reuse graphs.
 - Docker build not tested in the cloud workspace (no Docker there). Test on the human's machine or in deploy.
 
@@ -97,4 +100,6 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
 | ML top SHAP variable (payment incident) and its fix | web_replicas (26%); fix "web replicas 23 -> 13" (SHAP direction); TRUE risk after 1.00 | tests/test_baseline.py |
 | Payment incident, true sim, failing minutes in next hour | none 41; replicas 7: 9.3; 8: 1.1; 9: 0.2 | /tmp truth_curve |
 | Recommender time (payment, 12 risk evals, no ensemble / with 5-member ensemble) | ~1-2 s / ~6 s (+2.5 s ensemble fit) | /tmp try_rec |
+| Scoreboard seed 1 (causal vs ML): prevented / minutes avoided / wrong lever | 41% vs 0% / 55% vs 0% / 20% vs 100% | python -m causaltwin.evaluate.scoreboard --n 24 --seed 1 |
+| Scoreboard seed 2 (causal vs ML) | 6% vs 31% / 10% vs 44% / 0% vs 33% (causal acted only 12%) | ... --seed 2 |
 | Right vs wrong fix (payment) | do(payment_replicas=10) ≤ 2 failing steps; do(web_replicas=30) no improvement | test_right_fix_prevents_failure_and_wrong_fix_does_not |

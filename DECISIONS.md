@@ -37,3 +37,6 @@
 - 2026-12-03 — Recommender robust risk = max(nominal, 1.5x unexplained noise, 80th percentile of a 5-member block-bootstrap SCM ensemble). Fix must cut risk by >= 5 points. In forecasts, controllables follow their learned policy with no random drift.
 - 2026-12-03 — Exogenous forecast per variable chosen by H-step validation error: same-time-yesterday or AR(1) decay.
 - 2026-12-03 — Closed loop is the demo story: apply fix -> observe -> refit equations on new data with the same graph -> re-recommend. Measured: 5->7 then 7->8 on the payment incident.
+- 2026-12-03 — Third knowledge edge: payment_replicas -> payment_latency_ms (capacity knob -> its latency). Seed-1 history did not reveal it; seeds 2/3 did. All capacity knobs are now declared consistently.
+- 2026-12-03 — Scoreboard "correct lever" decided empirically per incident (a lever alone avoids >= 50% of failing minutes in the true sim). "Prevented" = failing minutes in the next hour <= max(2, 10% of no-action).
+- 2026-12-03 — Web graph uses ELK's own orthogonal routes (React Flow paths ignored routing). Pulse animation keyed to an absolute start time stored when playback starts. React Flow attribution kept visible (no Pro subscription).

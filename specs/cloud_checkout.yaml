@@ -91,9 +91,12 @@ rules:
   exogenous_have_no_parents: true
   forbidden_edges:
     - { source: p99_latency_ms, target: traffic_rps }
-  # Engineering facts the team is sure of. The engine keeps these links and measures their size and
-  # confidence from data; they are shown as "from your knowledge" and excluded from discovery scores.
+  # Engineering facts the team is sure of: each capacity knob affects its own service's latency.
+  # The engine keeps these links and measures their size and confidence from data; they are shown as
+  # "from your knowledge" and excluded from discovery scores. (Rarely-changed knobs are not reliably
+  # identifiable from observational data: measured 3 Dec, see DECISIONS.md.)
   required_edges:
+    - { source: payment_replicas, target: payment_latency_ms, lag: 1 }
     - { source: db_pool_size, target: db_latency_ms, lag: 1 }
     - { source: cache_hit_rate, target: db_latency_ms, lag: 1 }
   max_lag: 5

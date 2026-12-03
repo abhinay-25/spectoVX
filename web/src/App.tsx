@@ -1,122 +1,61 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { api, subscribe } from './api/client'
+import { TopBar } from './components/TopBar'
+import { GraphSheet } from './components/graph/GraphSheet'
+import { Timeline } from './components/Timeline'
+import { Compare } from './components/rail/Compare'
+import { FixPanel } from './components/rail/FixPanel'
+import { RiskGauge } from './components/rail/RiskGauge'
+import { WhatIf } from './components/rail/WhatIf'
+import { useApp } from './state/store'
 
-function App() {
-  const [count, setCount] = useState(0)
+const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } })
+
+function useSession() {
+  const { systemId, scenarioId, setSession, sessionId, setGraph, addTick, setRisk, setStreamStatus } = useApp()
+  useEffect(() => {
+    let cancelled = false
+    api.startSession(systemId, scenarioId).then((id) => { if (!cancelled) setSession(id) })
+    return () => { cancelled = true }
+  }, [systemId, scenarioId, setSession])
+  useEffect(() => {
+    if (!sessionId) return
+    return subscribe(sessionId, (e) => {
+      if (e.event === 'tick') addTick(e.data)
+      else if (e.event === 'risk') setRisk(e.data)
+      else if (e.event === 'graph') setGraph(e.data)
+    }, setStreamStatus)
+  }, [sessionId, addTick, setRisk, setGraph, setStreamStatus])
+  const graph = useQuery({ queryKey: ['graph', sessionId], queryFn: () => api.graph(sessionId!), enabled: !!sessionId })
+  useEffect(() => { if (graph.data) setGraph(graph.data) }, [graph.data, setGraph])
+}
+
+function Shell() {
+  useSession()
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <div className="grid h-full grid-rows-[auto_1fr_auto]">
+      <a href="#graph" className="skip-link">Skip to the causal graph</a>
+      <TopBar />
+      <main className="grid min-h-0 grid-cols-[1fr_380px]">
+        <GraphSheet />
+        <aside aria-label="Instruments" className="mx-4 mt-4 flex min-h-0 flex-col overflow-y-auto pr-1">
+          <RiskGauge />
+          <FixPanel />
+          <Compare />
+          <WhatIf />
+        </aside>
+      </main>
+      <Timeline />
+    </div>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Shell />
+    </QueryClientProvider>
+  )
+}

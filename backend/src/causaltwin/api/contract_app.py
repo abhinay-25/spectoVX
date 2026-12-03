@@ -41,6 +41,12 @@ def create_session(system_id: str, body: S.SessionCreate): _todo()
 def upload_data(system_id: str, file: UploadFile = File(...)): _todo()
 
 
+@router.get("/sessions/{sid}/stream", responses=_R)
+def stream(sid: str):
+    """Server-Sent Events: tick, risk, graph, job (payloads: TickEvent, RiskEvent, CausalGraph, JobEvent)."""
+    _todo()
+
+
 @router.post("/sessions/{sid}/discover", response_model=S.JobCreated, responses=_R)
 def discover(sid: str, body: S.DiscoverRequest): _todo()
 
@@ -67,6 +73,18 @@ def baseline(sid: str): _todo()
 
 @router.post("/sessions/{sid}/verify", response_model=S.VerifyResult, responses=_R)
 def verify(sid: str, body: S.VerifyRequest): _todo()
+
+
+@router.post("/sessions/{sid}/reset", response_model=S.OkMessage, responses=_R)
+def reset(sid: str): _todo()
+
+
+@router.get("/jobs/{job_id}", response_model=S.JobEvent, responses=_R)
+def job_status(job_id: str): _todo()
+
+
+@router.get("/systems/{system_id}/scoreboard/latest", response_model=S.Scoreboard, responses=_R)
+def scoreboard_latest(system_id: str): _todo()
 
 
 @router.get("/sessions/{sid}/audit", response_model=list[S.AuditTrace], responses=_R)

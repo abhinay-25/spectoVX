@@ -90,6 +90,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{sid}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream
+         * @description Server-Sent Events: tick, risk, graph, job (payloads: TickEvent, RiskEvent, CausalGraph, JobEvent).
+         */
+        get: operations["stream_api_v1_sessions__sid__stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{sid}/discover": {
         parameters: {
             query?: never;
@@ -203,6 +223,57 @@ export interface paths {
         put?: never;
         /** Verify */
         post: operations["verify_api_v1_sessions__sid__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{sid}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset */
+        post: operations["reset_api_v1_sessions__sid__reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Job Status */
+        get: operations["job_status_api_v1_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/systems/{system_id}/scoreboard/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scoreboard Latest */
+        get: operations["scoreboard_latest_api_v1_systems__system_id__scoreboard_latest_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -508,20 +579,16 @@ export interface components {
             /** Observed Max */
             observed_max: number;
         };
-        /** FaultResult */
-        FaultResult: {
-            /** Fault */
-            fault: string;
+        /** FaultSummary */
+        FaultSummary: {
+            /** N */
+            n: number;
             /** Causal Prevented */
-            causal_prevented: boolean;
-            /** Baseline Prevented */
-            baseline_prevented: boolean;
-            /** Causal Cost */
-            causal_cost: number;
-            /** Baseline Cost */
-            baseline_cost: number;
-            /** Abstained */
-            abstained: boolean;
+            causal_prevented: number;
+            /** Ml Prevented */
+            ml_prevented: number;
+            /** Fixable By A Lever */
+            fixable_by_a_lever: number;
         };
         /** GraphRevision */
         GraphRevision: {
@@ -537,6 +604,39 @@ export interface components {
             removed: string[];
             /** Trigger */
             trigger: string;
+        };
+        /** IncidentRow */
+        IncidentRow: {
+            /** Fault */
+            fault: string;
+            /** At Minute Of Day */
+            at_minute_of_day: number;
+            /** Severity */
+            severity: number;
+            /** Failing No Action */
+            failing_no_action: number;
+            /** Effective Levers */
+            effective_levers: string[];
+            /** Causal Failing */
+            causal_failing: number;
+            /** Causal Levers */
+            causal_levers: string[];
+            /** Causal Changes */
+            causal_changes: {
+                [key: string]: unknown;
+            }[];
+            /** Causal Abstained */
+            causal_abstained: boolean;
+            /** Causal Time S */
+            causal_time_s: number;
+            /** Ml Failing */
+            ml_failing: number;
+            /** Ml Levers */
+            ml_levers: string[];
+            /** Ml Changes */
+            ml_changes: {
+                [key: string]: unknown;
+            }[];
         };
         /** InterventionOption */
         InterventionOption: {
@@ -602,6 +702,13 @@ export interface components {
              */
             unit: string;
         };
+        /** OkMessage */
+        OkMessage: {
+            /** Ok */
+            ok: boolean;
+            /** Message */
+            message: string;
+        };
         /** Recommendation */
         Recommendation: {
             /** Id */
@@ -637,14 +744,30 @@ export interface components {
             /** Fault */
             fault: string;
         };
-        /** Scoreboard */
-        Scoreboard: {
-            /** N Faults */
-            n_faults: number;
+        /** ScoreSummary */
+        ScoreSummary: {
+            /** N Incidents */
+            n_incidents: number;
             causal: components["schemas"]["Stats"];
             baseline: components["schemas"]["Stats"];
-            /** Per Fault */
-            per_fault: components["schemas"]["FaultResult"][];
+            /** By Fault */
+            by_fault: {
+                [key: string]: components["schemas"]["FaultSummary"];
+            };
+        };
+        /** Scoreboard */
+        Scoreboard: {
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Runtime S */
+            runtime_s: {
+                [key: string]: unknown;
+            };
+            summary: components["schemas"]["ScoreSummary"];
+            /** Incidents */
+            incidents: components["schemas"]["IncidentRow"][];
         };
         /** ScoreboardRequest */
         ScoreboardRequest: {
@@ -684,14 +807,16 @@ export interface components {
         Stats: {
             /** Prevented Rate */
             prevented_rate: number;
+            /** Mean Failure Reduction */
+            mean_failure_reduction: number;
             /** Wrong Lever Rate */
             wrong_lever_rate: number;
-            /** Mean Cost */
-            mean_cost: number;
+            /** Acted Rate */
+            acted_rate: number;
             /** Abstain Rate */
-            abstain_rate: number;
+            abstain_rate?: number | null;
             /** Mean Time To Recommendation S */
-            mean_time_to_recommendation_s: number;
+            mean_time_to_recommendation_s?: number | null;
         };
         /** SystemSummary */
         SystemSummary: {
@@ -781,6 +906,16 @@ export interface components {
             failure_steps_before: number;
             /** Failure Steps After */
             failure_steps_after: number;
+            /**
+             * Reduction
+             * @default 0
+             */
+            reduction: number;
+            /**
+             * P99 Trace
+             * @default []
+             */
+            p99_trace: number[];
             /** Cost */
             cost: number;
             /** Confidence Update */
@@ -1038,6 +1173,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UploadResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stream_api_v1_sessions__sid__stream_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Not Found */
@@ -1334,6 +1509,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VerifyResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reset_api_v1_sessions__sid__reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkMessage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    job_status_api_v1_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobEvent"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    scoreboard_latest_api_v1_systems__system_id__scoreboard_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                system_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Scoreboard"];
                 };
             };
             /** @description Not Found */

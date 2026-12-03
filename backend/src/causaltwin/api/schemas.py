@@ -211,32 +211,56 @@ class VerifyResult(_M):
     risk_trace: list[TracePoint]
     failure_steps_before: int
     failure_steps_after: int
+    reduction: float = 0.0
+    p99_trace: list[float] = []
     cost: float
     confidence_update: list[ConfidenceUpdate]
 
 
 class Stats(_M):
     prevented_rate: float = Field(ge=0, le=1)
+    mean_failure_reduction: float
     wrong_lever_rate: float = Field(ge=0, le=1)
-    mean_cost: float
-    abstain_rate: float = Field(ge=0, le=1)
-    mean_time_to_recommendation_s: float
+    acted_rate: float = Field(ge=0, le=1)
+    abstain_rate: float | None = None
+    mean_time_to_recommendation_s: float | None = None
 
 
-class FaultResult(_M):
+class FaultSummary(_M):
+    n: int
+    causal_prevented: int
+    ml_prevented: int
+    fixable_by_a_lever: int
+
+
+class ScoreSummary(_M):
+    n_incidents: int
+    causal: Stats
+    baseline: Stats
+    by_fault: dict[str, FaultSummary]
+
+
+class IncidentRow(_M):
     fault: str
-    causal_prevented: bool
-    baseline_prevented: bool
-    causal_cost: float
-    baseline_cost: float
-    abstained: bool
+    at_minute_of_day: int
+    severity: float
+    failing_no_action: int
+    effective_levers: list[str]
+    causal_failing: int
+    causal_levers: list[str]
+    causal_changes: list[dict]
+    causal_abstained: bool
+    causal_time_s: float
+    ml_failing: int
+    ml_levers: list[str]
+    ml_changes: list[dict]
 
 
 class Scoreboard(_M):
-    n_faults: int
-    causal: Stats
-    baseline: Stats
-    per_fault: list[FaultResult]
+    params: dict
+    runtime_s: dict
+    summary: ScoreSummary
+    incidents: list[IncidentRow]
 
 
 class ScoreboardRequest(_M):
@@ -251,6 +275,11 @@ class TruthScore(_M):
     shd: int
     n_true: int
     n_found: int
+
+
+class OkMessage(_M):
+    ok: bool
+    message: str
 
 
 class BreakRequest(_M):
