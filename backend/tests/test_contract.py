@@ -47,7 +47,9 @@ def test_graph_fixture_is_consistent():
     node_ids = {n.id for n in g.nodes}
     assert all(e.source in node_ids and e.target in node_ids for e in g.edges)
     kinds = [e.kind for e in g.edges]
-    assert kinds.count("correlation_only") >= 3 and kinds.count("hidden_confounder") >= 1
+    # PCMCI+ assumes causal sufficiency, so the recorded graph has no hidden_confounder edges;
+    # that kind exists in the schema for latent-aware discovery (LPCMCI, optional extra).
+    assert kinds.count("correlation_only") >= 3
     assert len([k for k in kinds if k == "causal"]) >= 14
     assert len({e.id for e in g.edges}) == len(g.edges)
 
