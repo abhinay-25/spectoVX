@@ -15,7 +15,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T03 | API contract + fixtures (unblocks web) | must | done | 17 routes; TS types generated; 16 contract tests |
 | T04 | Causal discovery + confidence + ground-truth scoring | must | done | strict F1 0.60 (target 0.75 NOT met), ancestral precision 0.91; demo lever found |
 | T05 | Structural model + what-if (do) simulation | must | done | payment what-if ≈ truth; DB-saturation faults under-predicted |
-| T06 | Normal-ML baseline + ML-vs-causal comparison | must | todo | |
+| T06 | Normal-ML baseline + ML-vs-causal comparison | must | done | AUC 0.86 (payment); SHAP blames web_replicas; its fix fails in true sim |
 | T07 | Minimum-cost fix recommender + abstain | must | todo | |
 | T08 | Apply-and-verify loop + impact scoreboard | must | todo | |
 | T09 | FastAPI server, DuckDB, SSE, jobs | must | todo | |
@@ -48,16 +48,15 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-03 22:10 IST
-- Task: T05
-- Done: engine/scm.py (per-node equations from stable causal parents + event windows; candidates ridge/hgb/hgb_fine x
-  prepared-space/original-units x with/without own past, chosen by time-ordered validation with a parsimony penalty on
-  inertia; AR(1) residual persistence; vectorised Monte Carlo do() roll-outs with common random numbers; range clamp
-  flags), engine/whatif.py (bands, risk before/after with 2-step settle, input validation, extrapolation report).
+- Date/time: 2026-12-03 22:25 IST
+- Task: T06
+- Done: engine/baseline.py (LightGBM on lagged features of all vars + events, label = failure in next horizon,
+  time-ordered split with early stopping, AUC on held-out tail, SHAP ranking per base variable, naive fix = top-SHAP
+  controllable moved by model search or, if the model is flat, by the SHAP dependence direction), compare().
 - Half-done: none.
-- Next exact step: T06 baseline ML + comparison.
-- Files touched: engine/scm.py, engine/whatif.py, tests/test_scm_whatif.py
-- Test output summary: all backend tests pass (incl. analytic do() check within 10% and demo-vs-truth check).
+- Next exact step: T07 recommender + abstain.
+- Files touched: engine/baseline.py, engine/whatif.py (lint), tests/test_baseline.py
+- Test output summary: baseline tests pass; ruff clean.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
@@ -70,6 +69,8 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
   under saturation. Scoreboard must report this honestly.
 - Hand-written fault "correct levers" were wrong for bad_deploy (cache_ttl does not fix it in the true sim). T08 must
   determine correct levers empirically by testing each lever in the true simulator.
+- Bad-deploy baseline AUC 0.48: that incident type barely appears before the test window; the predictive model cannot
+  anticipate a new kind of failure. Report as is.
 - Bootstrap is slow on 2 cores (20 runs ~ 4 min). Precompute + cache for the demo; scoreboard must reuse graphs.
 - Docker build not tested in the cloud workspace (no Docker there). Test on the human's machine or in deploy.
 
@@ -84,4 +85,6 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
 | Bootstrap 20 resamples (2 cores) | 233 s; overall stability 0.857 | python -m causaltwin.evaluate.truth_score --n-boot 20 |
 | What-if vs truth, payment incident (none / pay=9 / web=30) | engine 1.00 / 0.00 / 0.99; truth 1.00 / 0.03 / 1.00 | /tmp scm_vs_truth (now tests/test_scm_whatif.py slow test) |
 | SCM fit time (13 nodes, 10k steps) / one 200-sample what-if | ~5 s / ~0.1 s | try_scm script |
+| ML baseline AUC (held-out tail): payment / bad deploy / cache storm | 0.86 / 0.48 / 0.83 | /tmp try_baseline (tests/test_baseline.py) |
+| ML top SHAP variable (payment incident) and its fix | web_replicas (26%); fix "web replicas 23 -> 13" (SHAP direction); TRUE risk after 1.00 | tests/test_baseline.py |
 | Right vs wrong fix (payment) | do(payment_replicas=10) ≤ 2 failing steps; do(web_replicas=30) no improvement | test_right_fix_prevents_failure_and_wrong_fix_does_not |

@@ -43,13 +43,13 @@ def what_if(model: StructuralModel, interventions: dict[str, float], horizon: in
             n_samples: int = 200, seed: int = 0, settle: int = DEFAULT_SETTLE,
             variables: list[str] | None = None) -> WhatIf:
     horizon = horizon or model.spec.failure.horizon_steps
-    for var in interventions:
+    for var, value in interventions.items():
         v = model.spec.var(var)  # raises KeyError for unknown variables
         if v.role != "controllable":
             raise ValueError(f"'{var}' is not controllable; only controllable variables can be set.")
         lo, hi = v.bounds
-        if not lo <= interventions[var] <= hi:
-            raise ValueError(f"{var}={interventions[var]} is outside its allowed range [{lo}, {hi}].")
+        if not lo <= value <= hi:
+            raise ValueError(f"{var}={value} is outside its allowed range [{lo}, {hi}].")
     before = model.simulate(horizon, {}, n_samples, seed)
     after = model.simulate(horizon, interventions, n_samples, seed)
     variables = variables or [v.id for v in model.spec.variables if v.role != "exogenous"]
