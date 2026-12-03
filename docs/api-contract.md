@@ -8,14 +8,14 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 ## Systems and scenarios
 - `GET  /systems` → `[{ id, name, description, domain, n_variables, has_simulator }]`
 - `POST /systems` (body: YAML spec text or JSON) → `{ id }` — validates spec, 422 with field-level errors.
-- `GET  /systems/{id}` → `SystemSpec`
-- `GET  /systems/{id}/scenarios` → `[{ id, name, description, fault }]` (simulator domains only)
-- `POST /systems/{id}/sessions` body `{ scenario_id, seed }` → `{ session_id }` — starts a simulated run (history + live).
-- `POST /systems/{id}/data` (CSV upload, multipart) → `{ session_id, rows, columns, warnings[] }`
+- `GET  /systems/{system_id}` → `SystemSpec`
+- `GET  /systems/{system_id}/scenarios` → `[{ id, name, description, fault }]` (simulator domains only)
+- `POST /systems/{system_id}/sessions` body `{ scenario_id, seed }` → `{ session_id }` — starts a simulated run (history + live).
+- `POST /systems/{system_id}/data` (CSV upload, multipart) → `{ session_id, rows, columns, warnings[] }`
 
 ## Live stream
 - `GET /sessions/{sid}/stream` (SSE). Events:
-  - `tick` `{ t, values: {var: number}, events: [name] }` (1 per simulated step, throttled to ≤10/s)
+  - `tick` `{ t, time, values: {var: number}, events: [name] }` (1 per simulated step, throttled to ≤10/s)
   - `graph` `CausalGraph` (when a new revision is ready)
   - `risk` `{ t, risk, horizon_steps }`
   - `job` `{ job_id, kind, status: queued|running|done|failed, progress: 0..1, message }`
@@ -31,7 +31,8 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 - `GET  /sessions/{sid}/audit` → list of decision traces (what evidence, edges, confidence, outcome)
 
 ## Evaluation (simulator domains)
-- `POST /systems/{id}/scoreboard` body `{ n_faults, seed }` → `{ job_id }`; result `Scoreboard`
+- `POST /systems/{system_id}/scoreboard` body `{ n_faults, seed }` → `{ job_id }`
+- `GET  /jobs/{job_id}/scoreboard` → `Scoreboard` (when the job is done)
 - `GET  /sessions/{sid}/truth-score` → `{ precision, recall, f1, shd, n_true, n_found }` (computed in evaluate/, demo transparency)
 - `POST /sessions/{sid}/break` body `{ kind: "inject_fault"|"rewire", params }` → `{ ok, message }` (Break-it mode)
 
@@ -39,11 +40,14 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 ```ts
 type EdgeKind = "causal" | "correlation_only" | "hidden_confounder" | "undirected";
 interface Edge { id: string; source: string; target: string; lag: number; kind: EdgeKind;
-  strength: number; stability: number; /* 0..1 */ n_boot: number; p_value: number | null; }
+  strength: number; stability: number; /* 0..1 */ n_boot: number; p_value: number | null; alt_lags: number[]; }
 interface CausalGraph { system_id: string; rev: number; created_at: string;
   data_window: { start: string; end: string; n_steps: number };
-  nodes: { id: string; label: string; role: "measured"|"controllable"|"exogenous"|"failure"|"hidden"; unit: string }[];
-  edges: Edge[]; overall_stability: number; }
+  nodes: { id: string; label: string; role: "measured"|"controllable"|"exogenous"|"failure"|"hidden"|"event"; unit: string }[];
+  edges: Edge[]; overall_stability: number; trigger: string; }
+// Graph conventions: a node with id "failure" (role failure) is added; edges from each failure variable to it
+// are kind "causal", strength 1, stability 1 (definition). Hidden factors are nodes "hidden_N".
+// Edge id = "<source>__<target>__<lag>" (correlation-only edges add the suffix "__corr").
 interface Band { t: number[]; p10: number[]; p50: number[]; p90: number[] }
 interface WhatIfResult { interventions: Record<string, number>; horizon_steps: number;
   forecasts: Record<string, Band>; risk_before: number; risk_after: number;
@@ -51,8 +55,9 @@ interface WhatIfResult { interventions: Record<string, number>; horizon_steps: n
 interface InterventionOption { id: string; changes: Record<string, { from: number; to: number }>;
   cost: number; risk_before: number; risk_after: number; confidence: number;
   extrapolation: boolean; path_edge_ids: string[]; explanation: string; }
-interface Recommendation { target_risk: number; options: InterventionOption[];
-  abstain: boolean; abstain_reason: string | null; }
+interface Recommendation { id: string; target_risk: number; options: InterventionOption[];
+  abstain: boolean; abstain_reason: string | null; next_step: string | null; }
+// Risk after an intervention is P(failure in steps [t+settle, t+horizon]); settle defaults to 2 minutes.
 interface BaselineResult { shap_ranking: { var: string; importance: number; controllable: boolean }[];
   naive_fix: InterventionOption; model_auc: number; }
 interface VerifyResult { option: "causal"|"baseline"; prevented: boolean;

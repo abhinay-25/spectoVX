@@ -22,3 +22,5 @@
 - 2026-12-03 — Spec semantics: exogenous variables may be caused by events (campaign → traffic) but never by variables.
 - 2026-12-03 — Sim: fixed RNG draws per step (common random numbers across interventions); humans act only in history; evening config + change freeze 4 h before the scenario fault so each scenario has one clear cause.
 - 2026-12-03 — Did not tune the sim to force the reactive-operator trap after measuring it is weak (corr -0.10); kept realistic behaviour.
+- 2026-12-03 — Risk after an intervention is measured from step t+settle (settle = shortest causal lag on the path + 1, default 2) to t+horizon: minutes before a fix can physically act are not counted against it. Risk before uses the same window for a fair comparison.
+- 2026-12-03 — Web TS types generated with 'pnpm dlx openapi-typescript@7 + typescript@5' because openapi-typescript needs the TS 5 compiler API (TS 7 removed it). App itself stays on TS 7.

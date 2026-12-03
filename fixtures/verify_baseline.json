@@ -1,0 +1,113 @@
+{
+  "_fixture": true,
+  "option": "baseline",
+  "prevented": false,
+  "risk_trace": [
+    {
+      "t": 0,
+      "value": 0.874
+    },
+    {
+      "t": 3,
+      "value": 0.825
+    },
+    {
+      "t": 6,
+      "value": 0.835
+    },
+    {
+      "t": 9,
+      "value": 0.814
+    },
+    {
+      "t": 12,
+      "value": 0.832
+    },
+    {
+      "t": 15,
+      "value": 0.917
+    },
+    {
+      "t": 18,
+      "value": 0.826
+    },
+    {
+      "t": 21,
+      "value": 0.837
+    },
+    {
+      "t": 24,
+      "value": 0.833
+    },
+    {
+      "t": 27,
+      "value": 0.773
+    },
+    {
+      "t": 30,
+      "value": 0.825
+    },
+    {
+      "t": 33,
+      "value": 0.77
+    },
+    {
+      "t": 36,
+      "value": 0.838
+    },
+    {
+      "t": 39,
+      "value": 0.838
+    },
+    {
+      "t": 42,
+      "value": 0.743
+    },
+    {
+      "t": 45,
+      "value": 0.797
+    },
+    {
+      "t": 48,
+      "value": 0.761
+    },
+    {
+      "t": 51,
+      "value": 0.753
+    },
+    {
+      "t": 54,
+      "value": 0.798
+    },
+    {
+      "t": 57,
+      "value": 0.756
+    },
+    {
+      "t": 60,
+      "value": 0.815
+    },
+    {
+      "t": 63,
+      "value": 0.746
+    },
+    {
+      "t": 66,
+      "value": 0.823
+    },
+    {
+      "t": 69,
+      "value": 0.817
+    }
+  ],
+  "failure_steps_before": 42,
+  "failure_steps_after": 41,
+  "cost": 0.571,
+  "confidence_update": [
+    {
+      "edge_id": "payment_replicas__payment_latency_ms__1",
+      "before": 0.96,
+      "after": 0.98
+    }
+  ]
+}

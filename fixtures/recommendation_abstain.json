@@ -1,0 +1,30 @@
+{
+  "_fixture": true,
+  "id": "rec-2",
+  "target_risk": 0.2,
+  "options": [
+    {
+      "id": "opt-x",
+      "changes": {
+        "payment_replicas": {
+          "from": 5.0,
+          "to": 12
+        }
+      },
+      "cost": 1.455,
+      "risk_before": 1.0,
+      "risk_after": 0.03,
+      "confidence": 0.41,
+      "extrapolation": true,
+      "path_edge_ids": [
+        "payment_replicas__payment_latency_ms__1",
+        "payment_latency_ms__p99_latency_ms__0",
+        "p99_latency_ms__failure__0"
+      ],
+      "explanation": "payment replicas \u2192 payment latency (1 min, 48/50) \u2192 p99 latency (0 min, 50/50) \u2192 failure"
+    }
+  ],
+  "abstain": true,
+  "abstain_reason": "Not enough evidence: we have no data with payment replicas above 7.",
+  "next_step": "Run a controlled test raising payment replicas to 9 for 10 minutes, or collect more data."
+}

@@ -1,0 +1,54 @@
+{
+  "_fixture": true,
+  "id": "rec-1",
+  "target_risk": 0.2,
+  "options": [
+    {
+      "id": "opt-1",
+      "changes": {
+        "payment_replicas": {
+          "from": 5.0,
+          "to": 9
+        }
+      },
+      "cost": 1.455,
+      "risk_before": 1.0,
+      "risk_after": 0.03,
+      "confidence": 0.86,
+      "extrapolation": false,
+      "path_edge_ids": [
+        "payment_replicas__payment_latency_ms__1",
+        "payment_latency_ms__p99_latency_ms__0",
+        "p99_latency_ms__failure__0"
+      ],
+      "explanation": "payment replicas \u2192 payment latency (1 min, 48/50) \u2192 p99 latency (0 min, 50/50) \u2192 failure"
+    },
+    {
+      "id": "opt-2",
+      "changes": {
+        "payment_replicas": {
+          "from": 5.0,
+          "to": 8
+        },
+        "db_pool_size": {
+          "from": 60,
+          "to": 80
+        }
+      },
+      "cost": 1.118,
+      "risk_before": 1.0,
+      "risk_after": 0.14,
+      "confidence": 0.79,
+      "extrapolation": false,
+      "path_edge_ids": [
+        "payment_replicas__payment_latency_ms__1",
+        "payment_latency_ms__p99_latency_ms__0",
+        "p99_latency_ms__failure__0"
+      ],
+      "explanation": "Fewer payment replicas plus DB headroom; slightly cheaper on payment, less certain."
+    }
+  ],
+  "abstain": false,
+  "abstain_reason": null,
+  "next_step": null
+}

@@ -1,0 +1,2383 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CausalTwin API",
+    "description": "Contract for the CausalTwin causal digital twin.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/systems": {
+      "get": {
+        "summary": "List Systems",
+        "operationId": "list_systems_api_v1_systems_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SystemSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Systems Api V1 Systems Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create System",
+        "operationId": "create_system_api_v1_systems_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Spec"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedId"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/systems/{system_id}": {
+      "get": {
+        "summary": "Get System",
+        "operationId": "get_system_api_v1_systems__system_id__get",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get System Api V1 Systems  System Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/systems/{system_id}/scenarios": {
+      "get": {
+        "summary": "List Scenarios",
+        "operationId": "list_scenarios_api_v1_systems__system_id__scenarios_get",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioSummary"
+                  },
+                  "title": "Response List Scenarios Api V1 Systems  System Id  Scenarios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/systems/{system_id}/sessions": {
+      "post": {
+        "summary": "Create Session",
+        "operationId": "create_session_api_v1_systems__system_id__sessions_post",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/systems/{system_id}/data": {
+      "post": {
+        "summary": "Upload Data",
+        "operationId": "upload_data_api_v1_systems__system_id__data_post",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_data_api_v1_systems__system_id__data_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/discover": {
+      "post": {
+        "summary": "Discover",
+        "operationId": "discover_api_v1_sessions__sid__discover_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/graph": {
+      "get": {
+        "summary": "Get Graph",
+        "operationId": "get_graph_api_v1_sessions__sid__graph_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "rev",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Rev"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CausalGraph"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/graph/history": {
+      "get": {
+        "summary": "Graph History",
+        "operationId": "graph_history_api_v1_sessions__sid__graph_history_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GraphRevision"
+                  },
+                  "title": "Response Graph History Api V1 Sessions  Sid  Graph History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/whatif": {
+      "post": {
+        "summary": "Whatif",
+        "operationId": "whatif_api_v1_sessions__sid__whatif_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIfResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/recommend": {
+      "get": {
+        "summary": "Recommend",
+        "operationId": "recommend_api_v1_sessions__sid__recommend_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "target_risk",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "default": 0.2,
+              "title": "Target Risk"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recommendation"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/baseline": {
+      "get": {
+        "summary": "Baseline",
+        "operationId": "baseline_api_v1_sessions__sid__baseline_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaselineResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/verify": {
+      "post": {
+        "summary": "Verify",
+        "operationId": "verify_api_v1_sessions__sid__verify_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/audit": {
+      "get": {
+        "summary": "Audit",
+        "operationId": "audit_api_v1_sessions__sid__audit_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditTrace"
+                  },
+                  "title": "Response Audit Api V1 Sessions  Sid  Audit Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/systems/{system_id}/scoreboard": {
+      "post": {
+        "summary": "Scoreboard",
+        "operationId": "scoreboard_api_v1_systems__system_id__scoreboard_post",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScoreboardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}/scoreboard": {
+      "get": {
+        "summary": "Scoreboard Result",
+        "operationId": "scoreboard_result_api_v1_jobs__job_id__scoreboard_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scoreboard"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/truth-score": {
+      "get": {
+        "summary": "Truth Score",
+        "operationId": "truth_score_api_v1_sessions__sid__truth_score_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TruthScore"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{sid}/break": {
+      "post": {
+        "summary": "Break It",
+        "operationId": "break_it_api_v1_sessions__sid__break_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreakRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreakResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v1/_contract/sse-models": {
+      "get": {
+        "summary": "Sse Models",
+        "operationId": "sse_models_api_v1__contract_sse_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/TickEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/RiskEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/JobEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/CausalGraph"
+                      }
+                    ]
+                  },
+                  "type": "object",
+                  "title": "Response Sse Models Api V1  Contract Sse Models Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditTrace": {
+        "properties": {
+          "recommendation_id": {
+            "type": "string",
+            "title": "Recommendation Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "evidence_edges": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Edges"
+          },
+          "stabilities": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Stabilities"
+          },
+          "fit_quality": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Fit Quality"
+          },
+          "rejected_candidates": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rejected Candidates"
+          },
+          "chosen_option_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chosen Option Id"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerifyResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time_taken_s": {
+            "type": "number",
+            "title": "Time Taken S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recommendation_id",
+          "created_at",
+          "evidence_edges",
+          "stabilities",
+          "fit_quality",
+          "rejected_candidates",
+          "chosen_option_id",
+          "time_taken_s"
+        ],
+        "title": "AuditTrace"
+      },
+      "Band": {
+        "properties": {
+          "t": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "T"
+          },
+          "p10": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "P10"
+          },
+          "p50": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "P50"
+          },
+          "p90": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "P90"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t",
+          "p10",
+          "p50",
+          "p90"
+        ],
+        "title": "Band"
+      },
+      "BaselineResult": {
+        "properties": {
+          "shap_ranking": {
+            "items": {
+              "$ref": "#/components/schemas/ShapItem"
+            },
+            "type": "array",
+            "title": "Shap Ranking"
+          },
+          "naive_fix": {
+            "$ref": "#/components/schemas/InterventionOption"
+          },
+          "model_auc": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Model Auc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shap_ranking",
+          "naive_fix",
+          "model_auc"
+        ],
+        "title": "BaselineResult"
+      },
+      "Body_upload_data_api_v1_systems__system_id__data_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_data_api_v1_systems__system_id__data_post"
+      },
+      "BreakRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inject_fault",
+              "rewire"
+            ],
+            "title": "Kind"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "params"
+        ],
+        "title": "BreakRequest"
+      },
+      "BreakResult": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ok",
+          "message"
+        ],
+        "title": "BreakResult"
+      },
+      "CausalGraph": {
+        "properties": {
+          "system_id": {
+            "type": "string",
+            "title": "System Id"
+          },
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "data_window": {
+            "$ref": "#/components/schemas/DataWindow"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            },
+            "type": "array",
+            "title": "Edges"
+          },
+          "overall_stability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Overall Stability"
+          },
+          "trigger": {
+            "type": "string",
+            "title": "Trigger",
+            "default": "manual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "system_id",
+          "rev",
+          "created_at",
+          "data_window",
+          "nodes",
+          "edges",
+          "overall_stability"
+        ],
+        "title": "CausalGraph"
+      },
+      "Change": {
+        "properties": {
+          "from": {
+            "type": "number",
+            "title": "From"
+          },
+          "to": {
+            "type": "number",
+            "title": "To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "Change"
+      },
+      "ConfidenceUpdate": {
+        "properties": {
+          "edge_id": {
+            "type": "string",
+            "title": "Edge Id"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "after": {
+            "type": "number",
+            "title": "After"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "edge_id",
+          "before",
+          "after"
+        ],
+        "title": "ConfidenceUpdate"
+      },
+      "CreatedId": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "CreatedId"
+      },
+      "DataWindow": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "title": "End"
+          },
+          "n_steps": {
+            "type": "integer",
+            "title": "N Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "n_steps"
+        ],
+        "title": "DataWindow"
+      },
+      "DiscoverRequest": {
+        "properties": {
+          "tau_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tau Max"
+          },
+          "alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alpha"
+          },
+          "n_boot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Boot"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DiscoverRequest"
+      },
+      "Edge": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "lag": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Lag"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "causal",
+              "correlation_only",
+              "hidden_confounder",
+              "undirected"
+            ],
+            "title": "Kind"
+          },
+          "strength": {
+            "type": "number",
+            "title": "Strength"
+          },
+          "stability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Stability"
+          },
+          "n_boot": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Boot"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          },
+          "alt_lags": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Alt Lags",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "lag",
+          "kind",
+          "strength",
+          "stability",
+          "n_boot"
+        ],
+        "title": "Edge"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "Extrapolation": {
+        "properties": {
+          "var": {
+            "type": "string",
+            "title": "Var"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "observed_min": {
+            "type": "number",
+            "title": "Observed Min"
+          },
+          "observed_max": {
+            "type": "number",
+            "title": "Observed Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "var",
+          "value",
+          "observed_min",
+          "observed_max"
+        ],
+        "title": "Extrapolation"
+      },
+      "FaultResult": {
+        "properties": {
+          "fault": {
+            "type": "string",
+            "title": "Fault"
+          },
+          "causal_prevented": {
+            "type": "boolean",
+            "title": "Causal Prevented"
+          },
+          "baseline_prevented": {
+            "type": "boolean",
+            "title": "Baseline Prevented"
+          },
+          "causal_cost": {
+            "type": "number",
+            "title": "Causal Cost"
+          },
+          "baseline_cost": {
+            "type": "number",
+            "title": "Baseline Cost"
+          },
+          "abstained": {
+            "type": "boolean",
+            "title": "Abstained"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fault",
+          "causal_prevented",
+          "baseline_prevented",
+          "causal_cost",
+          "baseline_cost",
+          "abstained"
+        ],
+        "title": "FaultResult"
+      },
+      "GraphRevision": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "n_edges": {
+            "type": "integer",
+            "title": "N Edges"
+          },
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed"
+          },
+          "trigger": {
+            "type": "string",
+            "title": "Trigger"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rev",
+          "created_at",
+          "n_edges",
+          "added",
+          "removed",
+          "trigger"
+        ],
+        "title": "GraphRevision"
+      },
+      "InterventionOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "changes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "type": "object",
+            "title": "Changes"
+          },
+          "cost": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Cost"
+          },
+          "risk_before": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk Before"
+          },
+          "risk_after": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk After"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "extrapolation": {
+            "type": "boolean",
+            "title": "Extrapolation"
+          },
+          "path_edge_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Path Edge Ids"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "changes",
+          "cost",
+          "risk_before",
+          "risk_after",
+          "confidence",
+          "extrapolation",
+          "path_edge_ids",
+          "explanation"
+        ],
+        "title": "InterventionOption"
+      },
+      "JobCreated": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id"
+        ],
+        "title": "JobCreated"
+      },
+      "JobEvent": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "progress": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "kind",
+          "status",
+          "progress"
+        ],
+        "title": "JobEvent"
+      },
+      "Node": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "controllable",
+              "exogenous",
+              "failure",
+              "hidden",
+              "event"
+            ],
+            "title": "Role"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "role"
+        ],
+        "title": "Node"
+      },
+      "Recommendation": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "target_risk": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Target Risk"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/InterventionOption"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "abstain": {
+            "type": "boolean",
+            "title": "Abstain"
+          },
+          "abstain_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstain Reason"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Step"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "target_risk",
+          "options",
+          "abstain"
+        ],
+        "title": "Recommendation"
+      },
+      "RiskEvent": {
+        "properties": {
+          "t": {
+            "type": "integer",
+            "title": "T"
+          },
+          "risk": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk"
+          },
+          "horizon_steps": {
+            "type": "integer",
+            "title": "Horizon Steps"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t",
+          "risk",
+          "horizon_steps"
+        ],
+        "title": "RiskEvent"
+      },
+      "ScenarioSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "fault": {
+            "type": "string",
+            "title": "Fault"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "fault"
+        ],
+        "title": "ScenarioSummary"
+      },
+      "Scoreboard": {
+        "properties": {
+          "n_faults": {
+            "type": "integer",
+            "title": "N Faults"
+          },
+          "causal": {
+            "$ref": "#/components/schemas/Stats"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/Stats"
+          },
+          "per_fault": {
+            "items": {
+              "$ref": "#/components/schemas/FaultResult"
+            },
+            "type": "array",
+            "title": "Per Fault"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_faults",
+          "causal",
+          "baseline",
+          "per_fault"
+        ],
+        "title": "Scoreboard"
+      },
+      "ScoreboardRequest": {
+        "properties": {
+          "n_faults": {
+            "type": "integer",
+            "title": "N Faults",
+            "default": 50
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ScoreboardRequest"
+      },
+      "SessionCreate": {
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "title": "Scenario Id"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id"
+        ],
+        "title": "SessionCreate"
+      },
+      "SessionCreated": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "title": "SessionCreated"
+      },
+      "ShapItem": {
+        "properties": {
+          "var": {
+            "type": "string",
+            "title": "Var"
+          },
+          "importance": {
+            "type": "number",
+            "title": "Importance"
+          },
+          "controllable": {
+            "type": "boolean",
+            "title": "Controllable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "var",
+          "importance",
+          "controllable"
+        ],
+        "title": "ShapItem"
+      },
+      "Stats": {
+        "properties": {
+          "prevented_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Prevented Rate"
+          },
+          "wrong_lever_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Wrong Lever Rate"
+          },
+          "mean_cost": {
+            "type": "number",
+            "title": "Mean Cost"
+          },
+          "abstain_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Abstain Rate"
+          },
+          "mean_time_to_recommendation_s": {
+            "type": "number",
+            "title": "Mean Time To Recommendation S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "prevented_rate",
+          "wrong_lever_rate",
+          "mean_cost",
+          "abstain_rate",
+          "mean_time_to_recommendation_s"
+        ],
+        "title": "Stats"
+      },
+      "SystemSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "n_variables": {
+            "type": "integer",
+            "title": "N Variables"
+          },
+          "has_simulator": {
+            "type": "boolean",
+            "title": "Has Simulator"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "domain",
+          "n_variables",
+          "has_simulator"
+        ],
+        "title": "SystemSummary"
+      },
+      "TickEvent": {
+        "properties": {
+          "t": {
+            "type": "integer",
+            "title": "T"
+          },
+          "time": {
+            "type": "string",
+            "title": "Time"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t",
+          "time",
+          "values",
+          "events"
+        ],
+        "title": "TickEvent"
+      },
+      "TracePoint": {
+        "properties": {
+          "t": {
+            "type": "integer",
+            "title": "T"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "t",
+          "value"
+        ],
+        "title": "TracePoint"
+      },
+      "TruthScore": {
+        "properties": {
+          "precision": {
+            "type": "number",
+            "title": "Precision"
+          },
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          },
+          "f1": {
+            "type": "number",
+            "title": "F1"
+          },
+          "shd": {
+            "type": "integer",
+            "title": "Shd"
+          },
+          "n_true": {
+            "type": "integer",
+            "title": "N True"
+          },
+          "n_found": {
+            "type": "integer",
+            "title": "N Found"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "precision",
+          "recall",
+          "f1",
+          "shd",
+          "n_true",
+          "n_found"
+        ],
+        "title": "TruthScore"
+      },
+      "UploadResult": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "rows": {
+            "type": "integer",
+            "title": "Rows"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "rows",
+          "columns",
+          "warnings"
+        ],
+        "title": "UploadResult"
+      },
+      "VerifyRequest": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "enum": [
+              "causal",
+              "baseline"
+            ],
+            "title": "Option"
+          },
+          "changes": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "option",
+          "changes"
+        ],
+        "title": "VerifyRequest"
+      },
+      "VerifyResult": {
+        "properties": {
+          "option": {
+            "type": "string",
+            "enum": [
+              "causal",
+              "baseline"
+            ],
+            "title": "Option"
+          },
+          "prevented": {
+            "type": "boolean",
+            "title": "Prevented"
+          },
+          "risk_trace": {
+            "items": {
+              "$ref": "#/components/schemas/TracePoint"
+            },
+            "type": "array",
+            "title": "Risk Trace"
+          },
+          "failure_steps_before": {
+            "type": "integer",
+            "title": "Failure Steps Before"
+          },
+          "failure_steps_after": {
+            "type": "integer",
+            "title": "Failure Steps After"
+          },
+          "cost": {
+            "type": "number",
+            "title": "Cost"
+          },
+          "confidence_update": {
+            "items": {
+              "$ref": "#/components/schemas/ConfidenceUpdate"
+            },
+            "type": "array",
+            "title": "Confidence Update"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "option",
+          "prevented",
+          "risk_trace",
+          "failure_steps_before",
+          "failure_steps_after",
+          "cost",
+          "confidence_update"
+        ],
+        "title": "VerifyResult"
+      },
+      "WhatIfRequest": {
+        "properties": {
+          "interventions": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Interventions"
+          },
+          "horizon_steps": {
+            "type": "integer",
+            "title": "Horizon Steps",
+            "default": 15
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "interventions"
+        ],
+        "title": "WhatIfRequest"
+      },
+      "WhatIfResult": {
+        "properties": {
+          "interventions": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Interventions"
+          },
+          "horizon_steps": {
+            "type": "integer",
+            "title": "Horizon Steps"
+          },
+          "forecasts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Band"
+            },
+            "type": "object",
+            "title": "Forecasts"
+          },
+          "risk_before": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk Before"
+          },
+          "risk_after": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk After"
+          },
+          "extrapolation": {
+            "items": {
+              "$ref": "#/components/schemas/Extrapolation"
+            },
+            "type": "array",
+            "title": "Extrapolation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "interventions",
+          "horizon_steps",
+          "forecasts",
+          "risk_before",
+          "risk_after",
+          "extrapolation"
+        ],
+        "title": "WhatIfResult"
+      }
+    }
+  }
+}

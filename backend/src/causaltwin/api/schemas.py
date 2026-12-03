@@ -1,0 +1,296 @@
+"""API contract v1 as Pydantic models. Mirrors docs/api-contract.md exactly; change that file first."""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+EdgeKind = Literal["causal", "correlation_only", "hidden_confounder", "undirected"]
+NodeRole = Literal["measured", "controllable", "exogenous", "failure", "hidden", "event"]
+JobStatus = Literal["queued", "running", "done", "failed"]
+
+
+class _M(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# ---- errors --------------------------------------------------------------------------------------
+class ErrorBody(_M):
+    code: str
+    message: str
+    field: str | None = None
+    hint: str | None = None
+
+
+class ErrorResponse(_M):
+    error: ErrorBody
+
+
+# ---- systems -------------------------------------------------------------------------------------
+class SystemSummary(_M):
+    id: str
+    name: str
+    description: str
+    domain: str
+    n_variables: int
+    has_simulator: bool
+
+
+class ScenarioSummary(_M):
+    id: str
+    name: str
+    description: str
+    fault: str
+
+
+class CreatedId(_M):
+    id: str
+
+
+class SessionCreate(_M):
+    scenario_id: str
+    seed: int | None = None
+
+
+class SessionCreated(_M):
+    session_id: str
+
+
+class UploadResult(_M):
+    session_id: str
+    rows: int
+    columns: list[str]
+    warnings: list[str]
+
+
+# ---- graph ---------------------------------------------------------------------------------------
+class Edge(_M):
+    id: str
+    source: str
+    target: str
+    lag: int = Field(ge=0)
+    kind: EdgeKind
+    strength: float
+    stability: float = Field(ge=0, le=1)
+    n_boot: int = Field(ge=0)
+    p_value: float | None = None
+    alt_lags: list[int] = []
+
+
+class Node(_M):
+    id: str
+    label: str
+    role: NodeRole
+    unit: str = ""
+
+
+class DataWindow(_M):
+    start: str
+    end: str
+    n_steps: int
+
+
+class CausalGraph(_M):
+    system_id: str
+    rev: int
+    created_at: str
+    data_window: DataWindow
+    nodes: list[Node]
+    edges: list[Edge]
+    overall_stability: float = Field(ge=0, le=1)
+    trigger: str = "manual"
+
+
+class GraphRevision(_M):
+    rev: int
+    created_at: str
+    n_edges: int
+    added: list[str]
+    removed: list[str]
+    trigger: str
+
+
+class DiscoverRequest(_M):
+    tau_max: int | None = None
+    alpha: float | None = None
+    n_boot: int | None = None
+
+
+class JobCreated(_M):
+    job_id: str
+
+
+# ---- what-if / recommend / baseline / verify ----------------------------------------------------
+class Band(_M):
+    t: list[int]
+    p10: list[float]
+    p50: list[float]
+    p90: list[float]
+
+
+class Extrapolation(_M):
+    var: str
+    value: float
+    observed_min: float
+    observed_max: float
+
+
+class WhatIfRequest(_M):
+    interventions: dict[str, float]
+    horizon_steps: int = 15
+
+
+class WhatIfResult(_M):
+    interventions: dict[str, float]
+    horizon_steps: int
+    forecasts: dict[str, Band]
+    risk_before: float = Field(ge=0, le=1)
+    risk_after: float = Field(ge=0, le=1)
+    extrapolation: list[Extrapolation]
+
+
+class Change(_M):
+    from_: float = Field(alias="from")
+    to: float
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+
+class InterventionOption(_M):
+    id: str
+    changes: dict[str, Change]
+    cost: float = Field(ge=0)
+    risk_before: float = Field(ge=0, le=1)
+    risk_after: float = Field(ge=0, le=1)
+    confidence: float = Field(ge=0, le=1)
+    extrapolation: bool
+    path_edge_ids: list[str]
+    explanation: str
+
+
+class Recommendation(_M):
+    id: str
+    target_risk: float = Field(ge=0, le=1)
+    options: list[InterventionOption]
+    abstain: bool
+    abstain_reason: str | None = None
+    next_step: str | None = None
+
+
+class ShapItem(_M):
+    var: str
+    importance: float
+    controllable: bool
+
+
+class BaselineResult(_M):
+    shap_ranking: list[ShapItem]
+    naive_fix: InterventionOption
+    model_auc: float = Field(ge=0, le=1)
+
+
+class VerifyRequest(_M):
+    option: Literal["causal", "baseline"]
+    changes: dict[str, float]
+
+
+class TracePoint(_M):
+    t: int
+    value: float
+
+
+class ConfidenceUpdate(_M):
+    edge_id: str
+    before: float
+    after: float
+
+
+class VerifyResult(_M):
+    option: Literal["causal", "baseline"]
+    prevented: bool
+    risk_trace: list[TracePoint]
+    failure_steps_before: int
+    failure_steps_after: int
+    cost: float
+    confidence_update: list[ConfidenceUpdate]
+
+
+class Stats(_M):
+    prevented_rate: float = Field(ge=0, le=1)
+    wrong_lever_rate: float = Field(ge=0, le=1)
+    mean_cost: float
+    abstain_rate: float = Field(ge=0, le=1)
+    mean_time_to_recommendation_s: float
+
+
+class FaultResult(_M):
+    fault: str
+    causal_prevented: bool
+    baseline_prevented: bool
+    causal_cost: float
+    baseline_cost: float
+    abstained: bool
+
+
+class Scoreboard(_M):
+    n_faults: int
+    causal: Stats
+    baseline: Stats
+    per_fault: list[FaultResult]
+
+
+class ScoreboardRequest(_M):
+    n_faults: int = 50
+    seed: int = 1
+
+
+class TruthScore(_M):
+    precision: float
+    recall: float
+    f1: float
+    shd: int
+    n_true: int
+    n_found: int
+
+
+class BreakRequest(_M):
+    kind: Literal["inject_fault", "rewire"]
+    params: dict
+
+
+class BreakResult(_M):
+    ok: bool
+    message: str
+
+
+class AuditTrace(_M):
+    recommendation_id: str
+    created_at: str
+    evidence_edges: list[str]
+    stabilities: dict[str, float]
+    fit_quality: dict[str, float]
+    rejected_candidates: list[dict]
+    chosen_option_id: str | None
+    outcome: VerifyResult | None = None
+    time_taken_s: float
+
+
+# ---- SSE payloads --------------------------------------------------------------------------------
+class TickEvent(_M):
+    t: int
+    time: str
+    values: dict[str, float]
+    events: list[str]
+
+
+class RiskEvent(_M):
+    t: int
+    risk: float = Field(ge=0, le=1)
+    horizon_steps: int
+
+
+class JobEvent(_M):
+    job_id: str
+    kind: str
+    status: JobStatus
+    progress: float = Field(ge=0, le=1)
+    message: str = ""

@@ -12,7 +12,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T00 | Repo scaffold and tooling | must | done | built in Claude's cloud workspace; Docker build not tested (no Docker there) |
 | T01 | System spec schema + cloud spec | must | done | 22 spec tests incl. property test + PCMCI link-assumption run |
 | T02 | Simulator engine + cloud checkout domain | must | done | 24 sim tests; 3 scenarios fail cleanly; traps verified |
-| T03 | API contract + fixtures (unblocks web) | must | todo | |
+| T03 | API contract + fixtures (unblocks web) | must | done | 17 routes; TS types generated; 16 contract tests |
 | T04 | Causal discovery + confidence + ground-truth scoring | must | todo | |
 | T05 | Structural model + what-if (do) simulation | must | todo | |
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | todo | |
@@ -48,14 +48,15 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-03 21:30 IST
-- Task: T02
-- Done: StructuralSimulator base (true do(), faults, events, snapshot/restore, truth), cloud checkout domain with
-  5 faults, 3 scenarios, evening config + change freeze, CLI + plots (docs/img/sim_*.png), docs/hidden-truth-cloud.md.
+- Date/time: 2026-12-03 22:05 IST
+- Task: T03
+- Done: api/schemas.py (all contract models), api/contract_app.py (17 routes), docs/openapi.json, web/src/api/types.ts
+  (generated with an isolated TypeScript 5 because openapi-typescript does not support TS 7), fixtures generated from the
+  real simulator where possible (stream, what-if bands, verify) and marked _fixture, contract tests incl. doc/route sync.
 - Half-done: none.
-- Next exact step: T03 API contract as code + fixtures.
-- Files touched: backend/src/causaltwin/sim/*, backend/tests/test_sim_cloud.py, engine/spec.py (exogenous may have event parents), docs/
-- Test output summary: 49 passed (spec 25 incl. property tests, sim 24), ruff clean.
+- Next exact step: T04 causal discovery + confidence (engine session). Web session can start T10 now.
+- Files touched: backend/src/causaltwin/api/*, backend/tests/test_contract.py, scripts/*, fixtures/*, docs/api-contract.md, docs/openapi.json, web/src/api/types.ts, web/package.json
+- Test output summary: backend 65 passed; ruff clean; web typecheck OK.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
@@ -66,4 +67,6 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
 |---|---|---|
 | Sim speed, 4320 steps | < 2 s (test) | pytest tests/test_sim_cloud.py::test_speed_three_days_under_two_seconds |
 | Failure share after fault: payment / bad deploy / cache storm | 37.5% / 60.8% / 48.3% | python -m causaltwin.sim.domains.cloud_checkout --scenario <id> --out x.csv |
+| Payment scenario, true sim, 70 min after fix | causal fix (payment replicas → 9): 42 → 1 failing min; ML-style fix (web replicas +8): 42 → 41 | scripts/make_fixtures.py (verify_*.json) |
+| Payment scenario risk (15 min, after 2 min settle), true sim 30 rollouts | none 1.00, payment fix 0.03, web fix 1.00 | scripts/make_fixtures.py |
 | Right vs wrong fix (payment) | do(payment_replicas=10) ≤ 2 failing steps; do(web_replicas=30) no improvement | test_right_fix_prevents_failure_and_wrong_fix_does_not |

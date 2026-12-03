@@ -1,0 +1,420 @@
+{
+  "_fixture": true,
+  "n_faults": 50,
+  "causal": {
+    "prevented_rate": 0.76,
+    "wrong_lever_rate": 0.0,
+    "mean_cost": 0.63976,
+    "abstain_rate": 0.1,
+    "mean_time_to_recommendation_s": 3.2
+  },
+  "baseline": {
+    "prevented_rate": 0.3,
+    "wrong_lever_rate": 0.6,
+    "mean_cost": 0.9193600000000001,
+    "abstain_rate": 0.0,
+    "mean_time_to_recommendation_s": 0.4
+  },
+  "per_fault": [
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.315,
+      "baseline_cost": 1.102,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.965,
+      "baseline_cost": 1.062,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.504,
+      "baseline_cost": 0.337,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.609,
+      "baseline_cost": 1.324,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": false,
+      "baseline_prevented": true,
+      "causal_cost": 0.258,
+      "baseline_cost": 0.638,
+      "abstained": true
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.757,
+      "baseline_cost": 1.241,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 1.014,
+      "baseline_cost": 0.5,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.922,
+      "baseline_cost": 0.854,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.352,
+      "baseline_cost": 1.136,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.502,
+      "baseline_cost": 1.056,
+      "abstained": false
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.318,
+      "baseline_cost": 1.454,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 0.466,
+      "baseline_cost": 1.463,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.649,
+      "baseline_cost": 0.627,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.656,
+      "baseline_cost": 0.543,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 0.779,
+      "baseline_cost": 0.512,
+      "abstained": true
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.919,
+      "baseline_cost": 0.819,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.85,
+      "baseline_cost": 0.401,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.694,
+      "baseline_cost": 0.696,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.788,
+      "baseline_cost": 0.505,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 0.547,
+      "baseline_cost": 1.009,
+      "abstained": false
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.682,
+      "baseline_cost": 1.239,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.691,
+      "baseline_cost": 1.425,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.467,
+      "baseline_cost": 0.698,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.222,
+      "baseline_cost": 1.292,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 0.34,
+      "baseline_cost": 0.965,
+      "abstained": true
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.481,
+      "baseline_cost": 1.091,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.308,
+      "baseline_cost": 1.399,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.755,
+      "baseline_cost": 0.745,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.517,
+      "baseline_cost": 1.443,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.456,
+      "baseline_cost": 1.423,
+      "abstained": false
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.635,
+      "baseline_cost": 1.491,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 1.091,
+      "baseline_cost": 1.372,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.972,
+      "baseline_cost": 1.094,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.947,
+      "baseline_cost": 0.615,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 0.441,
+      "baseline_cost": 0.447,
+      "abstained": true
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.379,
+      "baseline_cost": 1.019,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": false,
+      "baseline_prevented": true,
+      "causal_cost": 0.51,
+      "baseline_cost": 1.233,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 0.344,
+      "baseline_cost": 0.317,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": true,
+      "causal_cost": 0.878,
+      "baseline_cost": 0.446,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.781,
+      "baseline_cost": 0.54,
+      "abstained": false
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.939,
+      "baseline_cost": 0.457,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.598,
+      "baseline_cost": 0.661,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 1.156,
+      "baseline_cost": 0.644,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": false,
+      "baseline_prevented": true,
+      "causal_cost": 0.755,
+      "baseline_cost": 1.061,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": false,
+      "baseline_prevented": true,
+      "causal_cost": 0.34,
+      "baseline_cost": 0.803,
+      "abstained": true
+    },
+    {
+      "fault": "payment_provider_slowdown",
+      "causal_prevented": false,
+      "baseline_prevented": false,
+      "causal_cost": 1.133,
+      "baseline_cost": 1.265,
+      "abstained": false
+    },
+    {
+      "fault": "bad_deploy_query",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.218,
+      "baseline_cost": 0.431,
+      "abstained": false
+    },
+    {
+      "fault": "cache_flush_storm",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.433,
+      "baseline_cost": 0.937,
+      "abstained": false
+    },
+    {
+      "fault": "traffic_surge",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.803,
+      "baseline_cost": 0.795,
+      "abstained": false
+    },
+    {
+      "fault": "host_contention_burst",
+      "causal_prevented": true,
+      "baseline_prevented": false,
+      "causal_cost": 0.852,
+      "baseline_cost": 1.341,
+      "abstained": false
+    }
+  ]
+}

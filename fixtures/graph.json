@@ -1,0 +1,431 @@
+{
+  "_fixture": true,
+  "system_id": "cloud_checkout",
+  "rev": 14,
+  "created_at": "2026-12-04T20:04:00",
+  "data_window": {
+    "start": "2026-12-01T19:50:00",
+    "end": "2026-12-04T20:04:00",
+    "n_steps": 4335
+  },
+  "nodes": [
+    {
+      "id": "traffic_rps",
+      "label": "Traffic",
+      "role": "exogenous",
+      "unit": "req/s"
+    },
+    {
+      "id": "web_replicas",
+      "label": "Web replicas",
+      "role": "controllable",
+      "unit": "pods"
+    },
+    {
+      "id": "payment_replicas",
+      "label": "Payment replicas",
+      "role": "controllable",
+      "unit": "pods"
+    },
+    {
+      "id": "db_pool_size",
+      "label": "DB pool size",
+      "role": "controllable",
+      "unit": "connections"
+    },
+    {
+      "id": "cache_ttl_s",
+      "label": "Cache TTL",
+      "role": "controllable",
+      "unit": "s"
+    },
+    {
+      "id": "web_cpu_pct",
+      "label": "Web CPU",
+      "role": "measured",
+      "unit": "%"
+    },
+    {
+      "id": "cache_hit_rate",
+      "label": "Cache hit rate",
+      "role": "measured",
+      "unit": "ratio"
+    },
+    {
+      "id": "db_latency_ms",
+      "label": "DB latency",
+      "role": "measured",
+      "unit": "ms"
+    },
+    {
+      "id": "payment_latency_ms",
+      "label": "Payment latency",
+      "role": "measured",
+      "unit": "ms"
+    },
+    {
+      "id": "p99_latency_ms",
+      "label": "p99 latency",
+      "role": "measured",
+      "unit": "ms"
+    },
+    {
+      "id": "error_rate_pct",
+      "label": "Error rate",
+      "role": "measured",
+      "unit": "%"
+    },
+    {
+      "id": "deploy",
+      "label": "Deploy",
+      "role": "event",
+      "unit": ""
+    },
+    {
+      "id": "cache_flush",
+      "label": "Cache flush",
+      "role": "event",
+      "unit": ""
+    },
+    {
+      "id": "campaign_start",
+      "label": "Campaign start",
+      "role": "event",
+      "unit": ""
+    },
+    {
+      "id": "provider_degradation",
+      "label": "Payment provider degraded",
+      "role": "event",
+      "unit": ""
+    },
+    {
+      "id": "failure",
+      "label": "Checkout failing",
+      "role": "failure",
+      "unit": ""
+    },
+    {
+      "id": "hidden_1",
+      "label": "Hidden factor (inferred)",
+      "role": "hidden",
+      "unit": ""
+    }
+  ],
+  "edges": [
+    {
+      "id": "campaign_start__traffic_rps__0",
+      "source": "campaign_start",
+      "target": "traffic_rps",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.49,
+      "stability": 0.92,
+      "n_boot": 50,
+      "p_value": 0.00343,
+      "alt_lags": []
+    },
+    {
+      "id": "traffic_rps__web_cpu_pct__0",
+      "source": "traffic_rps",
+      "target": "web_cpu_pct",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.3,
+      "stability": 0.97,
+      "n_boot": 50,
+      "p_value": 0.0039,
+      "alt_lags": []
+    },
+    {
+      "id": "web_replicas__web_cpu_pct__0",
+      "source": "web_replicas",
+      "target": "web_cpu_pct",
+      "lag": 0,
+      "kind": "causal",
+      "strength": -0.62,
+      "stability": 0.91,
+      "n_boot": 50,
+      "p_value": 0.00051,
+      "alt_lags": []
+    },
+    {
+      "id": "web_cpu_pct__web_replicas__2",
+      "source": "web_cpu_pct",
+      "target": "web_replicas",
+      "lag": 2,
+      "kind": "causal",
+      "strength": 0.45,
+      "stability": 0.84,
+      "n_boot": 50,
+      "p_value": 0.00371,
+      "alt_lags": []
+    },
+    {
+      "id": "cache_ttl_s__cache_hit_rate__1",
+      "source": "cache_ttl_s",
+      "target": "cache_hit_rate",
+      "lag": 1,
+      "kind": "causal",
+      "strength": 0.7,
+      "stability": 0.9,
+      "n_boot": 50,
+      "p_value": 0.00177,
+      "alt_lags": []
+    },
+    {
+      "id": "cache_flush__cache_hit_rate__0",
+      "source": "cache_flush",
+      "target": "cache_hit_rate",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.56,
+      "stability": 0.84,
+      "n_boot": 50,
+      "p_value": 0.00026,
+      "alt_lags": []
+    },
+    {
+      "id": "traffic_rps__db_latency_ms__1",
+      "source": "traffic_rps",
+      "target": "db_latency_ms",
+      "lag": 1,
+      "kind": "causal",
+      "strength": 0.6,
+      "stability": 0.96,
+      "n_boot": 50,
+      "p_value": 0.00303,
+      "alt_lags": []
+    },
+    {
+      "id": "cache_hit_rate__db_latency_ms__1",
+      "source": "cache_hit_rate",
+      "target": "db_latency_ms",
+      "lag": 1,
+      "kind": "causal",
+      "strength": -0.52,
+      "stability": 0.85,
+      "n_boot": 50,
+      "p_value": 0.00357,
+      "alt_lags": []
+    },
+    {
+      "id": "db_pool_size__db_latency_ms__1",
+      "source": "db_pool_size",
+      "target": "db_latency_ms",
+      "lag": 1,
+      "kind": "causal",
+      "strength": -0.44,
+      "stability": 0.87,
+      "n_boot": 50,
+      "p_value": 0.00187,
+      "alt_lags": []
+    },
+    {
+      "id": "db_latency_ms__db_pool_size__3",
+      "source": "db_latency_ms",
+      "target": "db_pool_size",
+      "lag": 3,
+      "kind": "causal",
+      "strength": 0.33,
+      "stability": 0.93,
+      "n_boot": 50,
+      "p_value": 0.00273,
+      "alt_lags": []
+    },
+    {
+      "id": "traffic_rps__payment_latency_ms__1",
+      "source": "traffic_rps",
+      "target": "payment_latency_ms",
+      "lag": 1,
+      "kind": "causal",
+      "strength": 0.78,
+      "stability": 1.0,
+      "n_boot": 50,
+      "p_value": 0.0013,
+      "alt_lags": []
+    },
+    {
+      "id": "payment_replicas__payment_latency_ms__1",
+      "source": "payment_replicas",
+      "target": "payment_latency_ms",
+      "lag": 1,
+      "kind": "causal",
+      "strength": -0.71,
+      "stability": 0.84,
+      "n_boot": 50,
+      "p_value": 0.00076,
+      "alt_lags": []
+    },
+    {
+      "id": "provider_degradation__payment_latency_ms__0",
+      "source": "provider_degradation",
+      "target": "payment_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.51,
+      "stability": 0.89,
+      "n_boot": 50,
+      "p_value": 0.00091,
+      "alt_lags": []
+    },
+    {
+      "id": "payment_latency_ms__payment_replicas__3",
+      "source": "payment_latency_ms",
+      "target": "payment_replicas",
+      "lag": 3,
+      "kind": "causal",
+      "strength": 0.49,
+      "stability": 0.95,
+      "n_boot": 50,
+      "p_value": 0.00333,
+      "alt_lags": []
+    },
+    {
+      "id": "web_cpu_pct__p99_latency_ms__0",
+      "source": "web_cpu_pct",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.42,
+      "stability": 0.82,
+      "n_boot": 50,
+      "p_value": 0.00333,
+      "alt_lags": []
+    },
+    {
+      "id": "db_latency_ms__p99_latency_ms__0",
+      "source": "db_latency_ms",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.46,
+      "stability": 0.92,
+      "n_boot": 50,
+      "p_value": 0.00115,
+      "alt_lags": []
+    },
+    {
+      "id": "payment_latency_ms__p99_latency_ms__0",
+      "source": "payment_latency_ms",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.33,
+      "stability": 0.96,
+      "n_boot": 50,
+      "p_value": 0.0008,
+      "alt_lags": []
+    },
+    {
+      "id": "p99_latency_ms__error_rate_pct__1",
+      "source": "p99_latency_ms",
+      "target": "error_rate_pct",
+      "lag": 1,
+      "kind": "causal",
+      "strength": 0.68,
+      "stability": 0.9,
+      "n_boot": 50,
+      "p_value": 0.00266,
+      "alt_lags": []
+    },
+    {
+      "id": "db_latency_ms__error_rate_pct__1",
+      "source": "db_latency_ms",
+      "target": "error_rate_pct",
+      "lag": 1,
+      "kind": "causal",
+      "strength": 0.68,
+      "stability": 0.8,
+      "n_boot": 50,
+      "p_value": 0.00184,
+      "alt_lags": []
+    },
+    {
+      "id": "p99_latency_ms__failure__0",
+      "source": "p99_latency_ms",
+      "target": "failure",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 1.0,
+      "stability": 1.0,
+      "n_boot": 50,
+      "p_value": null,
+      "alt_lags": []
+    },
+    {
+      "id": "error_rate_pct__failure__0",
+      "source": "error_rate_pct",
+      "target": "failure",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 1.0,
+      "stability": 1.0,
+      "n_boot": 50,
+      "p_value": null,
+      "alt_lags": []
+    },
+    {
+      "id": "web_replicas__p99_latency_ms__0__corr",
+      "source": "web_replicas",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "correlation_only",
+      "strength": 0.41,
+      "stability": 0.0,
+      "n_boot": 50,
+      "p_value": null,
+      "alt_lags": []
+    },
+    {
+      "id": "web_replicas__error_rate_pct__0__corr",
+      "source": "web_replicas",
+      "target": "error_rate_pct",
+      "lag": 0,
+      "kind": "correlation_only",
+      "strength": 0.33,
+      "stability": 0.0,
+      "n_boot": 50,
+      "p_value": null,
+      "alt_lags": []
+    },
+    {
+      "id": "traffic_rps__error_rate_pct__0__corr",
+      "source": "traffic_rps",
+      "target": "error_rate_pct",
+      "lag": 0,
+      "kind": "correlation_only",
+      "strength": 0.38,
+      "stability": 0.0,
+      "n_boot": 50,
+      "p_value": null,
+      "alt_lags": []
+    },
+    {
+      "id": "hidden_1__web_cpu_pct__0",
+      "source": "hidden_1",
+      "target": "web_cpu_pct",
+      "lag": 0,
+      "kind": "hidden_confounder",
+      "strength": 0.3,
+      "stability": 0.64,
+      "n_boot": 50,
+      "p_value": null,
+      "alt_lags": []
+    },
+    {
+      "id": "hidden_1__db_latency_ms__0",
+      "source": "hidden_1",
+      "target": "db_latency_ms",
+      "lag": 0,
+      "kind": "hidden_confounder",
+      "strength": 0.3,
+      "stability": 0.64,
+      "n_boot": 50,
+      "p_value": null,
+      "alt_lags": []
+    }
+  ],
+  "overall_stability": 0.91,
+  "trigger": "event: provider_degradation"
+}

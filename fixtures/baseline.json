@@ -1,0 +1,54 @@
+{
+  "_fixture": true,
+  "shap_ranking": [
+    {
+      "var": "error_rate_pct",
+      "importance": 0.31,
+      "controllable": false
+    },
+    {
+      "var": "p99_latency_ms",
+      "importance": 0.24,
+      "controllable": false
+    },
+    {
+      "var": "web_replicas",
+      "importance": 0.14,
+      "controllable": true
+    },
+    {
+      "var": "traffic_rps",
+      "importance": 0.11,
+      "controllable": false
+    },
+    {
+      "var": "payment_latency_ms",
+      "importance": 0.08,
+      "controllable": false
+    },
+    {
+      "var": "payment_replicas",
+      "importance": 0.04,
+      "controllable": true
+    }
+  ],
+  "naive_fix": {
+    "id": "naive-1",
+    "changes": {
+      "web_replicas": {
+        "from": 23.0,
+        "to": 30
+      }
+    },
+    "cost": 0.571,
+    "risk_before": 1.0,
+    "risk_after": 1.0,
+    "confidence": 0.0,
+    "extrapolation": false,
+    "path_edge_ids": [
+      "web_replicas__p99_latency_ms__0__corr"
+    ],
+    "explanation": "Top controllable feature by SHAP; the predictive model says more web replicas lowers risk."
+  },
+  "model_auc": 0.93
+}
