@@ -46,9 +46,32 @@ Or everything at once: `docker compose up --build`.
 | Discovery vs hidden ground truth (demo history) | strict precision 0.55, recall 0.67; **91% of found links are real effects** (direct or indirect) | `uv run python -m causaltwin.evaluate.truth_score` |
 | What-if accuracy, demo incident (do nothing / payment fix / ML's lever) | engine 1.00 / 0.00 / 1.00, simulator truth 1.00 / 0.03 / 1.00 | `uv run pytest -m slow -k whatif` |
 | ML baseline | predicts failure with AUC 0.86, picks the wrong lever | `uv run pytest -k baseline` |
-| Impact scoreboard (random incidents, 3 histories) | see `docs/results/` and the table below | `uv run python -m causaltwin.evaluate.scoreboard --seed 1` |
+| Impact scoreboard | tables below | `uv run python -m causaltwin.evaluate.scoreboard --domain cloud_checkout --seed 1` |
+| Generalisation on random systems | table below | `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000` |
+| Second domain (CNC machining cell), engine unchanged | discovery precision 0.82–1.0; recommended levers verified effective | `uv run pytest -m slow -k factory` |
 
-SCOREBOARD_TABLE
+### Impact scoreboard (random incidents on known domains)
+<!-- SCOREBOARD -->
+| Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | Wrong lever |
+|---|---|---|---|---|---|
+| cloud_checkout | 1 | 17 | **71%** vs 0% | **76%** vs 0% | **0%** vs 100% |
+
+All runs on the same code (commit `see git log`). Each method gets two attempts; outcomes measured in the simulator over the next hour, against doing nothing.
+<!-- /SCOREBOARD -->
+
+### Generalisation: systems nobody designed
+<!-- GENERALIZATION -->
+40 systems invented at random (seeds 2000+, never used during development), no tiers and no knowledge links. Engine crashes: **0**.
+
+| Measure | Causal engine | ML baseline |
+|---|---|---|
+| Discovery vs exact truth (precision / recall / ancestral precision) | 0.92 / 0.79 / 0.94 | – |
+| Fixable incidents (n = 17): picked an effective lever | **82%** | 82% |
+| Fixable incidents: avoided at least half the failing minutes | **71%** | 47% |
+| Fixable incidents: mean failing minutes avoided | **64%** | 42% |
+| Not fixable by one lever (n = 23): abstained | 11 | – |
+
+<!-- /GENERALIZATION -->
 
 **Honest limits.** Three "capacity knob affects its own latency" links are given as engineering knowledge
 (rarely-changed knobs cannot be identified reliably from observational data; five discovery methods were tried).
