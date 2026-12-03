@@ -16,7 +16,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T04 | Causal discovery + confidence + ground-truth scoring | must | done | strict F1 0.60 (target 0.75 NOT met), ancestral precision 0.91; demo lever found |
 | T05 | Structural model + what-if (do) simulation | must | done | payment what-if ≈ truth; DB-saturation faults under-predicted |
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | done | AUC 0.86 (payment); SHAP blames web_replicas; its fix fails in true sim |
-| T07 | Minimum-cost fix recommender + abstain | must | todo | |
+| T07 | Minimum-cost fix recommender + abstain | must | done | right lever on payment; first fix undersized (7), learns to 8 after 4 min |
 | T08 | Apply-and-verify loop + impact scoreboard | must | todo | |
 | T09 | FastAPI server, DuckDB, SSE, jobs | must | todo | |
 | T10 | Web foundation + design system | must | todo | |
@@ -48,15 +48,19 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-03 22:25 IST
-- Task: T06
-- Done: engine/baseline.py (LightGBM on lagged features of all vars + events, label = failure in next horizon,
-  time-ordered split with early stopping, AUC on held-out tail, SHAP ranking per base variable, naive fix = top-SHAP
-  controllable moved by model search or, if the model is flat, by the SHAP dependence direction), compare().
+- Date/time: 2026-12-03 21:30 IST
+- Task: T07
+- Done: engine/recommend.py (levers with a causal path only; per-lever direction + bisection for the smallest change
+  that lowers risk by >= 5 points and reaches target; pairs if no single lever suffices; robust risk = worst of nominal,
+  1.5x noise, and 80th-percentile bootstrap-ensemble member; widest-path explanation with tie-break to shorter/stronger;
+  confidence = weakest link stability x fit; abstain on no option / low confidence / extrapolation, with next step;
+  audit trace). scm.py: bootstrap_copy (ensemble), exo_stress option, settings never drift in "do nothing",
+  exogenous forecast chosen by validation (same-time-yesterday vs AR(1)).
 - Half-done: none.
-- Next exact step: T07 recommender + abstain.
-- Files touched: engine/baseline.py, engine/whatif.py (lint), tests/test_baseline.py
-- Test output summary: baseline tests pass; ruff clean.
+- Next exact step: T08 verify loop + learn + scoreboard. Build the closed loop: recommend -> apply in sim -> observe
+  N min -> refit SCM on new data (same graph) -> recommend again; scoreboard reports first-attempt and after-learning.
+- Files touched: engine/recommend.py, engine/scm.py, tests/test_recommend.py
+- Test output summary: all backend tests pass.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
@@ -71,6 +75,10 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
   determine correct levers empirically by testing each lever in the true simulator.
 - Bad-deploy baseline AUC 0.48: that incident type barely appears before the test window; the predictive model cannot
   anticipate a new kind of failure. Report as is.
+- Recommender undersizes the payment fix at peak: picks 5->7 (true risk 0.65, failing min/hour 41 -> 9.3). Reason:
+  history only shows degradations fixed by 7 replicas at lower traffic; ensemble and traffic stress do not reveal it.
+  The closed loop corrects it: after 4 min of post-fix data the engine recommends 7->8 (true: 1.1 failing min/hour).
+  Demo story = closed loop (this is what the problem statement asks for), not a perfect first shot.
 - Bootstrap is slow on 2 cores (20 runs ~ 4 min). Precompute + cache for the demo; scoreboard must reuse graphs.
 - Docker build not tested in the cloud workspace (no Docker there). Test on the human's machine or in deploy.
 
@@ -87,4 +95,6 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
 | SCM fit time (13 nodes, 10k steps) / one 200-sample what-if | ~5 s / ~0.1 s | try_scm script |
 | ML baseline AUC (held-out tail): payment / bad deploy / cache storm | 0.86 / 0.48 / 0.83 | /tmp try_baseline (tests/test_baseline.py) |
 | ML top SHAP variable (payment incident) and its fix | web_replicas (26%); fix "web replicas 23 -> 13" (SHAP direction); TRUE risk after 1.00 | tests/test_baseline.py |
+| Payment incident, true sim, failing minutes in next hour | none 41; replicas 7: 9.3; 8: 1.1; 9: 0.2 | /tmp truth_curve |
+| Recommender time (payment, 12 risk evals, no ensemble / with 5-member ensemble) | ~1-2 s / ~6 s (+2.5 s ensemble fit) | /tmp try_rec |
 | Right vs wrong fix (payment) | do(payment_replicas=10) ≤ 2 failing steps; do(web_replicas=30) no improvement | test_right_fix_prevents_failure_and_wrong_fix_does_not |

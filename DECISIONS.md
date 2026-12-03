@@ -34,3 +34,6 @@
 - 2026-12-03 — Only links with bootstrap stability >= 0.5 become SCM inputs (knowledge/definition links always). Events enter equations as "happened within effect_window" features, continued into the forecast.
 - 2026-12-03 — Residuals are AR(1) with persistence estimated from history, starting from the last observed residual (incidents persist).
 - 2026-12-03 — Baseline naive fix: predictive what-if search first; if the model is flat at the current state, follow the SHAP dependence direction by the max allowed step (how teams read SHAP plots). Method recorded on the fix.
+- 2026-12-03 — Recommender robust risk = max(nominal, 1.5x unexplained noise, 80th percentile of a 5-member block-bootstrap SCM ensemble). Fix must cut risk by >= 5 points. In forecasts, controllables follow their learned policy with no random drift.
+- 2026-12-03 — Exogenous forecast per variable chosen by H-step validation error: same-time-yesterday or AR(1) decay.
+- 2026-12-03 — Closed loop is the demo story: apply fix -> observe -> refit equations on new data with the same graph -> re-recommend. Measured: 5->7 then 7->8 on the payment incident.

@@ -71,6 +71,7 @@ class StructuralModel:
         self.event_ids = [e.id for e in spec.events]
         self.windows = {e.id: e.effect_window for e in spec.events}
         self.models: dict[str, NodeModel] = {}
+        self._controllable = {v.id for v in spec.controllables}
         raw = prep.raw
         self.observed_min = {c: float(raw[c].min()) for c in raw.columns}
         self.observed_max = {c: float(raw[c].max()) for c in raw.columns}
@@ -176,12 +177,44 @@ class StructuralModel:
             innov_sd = float(resid.std() * np.sqrt(max(1 - rho**2, 1e-4)))
             self.models[node] = NodeModel(node, inputs, mdl, kind, space, round(r2, 4), innov_sd, rho)
             self.models[node].resid_tail = resid[-10:]  # type: ignore[attr-defined]
-        self._exo_noise = {}
+        self._exo_noise, self._exo_method, self._exo_rho = {}, {}, {}
+        H = self.spec.failure.horizon_steps
         for v in self.spec.exogenous:
             s = self.prep.data[:, self.prep.col(v.id)]
-            d = s[self.period:] - s[: -self.period] if len(s) > 2 * self.period else np.diff(s)
-            self._exo_noise[v.id] = float(np.std(d)) * 0.5
+            rho = float(np.clip(np.corrcoef(s[:-1], s[1:])[0, 1], 0, 0.999)) if s.std() > 0 else 0.0
+            # pick the forecast that predicts history better H steps ahead: same time yesterday, or
+            # the current level decaying towards normal (AR(1))
+            err_ar = np.mean(np.abs(s[H:] - (rho ** H) * s[:-H]))
+            err_season = np.mean(np.abs(s[self.period:] - s[: -self.period])) if len(s) > 2 * self.period else np.inf
+            method = "seasonal" if err_season < err_ar else "ar1"
+            self._exo_method[v.id], self._exo_rho[v.id] = method, rho
+            if method == "seasonal":
+                d = s[self.period:] - s[: -self.period]
+                self._exo_noise[v.id] = float(np.std(d)) * 0.5
+            else:
+                self._exo_noise[v.id] = float(s.std() * np.sqrt(max(1 - rho**2, 1e-4)))
         return self
+
+    def bootstrap_copy(self, seed: int, block: int = 360) -> StructuralModel:
+        """Same equations (inputs, model type, space) refitted on block-resampled history rows.
+
+        Members disagree where data is thin (e.g. the few minutes of each past incident): that spread is the
+        model's uncertainty about the learned function, used to make recommendations robust.
+        """
+        rng = np.random.default_rng(seed)
+        clone = StructuralModel(self.spec, self.prep, self.graph)
+        clone._exo_noise, clone._exo_method, clone._exo_rho = self._exo_noise, self._exo_method, self._exo_rho
+        for node, nm in self.models.items():
+            X, y = self._design(node, nm.inputs, nm.space)
+            n = len(y)
+            starts = rng.integers(0, max(n - block, 1), size=int(np.ceil(n / block)))
+            rows = np.concatenate([np.arange(st, min(st + block, n)) for st in starts])
+            mdl = self._new(nm.kind, seed)
+            mdl.fit(X[rows], y[rows])
+            new = NodeModel(node, nm.inputs, mdl, nm.kind, nm.space, nm.r2, nm.resid_sd, nm.resid_rho)
+            new.resid_tail = nm.resid_tail  # type: ignore[attr-defined]
+            clone.models[node] = new
+        return clone
 
     @staticmethod
     def _new(kind: str, seed: int):
@@ -199,15 +232,21 @@ class StructuralModel:
 
     # ---- simulate -------------------------------------------------------------------------------
     def simulate(self, horizon: int, interventions: dict[str, float] | None = None, n_samples: int = 200,
-                 seed: int = 0, end: int | None = None) -> Rollout:
-        """Roll forward `horizon` steps from the end of the data (or from index `end`)."""
+                 seed: int = 0, end: int | None = None, noise_scale: float = 1.0,
+                 exo_stress: float = 1.0) -> Rollout:
+        """Roll forward `horizon` steps from the end of the data (or from index `end`).
+
+        noise_scale > 1 widens every node's unexplained variation: used to test that a fix still works when the
+        model is somewhat wrong (robust search), not for the displayed forecast.
+        exo_stress > 1 scales every exogenous input (e.g. traffic +15%): a fix should keep working if load grows.
+        """
         interventions = interventions or {}
         z_hist = self.prep.data if end is None else self.prep.data[:end]
         T = z_hist.shape[0]
         rng = np.random.default_rng(seed)
         nodes = self.modelled_nodes()
         exo = [v.id for v in self.spec.exogenous]
-        noise = rng.standard_normal((len(nodes) + len(exo), n_samples, horizon))
+        noise = noise_scale * rng.standard_normal((len(nodes) + len(exo), n_samples, horizon))
         S, H = n_samples, horizon
         maxlag = max([lag for m in self.models.values() for _, lag, _ in m.inputs] + [1])
         buf: dict[str, np.ndarray] = {}
@@ -228,8 +267,14 @@ class StructuralModel:
                 if v in z_int:
                     buf[v][:, t] = z_int[v]
                     continue
-                src = z_hist[T - self.period + h, self.prep.col(v)] if T > self.period + H else buf[v][:, t - 1]
-                buf[v][:, t] = src + self._exo_noise[v] * noise[len(nodes) + k, :, h]
+                if self._exo_method.get(v) == "seasonal" and T > self.period + H:
+                    src = z_hist[T - self.period + h, self.prep.col(v)]
+                else:
+                    src = self._exo_rho.get(v, 0.9) * buf[v][:, t - 1]
+                val = src + self._exo_noise[v] * noise[len(nodes) + k, :, h]
+                if exo_stress != 1.0:
+                    val = self.prep.transform(v, self.prep.inverse(v, val) * exo_stress)
+                buf[v][:, t] = val
             for ev in self.event_ids:
                 buf[ev][:, t] = 0.0
             for n in order:
@@ -242,7 +287,12 @@ class StructuralModel:
                     for src, lag, kind in m.inputs
                 ]) if m.inputs else np.zeros((S, 0))
                 ki = nodes.index(n)
-                state[n] = m.resid_rho * state[n] + m.resid_sd * noise[ki, :, h]
+                if n in self._controllable:
+                    # settings follow their learned policy (e.g. an autoscaler) but never drift at random:
+                    # in "do nothing" nobody retunes them
+                    state[n] = np.zeros(S)
+                else:
+                    state[n] = m.resid_rho * state[n] + m.resid_sd * noise[ki, :, h]
                 if m.space == "raw":
                     Xr = np.column_stack([
                         X[:, k] if kind == "window" else self.prep.inverse(src, X[:, k])
