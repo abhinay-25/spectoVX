@@ -9,7 +9,11 @@
       "id": "traffic_rps",
       "label": "Traffic",
       "unit": "req/s",
-      "role": "exogenous"
+      "role": "exogenous",
+      "dtype": "float",
+      "bounds": null,
+      "cost_per_unit": null,
+      "max_step_change": null
     },
     {
       "id": "web_replicas",
@@ -18,11 +22,11 @@
       "role": "controllable",
       "dtype": "int",
       "bounds": [
-        2,
-        30
+        2.0,
+        30.0
       ],
       "cost_per_unit": 2.0,
-      "max_step_change": 10
+      "max_step_change": 10.0
     },
     {
       "id": "payment_replicas",
@@ -31,11 +35,11 @@
       "role": "controllable",
       "dtype": "int",
       "bounds": [
-        1,
-        12
+        1.0,
+        12.0
       ],
       "cost_per_unit": 4.0,
-      "max_step_change": 5
+      "max_step_change": 5.0
     },
     {
       "id": "db_pool_size",
@@ -44,11 +48,11 @@
       "role": "controllable",
       "dtype": "int",
       "bounds": [
-        10,
-        120
+        10.0,
+        120.0
       ],
       "cost_per_unit": 0.15,
-      "max_step_change": 50
+      "max_step_change": 50.0
     },
     {
       "id": "cache_ttl_s",
@@ -57,47 +61,71 @@
       "role": "controllable",
       "dtype": "int",
       "bounds": [
-        30,
-        900
+        30.0,
+        900.0
       ],
       "cost_per_unit": 0.004,
-      "max_step_change": 600
+      "max_step_change": 600.0
     },
     {
       "id": "web_cpu_pct",
       "label": "Web CPU",
       "unit": "%",
-      "role": "measured"
+      "role": "measured",
+      "dtype": "float",
+      "bounds": null,
+      "cost_per_unit": null,
+      "max_step_change": null
     },
     {
       "id": "cache_hit_rate",
       "label": "Cache hit rate",
       "unit": "ratio",
-      "role": "measured"
+      "role": "measured",
+      "dtype": "float",
+      "bounds": null,
+      "cost_per_unit": null,
+      "max_step_change": null
     },
     {
       "id": "db_latency_ms",
       "label": "DB latency",
       "unit": "ms",
-      "role": "measured"
+      "role": "measured",
+      "dtype": "float",
+      "bounds": null,
+      "cost_per_unit": null,
+      "max_step_change": null
     },
     {
       "id": "payment_latency_ms",
       "label": "Payment latency",
       "unit": "ms",
-      "role": "measured"
+      "role": "measured",
+      "dtype": "float",
+      "bounds": null,
+      "cost_per_unit": null,
+      "max_step_change": null
     },
     {
       "id": "p99_latency_ms",
       "label": "p99 latency",
       "unit": "ms",
-      "role": "measured"
+      "role": "measured",
+      "dtype": "float",
+      "bounds": null,
+      "cost_per_unit": null,
+      "max_step_change": null
     },
     {
       "id": "error_rate_pct",
       "label": "Error rate",
       "unit": "%",
-      "role": "measured"
+      "role": "measured",
+      "dtype": "float",
+      "bounds": null,
+      "cost_per_unit": null,
+      "max_step_change": null
     }
   ],
   "events": [
@@ -128,7 +156,7 @@
       {
         "var": "p99_latency_ms",
         "op": ">",
-        "value": 800
+        "value": 800.0
       },
       {
         "var": "error_rate_pct",
@@ -143,7 +171,8 @@
     "forbidden_edges": [
       {
         "source": "p99_latency_ms",
-        "target": "traffic_rps"
+        "target": "traffic_rps",
+        "lag": null
       }
     ],
     "required_edges": [

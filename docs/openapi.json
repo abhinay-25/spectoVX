@@ -1057,6 +1057,24 @@
         }
       }
     },
+    "/api/v1/results": {
+      "get": {
+        "summary": "Results",
+        "operationId": "results_api_v1_results_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsBundle"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sessions/{sid}/truth-score": {
       "get": {
         "summary": "Truth Score",
@@ -2156,6 +2174,35 @@
           "abstain"
         ],
         "title": "Recommendation"
+      },
+      "ResultsBundle": {
+        "properties": {
+          "scoreboards": {
+            "items": {
+              "$ref": "#/components/schemas/Scoreboard"
+            },
+            "type": "array",
+            "title": "Scoreboards"
+          },
+          "generalization": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generalization"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scoreboards"
+        ],
+        "title": "ResultsBundle"
       },
       "RiskEvent": {
         "properties": {

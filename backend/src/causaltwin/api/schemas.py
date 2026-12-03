@@ -268,6 +268,11 @@ class ScoreboardRequest(_M):
     seed: int = 1
 
 
+class ResultsBundle(_M):
+    scoreboards: list[Scoreboard]
+    generalization: dict | None = None
+
+
 class TruthScore(_M):
     precision: float
     recall: float

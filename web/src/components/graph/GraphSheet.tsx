@@ -5,6 +5,7 @@ import type { CausalGraph } from '../../api/models'
 import { clockTime, pct } from '../../lib/format'
 import { useApp } from '../../state/store'
 import { SvgDefs, type LinkData, type Pulse } from './edges'
+import { IncidentBanner } from '../IncidentBanner'
 import { edgeTypes, nodeTypes } from './types'
 import { ancestorsOf, layoutGraph, pathEdges } from './layout'
 import type { BubbleData } from './nodes'
@@ -50,6 +51,7 @@ function Legend() {
 function Sheet() {
   const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying, job } = useApp()
   const [showCorr, setShowCorr] = useState(true)
+  const [showWeak, setShowWeak] = useState(false)
   const [layout, setLayout] = useState<Awaited<ReturnType<typeof layoutGraph>> | null>(null)
   const prevPos = useRef<Map<string, { x: number; y: number }> | undefined>(undefined)
 
@@ -109,6 +111,7 @@ function Sheet() {
     return () => clearTimeout(t)
   }, [playing, schedule.total, setPlaying])
 
+  const recPath = useMemo(() => new Set(rec?.options[0]?.path_edge_ids ?? []), [rec])
   // label only the strongest look-alike by default; more appear when a node is selected
   const topCorr = useMemo(() => graph?.edges.filter((e) => e.kind === 'correlation_only')
     .sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))[0]?.id, [graph])
@@ -138,6 +141,9 @@ function Sheet() {
     return graph.edges
       .filter((e) => layout.visible.has(e.source) && layout.visible.has(e.target) && e.source !== e.target)
       .filter((e) => showCorr || e.kind !== 'correlation_only')
+      // weak links (tiny effects, or not confirmed by re-tests) are hidden unless asked for or on a fix's path
+      .filter((e) => showWeak || e.kind !== 'causal' || e.origin !== 'discovered' || recPath.has(e.id)
+        || (Math.abs(e.strength) >= 0.1 && (e.n_boot === 0 || e.stability >= 0.5)))
       .map((e) => {
         const onPath = focus?.path.has(e.id) ?? false
         const data: LinkData = {
@@ -151,16 +157,23 @@ function Sheet() {
         }
         return { id: e.id, source: e.source, target: e.target, type: 'link', data, focusable: false }
       })
-  }, [graph, layout, showCorr, focus, acting, topCorr, selectedNode, schedule, playing])
+  }, [graph, layout, showCorr, showWeak, recPath, focus, acting, topCorr, selectedNode, schedule, playing])
 
   return (
     <section id="graph" aria-label="Causal graph" className="relative m-4 mr-0 flex min-h-0 flex-col border border-rule bg-sheet">
       <div className="flex items-center gap-4 border-b border-rule px-4 py-2">
-        <h2 className="text-base font-medium">What causes failure</h2>
+        <div>
+          <h2 className="text-base font-medium">What causes failure</h2>
+          <IncidentBanner />
+        </div>
         <Legend />
         <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-ink-2">
           <input type="checkbox" checked={showCorr} onChange={(e) => setShowCorr(e.target.checked)} className="accent-[var(--color-cause)]" />
           Show correlations
+        </label>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-2">
+          <input type="checkbox" checked={showWeak} onChange={(e) => setShowWeak(e.target.checked)} className="accent-[var(--color-cause)]" />
+          Show weak links
         </label>
       </div>
       <div className="relative min-h-0 flex-1">
@@ -179,7 +192,7 @@ function Sheet() {
         )}
         {graph && (
           <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
-            fitView fitViewOptions={{ padding: { top: 0.06, left: 0.05, bottom: 0.1, right: 0.09 } }} minZoom={0.4} maxZoom={1.6}
+            fitView fitViewOptions={{ padding: { top: 0.06, left: 0.1, bottom: 0.1, right: 0.09 } }} minZoom={0.4} maxZoom={1.6}
             nodesConnectable={false} elementsSelectable
             onNodeClick={(_, n) => select(selectedNode === n.id ? null : n.id)}
             onPaneClick={() => select(null)}

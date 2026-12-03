@@ -2,35 +2,70 @@
   "_fixture": true,
   "items": [
     {
-      "recommendation_id": "rec-1",
-      "created_at": "2026-12-08T20:04:00",
+      "recommendation_id": "rec-5b187c14",
+      "created_at": "2026-12-03T19:00:15+00:00",
       "evidence_edges": [
         "payment_replicas__payment_latency_ms__1",
         "payment_latency_ms__p99_latency_ms__0",
         "p99_latency_ms__failure__0"
       ],
       "stabilities": {
-        "payment_replicas__payment_latency_ms__1": 0.96,
-        "payment_latency_ms__p99_latency_ms__0": 0.96,
-        "p99_latency_ms__failure__0": 0.96
+        "traffic_rps__web_replicas__2": 0.65,
+        "traffic_rps__web_cpu_pct__0": 1.0,
+        "traffic_rps__payment_latency_ms__1": 0.9,
+        "traffic_rps__error_rate_pct__1": 0.8,
+        "web_replicas__web_cpu_pct__0": 1.0,
+        "web_replicas__p99_latency_ms__0": 0.75,
+        "payment_replicas__payment_latency_ms__1": 0.4,
+        "db_pool_size__db_latency_ms__1": 1.0,
+        "cache_ttl_s__cache_hit_rate__1": 1.0,
+        "web_cpu_pct__p99_latency_ms__0": 1.0,
+        "cache_hit_rate__db_latency_ms__1": 1.0,
+        "db_latency_ms__p99_latency_ms__0": 1.0,
+        "payment_latency_ms__p99_latency_ms__0": 1.0,
+        "payment_latency_ms__error_rate_pct__1": 0.8,
+        "p99_latency_ms__error_rate_pct__1": 1.0,
+        "error_rate_pct__db_pool_size__2": 0.9,
+        "error_rate_pct__db_latency_ms__1": 0.9,
+        "cache_flush__cache_hit_rate__0": 1.0,
+        "cache_flush__db_latency_ms__1": 0.85,
+        "campaign_start__traffic_rps__0": 1.0,
+        "campaign_start__web_cpu_pct__0": 0.6,
+        "campaign_start__p99_latency_ms__0": 1.0,
+        "provider_degradation__payment_latency_ms__0": 0.95,
+        "provider_degradation__p99_latency_ms__0": 0.35,
+        "p99_latency_ms__failure__0": 1.0,
+        "error_rate_pct__failure__0": 1.0
       },
       "fit_quality": {
-        "payment_latency_ms": 0.91,
-        "p99_latency_ms": 0.88
+        "web_replicas": 0.985,
+        "payment_replicas": 0.9878,
+        "db_pool_size": 0.9081,
+        "cache_ttl_s": 0.9803,
+        "web_cpu_pct": 0.866,
+        "cache_hit_rate": 0.9979,
+        "db_latency_ms": 0.8916,
+        "payment_latency_ms": 0.9502,
+        "p99_latency_ms": 0.9917,
+        "error_rate_pct": 0.6757
       },
       "rejected_candidates": [
         {
           "var": "web_replicas",
-          "reason": "no causal path to failure under this fault"
+          "reason": "changing it within its allowed step lowers risk by < 5%"
+        },
+        {
+          "var": "db_pool_size",
+          "reason": "changing it within its allowed step lowers risk by < 5%"
         },
         {
           "var": "cache_ttl_s",
-          "reason": "effect on risk < 1%"
+          "reason": "changing it within its allowed step lowers risk by < 5%"
         }
       ],
-      "chosen_option_id": "opt-1",
+      "chosen_option_id": "opt-71f815",
       "outcome": null,
-      "time_taken_s": 2.7
+      "time_taken_s": 5.18
     }
   ]
 }

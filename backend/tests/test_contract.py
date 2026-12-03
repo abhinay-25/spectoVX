@@ -18,7 +18,7 @@ SINGLE = {
     "baseline.json": S.BaselineResult,
     "verify_causal.json": S.VerifyResult,
     "verify_baseline.json": S.VerifyResult,
-    "scoreboard.json": S.Scoreboard,
+    "results.json": S.ResultsBundle,
 }
 LISTS = {"graph_history.json": S.GraphRevision, "audit.json": S.AuditTrace}
 

@@ -399,6 +399,25 @@ def scoreboard_latest(system_id: str):
                         incidents=res["incidents"])
 
 
+def load_results(results_dir) -> S.ResultsBundle:
+    """Every saved scoreboard (all domains and histories) plus the random-system generalisation, if present."""
+    boards = []
+    for f in sorted(results_dir.glob("*/seed*/scoreboard.json")):
+        res = json.loads(f.read_text())
+        boards.append(S.Scoreboard(params=res["params"], runtime_s=res["runtime_s"], summary=res["summary"],
+                                   incidents=res["incidents"]))
+    g = results_dir / "generalization.json"
+    gen = json.loads(g.read_text())["summary"] if g.exists() else None
+    if gen is not None:
+        gen["params"] = json.loads(g.read_text())["params"]
+    return S.ResultsBundle(scoreboards=boards, generalization=gen)
+
+
+@r.get("/results", response_model=S.ResultsBundle)
+def get_results():
+    return load_results(settings.results_dir)
+
+
 @r.get("/sessions/{sid}/truth-score", response_model=S.TruthScore)
 def truth_score(sid: str):
     s = _session(sid)

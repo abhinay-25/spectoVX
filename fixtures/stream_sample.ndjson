@@ -1,401 +1,401 @@
 {"_fixture": true}
 {"event": "tick", "data": {"t": 9990, "time": "2026-12-08T18:20:00", "values": {"traffic_rps": 183.393, "web_replicas": 6.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 70.387, "cache_hit_rate": 0.733, "db_latency_ms": 9.179, "payment_latency_ms": 69.41, "p99_latency_ms": 147.668, "error_rate_pct": 0.111}, "events": []}}
-{"event": "risk", "data": {"t": 9990, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9990, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9991, "time": "2026-12-08T18:21:00", "values": {"traffic_rps": 189.643, "web_replicas": 6.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 71.018, "cache_hit_rate": 0.725, "db_latency_ms": 10.827, "payment_latency_ms": 74.645, "p99_latency_ms": 157.487, "error_rate_pct": 0.158}, "events": []}}
-{"event": "risk", "data": {"t": 9991, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9991, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9992, "time": "2026-12-08T18:22:00", "values": {"traffic_rps": 191.75, "web_replicas": 8.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.802, "cache_hit_rate": 0.732, "db_latency_ms": 11.348, "payment_latency_ms": 74.354, "p99_latency_ms": 149.05, "error_rate_pct": 0.157}, "events": []}}
-{"event": "risk", "data": {"t": 9992, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9992, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9993, "time": "2026-12-08T18:23:00", "values": {"traffic_rps": 188.076, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 44.225, "cache_hit_rate": 0.733, "db_latency_ms": 11.917, "payment_latency_ms": 65.66, "p99_latency_ms": 132.977, "error_rate_pct": 0.208}, "events": []}}
-{"event": "risk", "data": {"t": 9993, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9993, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9994, "time": "2026-12-08T18:24:00", "values": {"traffic_rps": 192.016, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 47.107, "cache_hit_rate": 0.743, "db_latency_ms": 10.254, "payment_latency_ms": 69.797, "p99_latency_ms": 125.825, "error_rate_pct": 0.08}, "events": []}}
-{"event": "risk", "data": {"t": 9994, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9994, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9995, "time": "2026-12-08T18:25:00", "values": {"traffic_rps": 195.672, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 46.717, "cache_hit_rate": 0.721, "db_latency_ms": 9.771, "payment_latency_ms": 73.974, "p99_latency_ms": 141.69, "error_rate_pct": 0.184}, "events": []}}
-{"event": "risk", "data": {"t": 9995, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9995, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9996, "time": "2026-12-08T18:26:00", "values": {"traffic_rps": 195.145, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 46.612, "cache_hit_rate": 0.711, "db_latency_ms": 11.373, "payment_latency_ms": 72.768, "p99_latency_ms": 138.14, "error_rate_pct": 0.058}, "events": []}}
-{"event": "risk", "data": {"t": 9996, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9996, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9997, "time": "2026-12-08T18:27:00", "values": {"traffic_rps": 196.888, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 44.973, "cache_hit_rate": 0.725, "db_latency_ms": 11.431, "payment_latency_ms": 74.081, "p99_latency_ms": 133.001, "error_rate_pct": 0.125}, "events": []}}
-{"event": "risk", "data": {"t": 9997, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9997, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9998, "time": "2026-12-08T18:28:00", "values": {"traffic_rps": 194.031, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 43.911, "cache_hit_rate": 0.73, "db_latency_ms": 11.494, "payment_latency_ms": 71.891, "p99_latency_ms": 134.785, "error_rate_pct": 0.116}, "events": []}}
-{"event": "risk", "data": {"t": 9998, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9998, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 9999, "time": "2026-12-08T18:29:00", "values": {"traffic_rps": 175.469, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 41.812, "cache_hit_rate": 0.747, "db_latency_ms": 9.628, "payment_latency_ms": 72.154, "p99_latency_ms": 137.066, "error_rate_pct": 0.134}, "events": []}}
-{"event": "risk", "data": {"t": 9999, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 9999, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10000, "time": "2026-12-08T18:30:00", "values": {"traffic_rps": 176.591, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 36.732, "cache_hit_rate": 0.744, "db_latency_ms": 10.602, "payment_latency_ms": 68.341, "p99_latency_ms": 126.039, "error_rate_pct": 0.195}, "events": []}}
-{"event": "risk", "data": {"t": 10000, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10000, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10001, "time": "2026-12-08T18:31:00", "values": {"traffic_rps": 183.577, "web_replicas": 10.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 40.781, "cache_hit_rate": 0.733, "db_latency_ms": 11.642, "payment_latency_ms": 67.501, "p99_latency_ms": 132.018, "error_rate_pct": 0.217}, "events": []}}
-{"event": "risk", "data": {"t": 10001, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10001, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10002, "time": "2026-12-08T18:32:00", "values": {"traffic_rps": 190.499, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 44.296, "cache_hit_rate": 0.754, "db_latency_ms": 9.968, "payment_latency_ms": 66.778, "p99_latency_ms": 129.8, "error_rate_pct": 0.212}, "events": []}}
-{"event": "risk", "data": {"t": 10002, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10002, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10003, "time": "2026-12-08T18:33:00", "values": {"traffic_rps": 207.893, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.885, "cache_hit_rate": 0.733, "db_latency_ms": 9.898, "payment_latency_ms": 76.931, "p99_latency_ms": 140.336, "error_rate_pct": 0.147}, "events": []}}
-{"event": "risk", "data": {"t": 10003, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10003, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10004, "time": "2026-12-08T18:34:00", "values": {"traffic_rps": 210.791, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.368, "cache_hit_rate": 0.748, "db_latency_ms": 10.359, "payment_latency_ms": 78.318, "p99_latency_ms": 141.008, "error_rate_pct": 0.245}, "events": []}}
-{"event": "risk", "data": {"t": 10004, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10004, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10005, "time": "2026-12-08T18:35:00", "values": {"traffic_rps": 217.6, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.172, "cache_hit_rate": 0.734, "db_latency_ms": 8.68, "payment_latency_ms": 68.954, "p99_latency_ms": 128.738, "error_rate_pct": 0.138}, "events": []}}
-{"event": "risk", "data": {"t": 10005, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10005, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10006, "time": "2026-12-08T18:36:00", "values": {"traffic_rps": 216.481, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.882, "cache_hit_rate": 0.742, "db_latency_ms": 12.353, "payment_latency_ms": 75.832, "p99_latency_ms": 142.458, "error_rate_pct": 0.129}, "events": []}}
-{"event": "risk", "data": {"t": 10006, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10006, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10007, "time": "2026-12-08T18:37:00", "values": {"traffic_rps": 211.037, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.633, "cache_hit_rate": 0.734, "db_latency_ms": 10.764, "payment_latency_ms": 79.565, "p99_latency_ms": 150.882, "error_rate_pct": 0.203}, "events": []}}
-{"event": "risk", "data": {"t": 10007, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10007, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10008, "time": "2026-12-08T18:38:00", "values": {"traffic_rps": 219.74, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.976, "cache_hit_rate": 0.747, "db_latency_ms": 11.469, "payment_latency_ms": 75.145, "p99_latency_ms": 140.78, "error_rate_pct": 0.091}, "events": []}}
-{"event": "risk", "data": {"t": 10008, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10008, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10009, "time": "2026-12-08T18:39:00", "values": {"traffic_rps": 224.394, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.838, "cache_hit_rate": 0.757, "db_latency_ms": 10.779, "payment_latency_ms": 74.029, "p99_latency_ms": 145.794, "error_rate_pct": 0.201}, "events": []}}
-{"event": "risk", "data": {"t": 10009, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10009, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10010, "time": "2026-12-08T18:40:00", "values": {"traffic_rps": 236.068, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.845, "cache_hit_rate": 0.724, "db_latency_ms": 10.754, "payment_latency_ms": 73.176, "p99_latency_ms": 132.523, "error_rate_pct": 0.229}, "events": []}}
-{"event": "risk", "data": {"t": 10010, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10010, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10011, "time": "2026-12-08T18:41:00", "values": {"traffic_rps": 237.848, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.27, "cache_hit_rate": 0.746, "db_latency_ms": 11.522, "payment_latency_ms": 75.344, "p99_latency_ms": 140.489, "error_rate_pct": 0.118}, "events": []}}
-{"event": "risk", "data": {"t": 10011, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10011, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10012, "time": "2026-12-08T18:42:00", "values": {"traffic_rps": 256.34, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 67.682, "cache_hit_rate": 0.736, "db_latency_ms": 11.186, "payment_latency_ms": 80.249, "p99_latency_ms": 149.679, "error_rate_pct": 0.116}, "events": []}}
-{"event": "risk", "data": {"t": 10012, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10012, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10013, "time": "2026-12-08T18:43:00", "values": {"traffic_rps": 263.942, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 65.35, "cache_hit_rate": 0.73, "db_latency_ms": 11.934, "payment_latency_ms": 81.032, "p99_latency_ms": 159.043, "error_rate_pct": 0.149}, "events": []}}
-{"event": "risk", "data": {"t": 10013, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10013, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10014, "time": "2026-12-08T18:44:00", "values": {"traffic_rps": 276.323, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 69.143, "cache_hit_rate": 0.729, "db_latency_ms": 11.076, "payment_latency_ms": 68.478, "p99_latency_ms": 134.658, "error_rate_pct": 0.09}, "events": []}}
-{"event": "risk", "data": {"t": 10014, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10014, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10015, "time": "2026-12-08T18:45:00", "values": {"traffic_rps": 280.005, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 69.676, "cache_hit_rate": 0.74, "db_latency_ms": 11.614, "payment_latency_ms": 81.353, "p99_latency_ms": 169.294, "error_rate_pct": 0.111}, "events": []}}
-{"event": "risk", "data": {"t": 10015, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10015, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10016, "time": "2026-12-08T18:46:00", "values": {"traffic_rps": 278.268, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 68.854, "cache_hit_rate": 0.739, "db_latency_ms": 11.503, "payment_latency_ms": 81.226, "p99_latency_ms": 159.35, "error_rate_pct": 0.131}, "events": []}}
-{"event": "risk", "data": {"t": 10016, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10016, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10017, "time": "2026-12-08T18:47:00", "values": {"traffic_rps": 277.018, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 66.206, "cache_hit_rate": 0.749, "db_latency_ms": 11.645, "payment_latency_ms": 79.294, "p99_latency_ms": 162.712, "error_rate_pct": 0.173}, "events": []}}
-{"event": "risk", "data": {"t": 10017, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10017, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10018, "time": "2026-12-08T18:48:00", "values": {"traffic_rps": 276.046, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 70.112, "cache_hit_rate": 0.729, "db_latency_ms": 11.491, "payment_latency_ms": 83.679, "p99_latency_ms": 167.993, "error_rate_pct": 0.212}, "events": []}}
-{"event": "risk", "data": {"t": 10018, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10018, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10019, "time": "2026-12-08T18:49:00", "values": {"traffic_rps": 270.214, "web_replicas": 9.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 68.239, "cache_hit_rate": 0.742, "db_latency_ms": 12.467, "payment_latency_ms": 79.183, "p99_latency_ms": 156.011, "error_rate_pct": 0.199}, "events": []}}
-{"event": "risk", "data": {"t": 10019, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10019, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10020, "time": "2026-12-08T18:50:00", "values": {"traffic_rps": 274.009, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.568, "cache_hit_rate": 0.757, "db_latency_ms": 11.838, "payment_latency_ms": 80.298, "p99_latency_ms": 144.854, "error_rate_pct": 0.111}, "events": []}}
-{"event": "risk", "data": {"t": 10020, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10020, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10021, "time": "2026-12-08T18:51:00", "values": {"traffic_rps": 275.852, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.899, "cache_hit_rate": 0.716, "db_latency_ms": 12.884, "payment_latency_ms": 80.931, "p99_latency_ms": 140.301, "error_rate_pct": 0.162}, "events": []}}
-{"event": "risk", "data": {"t": 10021, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10021, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10022, "time": "2026-12-08T18:52:00", "values": {"traffic_rps": 289.813, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.655, "cache_hit_rate": 0.732, "db_latency_ms": 13.965, "payment_latency_ms": 83.55, "p99_latency_ms": 147.776, "error_rate_pct": 0.107}, "events": []}}
-{"event": "risk", "data": {"t": 10022, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10022, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10023, "time": "2026-12-08T18:53:00", "values": {"traffic_rps": 293.982, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.729, "cache_hit_rate": 0.729, "db_latency_ms": 12.323, "payment_latency_ms": 75.037, "p99_latency_ms": 147.709, "error_rate_pct": 0.281}, "events": []}}
-{"event": "risk", "data": {"t": 10023, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10023, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10024, "time": "2026-12-08T18:54:00", "values": {"traffic_rps": 315.172, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 66.916, "cache_hit_rate": 0.743, "db_latency_ms": 11.708, "payment_latency_ms": 81.63, "p99_latency_ms": 150.512, "error_rate_pct": 0.138}, "events": []}}
-{"event": "risk", "data": {"t": 10024, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10024, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10025, "time": "2026-12-08T18:55:00", "values": {"traffic_rps": 303.101, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 62.266, "cache_hit_rate": 0.737, "db_latency_ms": 11.944, "payment_latency_ms": 83.291, "p99_latency_ms": 148.939, "error_rate_pct": 0.187}, "events": []}}
-{"event": "risk", "data": {"t": 10025, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10025, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10026, "time": "2026-12-08T18:56:00", "values": {"traffic_rps": 303.74, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.047, "cache_hit_rate": 0.711, "db_latency_ms": 14.481, "payment_latency_ms": 86.614, "p99_latency_ms": 158.088, "error_rate_pct": 0.2}, "events": []}}
-{"event": "risk", "data": {"t": 10026, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10026, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10027, "time": "2026-12-08T18:57:00", "values": {"traffic_rps": 316.322, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 67.319, "cache_hit_rate": 0.737, "db_latency_ms": 12.716, "payment_latency_ms": 88.45, "p99_latency_ms": 173.126, "error_rate_pct": 0.219}, "events": []}}
-{"event": "risk", "data": {"t": 10027, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10027, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10028, "time": "2026-12-08T18:58:00", "values": {"traffic_rps": 313.044, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 68.173, "cache_hit_rate": 0.736, "db_latency_ms": 12.656, "payment_latency_ms": 87.611, "p99_latency_ms": 173.104, "error_rate_pct": 0.119}, "events": []}}
-{"event": "risk", "data": {"t": 10028, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10028, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10029, "time": "2026-12-08T18:59:00", "values": {"traffic_rps": 317.451, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 69.23, "cache_hit_rate": 0.726, "db_latency_ms": 13.099, "payment_latency_ms": 86.821, "p99_latency_ms": 162.805, "error_rate_pct": 0.15}, "events": []}}
-{"event": "risk", "data": {"t": 10029, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10029, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10030, "time": "2026-12-08T19:00:00", "values": {"traffic_rps": 325.229, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 68.475, "cache_hit_rate": 0.75, "db_latency_ms": 14.222, "payment_latency_ms": 84.002, "p99_latency_ms": 166.286, "error_rate_pct": 0.128}, "events": []}}
-{"event": "risk", "data": {"t": 10030, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10030, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10031, "time": "2026-12-08T19:01:00", "values": {"traffic_rps": 341.473, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 74.764, "cache_hit_rate": 0.724, "db_latency_ms": 13.684, "payment_latency_ms": 87.821, "p99_latency_ms": 181.036, "error_rate_pct": 0.14}, "events": []}}
-{"event": "risk", "data": {"t": 10031, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10031, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10032, "time": "2026-12-08T19:02:00", "values": {"traffic_rps": 347.002, "web_replicas": 11.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 72.52, "cache_hit_rate": 0.751, "db_latency_ms": 13.977, "payment_latency_ms": 94.211, "p99_latency_ms": 181.483, "error_rate_pct": 0.152}, "events": []}}
-{"event": "risk", "data": {"t": 10032, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10032, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10033, "time": "2026-12-08T19:03:00", "values": {"traffic_rps": 356.851, "web_replicas": 14.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.911, "cache_hit_rate": 0.732, "db_latency_ms": 12.647, "payment_latency_ms": 84.893, "p99_latency_ms": 151.558, "error_rate_pct": 0.178}, "events": []}}
-{"event": "risk", "data": {"t": 10033, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10033, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10034, "time": "2026-12-08T19:04:00", "values": {"traffic_rps": 360.921, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 43.278, "cache_hit_rate": 0.733, "db_latency_ms": 14.015, "payment_latency_ms": 84.019, "p99_latency_ms": 143.81, "error_rate_pct": 0.116}, "events": []}}
-{"event": "risk", "data": {"t": 10034, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10034, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10035, "time": "2026-12-08T19:05:00", "values": {"traffic_rps": 346.011, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 46.595, "cache_hit_rate": 0.742, "db_latency_ms": 14.207, "payment_latency_ms": 97.846, "p99_latency_ms": 147.337, "error_rate_pct": 0.112}, "events": []}}
-{"event": "risk", "data": {"t": 10035, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10035, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10036, "time": "2026-12-08T19:06:00", "values": {"traffic_rps": 357.041, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 45.113, "cache_hit_rate": 0.749, "db_latency_ms": 14.352, "payment_latency_ms": 87.921, "p99_latency_ms": 148.406, "error_rate_pct": 0.158}, "events": []}}
-{"event": "risk", "data": {"t": 10036, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10036, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10037, "time": "2026-12-08T19:07:00", "values": {"traffic_rps": 355.282, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 47.844, "cache_hit_rate": 0.757, "db_latency_ms": 11.917, "payment_latency_ms": 94.915, "p99_latency_ms": 151.336, "error_rate_pct": 0.142}, "events": []}}
-{"event": "risk", "data": {"t": 10037, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10037, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10038, "time": "2026-12-08T19:08:00", "values": {"traffic_rps": 381.285, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.344, "cache_hit_rate": 0.709, "db_latency_ms": 12.958, "payment_latency_ms": 90.673, "p99_latency_ms": 152.976, "error_rate_pct": 0.212}, "events": []}}
-{"event": "risk", "data": {"t": 10038, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10038, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10039, "time": "2026-12-08T19:09:00", "values": {"traffic_rps": 395.123, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 50.357, "cache_hit_rate": 0.732, "db_latency_ms": 13.924, "payment_latency_ms": 90.03, "p99_latency_ms": 148.044, "error_rate_pct": 0.212}, "events": []}}
-{"event": "risk", "data": {"t": 10039, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10039, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10040, "time": "2026-12-08T19:10:00", "values": {"traffic_rps": 388.503, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 48.509, "cache_hit_rate": 0.744, "db_latency_ms": 13.035, "payment_latency_ms": 101.18, "p99_latency_ms": 160.812, "error_rate_pct": 0.114}, "events": []}}
-{"event": "risk", "data": {"t": 10040, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10040, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10041, "time": "2026-12-08T19:11:00", "values": {"traffic_rps": 390.049, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 47.69, "cache_hit_rate": 0.742, "db_latency_ms": 12.987, "payment_latency_ms": 99.448, "p99_latency_ms": 161.212, "error_rate_pct": 0.16}, "events": []}}
-{"event": "risk", "data": {"t": 10041, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10041, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10042, "time": "2026-12-08T19:12:00", "values": {"traffic_rps": 396.307, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.532, "cache_hit_rate": 0.736, "db_latency_ms": 13.357, "payment_latency_ms": 97.369, "p99_latency_ms": 165.492, "error_rate_pct": 0.157}, "events": []}}
-{"event": "risk", "data": {"t": 10042, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10042, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10043, "time": "2026-12-08T19:13:00", "values": {"traffic_rps": 399.619, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.764, "cache_hit_rate": 0.753, "db_latency_ms": 16.266, "payment_latency_ms": 97.964, "p99_latency_ms": 166.731, "error_rate_pct": 0.111}, "events": []}}
-{"event": "risk", "data": {"t": 10043, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10043, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10044, "time": "2026-12-08T19:14:00", "values": {"traffic_rps": 379.445, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.222, "cache_hit_rate": 0.741, "db_latency_ms": 12.801, "payment_latency_ms": 99.91, "p99_latency_ms": 156.485, "error_rate_pct": 0.112}, "events": []}}
-{"event": "risk", "data": {"t": 10044, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10044, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10045, "time": "2026-12-08T19:15:00", "values": {"traffic_rps": 390.287, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 49.103, "cache_hit_rate": 0.737, "db_latency_ms": 13.748, "payment_latency_ms": 90.382, "p99_latency_ms": 139.875, "error_rate_pct": 0.169}, "events": []}}
-{"event": "risk", "data": {"t": 10045, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10045, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10046, "time": "2026-12-08T19:16:00", "values": {"traffic_rps": 381.735, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 49.065, "cache_hit_rate": 0.762, "db_latency_ms": 13.289, "payment_latency_ms": 90.918, "p99_latency_ms": 155.095, "error_rate_pct": 0.117}, "events": []}}
-{"event": "risk", "data": {"t": 10046, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10046, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10047, "time": "2026-12-08T19:17:00", "values": {"traffic_rps": 374.974, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.61, "cache_hit_rate": 0.745, "db_latency_ms": 13.48, "payment_latency_ms": 94.374, "p99_latency_ms": 155.394, "error_rate_pct": 0.065}, "events": []}}
-{"event": "risk", "data": {"t": 10047, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10047, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10048, "time": "2026-12-08T19:18:00", "values": {"traffic_rps": 387.122, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.707, "cache_hit_rate": 0.741, "db_latency_ms": 13.837, "payment_latency_ms": 85.935, "p99_latency_ms": 154.849, "error_rate_pct": 0.111}, "events": []}}
-{"event": "risk", "data": {"t": 10048, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10048, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10049, "time": "2026-12-08T19:19:00", "values": {"traffic_rps": 375.495, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.1, "cache_hit_rate": 0.735, "db_latency_ms": 15.314, "payment_latency_ms": 96.446, "p99_latency_ms": 169.068, "error_rate_pct": 0.124}, "events": []}}
-{"event": "risk", "data": {"t": 10049, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10049, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10050, "time": "2026-12-08T19:20:00", "values": {"traffic_rps": 397.695, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.296, "cache_hit_rate": 0.731, "db_latency_ms": 13.044, "payment_latency_ms": 92.019, "p99_latency_ms": 150.703, "error_rate_pct": 0.142}, "events": []}}
-{"event": "risk", "data": {"t": 10050, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10050, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10051, "time": "2026-12-08T19:21:00", "values": {"traffic_rps": 401.377, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.345, "cache_hit_rate": 0.738, "db_latency_ms": 15.237, "payment_latency_ms": 92.39, "p99_latency_ms": 167.377, "error_rate_pct": 0.219}, "events": []}}
-{"event": "risk", "data": {"t": 10051, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10051, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10052, "time": "2026-12-08T19:22:00", "values": {"traffic_rps": 408.241, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.515, "cache_hit_rate": 0.758, "db_latency_ms": 12.542, "payment_latency_ms": 101.769, "p99_latency_ms": 160.568, "error_rate_pct": 0.163}, "events": []}}
-{"event": "risk", "data": {"t": 10052, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10052, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10053, "time": "2026-12-08T19:23:00", "values": {"traffic_rps": 411.87, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.295, "cache_hit_rate": 0.724, "db_latency_ms": 12.071, "payment_latency_ms": 99.876, "p99_latency_ms": 159.125, "error_rate_pct": 0.154}, "events": []}}
-{"event": "risk", "data": {"t": 10053, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10053, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10054, "time": "2026-12-08T19:24:00", "values": {"traffic_rps": 433.378, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.256, "cache_hit_rate": 0.722, "db_latency_ms": 14.251, "payment_latency_ms": 96.83, "p99_latency_ms": 162.763, "error_rate_pct": 0.145}, "events": []}}
-{"event": "risk", "data": {"t": 10054, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10054, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10055, "time": "2026-12-08T19:25:00", "values": {"traffic_rps": 423.519, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.472, "cache_hit_rate": 0.728, "db_latency_ms": 14.456, "payment_latency_ms": 99.467, "p99_latency_ms": 161.893, "error_rate_pct": 0.152}, "events": []}}
-{"event": "risk", "data": {"t": 10055, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10055, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10056, "time": "2026-12-08T19:26:00", "values": {"traffic_rps": 454.088, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 63.568, "cache_hit_rate": 0.726, "db_latency_ms": 15.481, "payment_latency_ms": 102.439, "p99_latency_ms": 186.514, "error_rate_pct": 0.094}, "events": []}}
-{"event": "risk", "data": {"t": 10056, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10056, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10057, "time": "2026-12-08T19:27:00", "values": {"traffic_rps": 444.409, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.801, "cache_hit_rate": 0.719, "db_latency_ms": 14.681, "payment_latency_ms": 115.193, "p99_latency_ms": 195.895, "error_rate_pct": 0.109}, "events": []}}
-{"event": "risk", "data": {"t": 10057, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10057, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10058, "time": "2026-12-08T19:28:00", "values": {"traffic_rps": 455.075, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 63.884, "cache_hit_rate": 0.751, "db_latency_ms": 15.55, "payment_latency_ms": 100.802, "p99_latency_ms": 172.492, "error_rate_pct": 0.163}, "events": []}}
-{"event": "risk", "data": {"t": 10058, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10058, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10059, "time": "2026-12-08T19:29:00", "values": {"traffic_rps": 456.103, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.764, "cache_hit_rate": 0.73, "db_latency_ms": 14.999, "payment_latency_ms": 95.825, "p99_latency_ms": 171.977, "error_rate_pct": 0.087}, "events": []}}
-{"event": "risk", "data": {"t": 10059, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10059, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10060, "time": "2026-12-08T19:30:00", "values": {"traffic_rps": 471.618, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 66.492, "cache_hit_rate": 0.719, "db_latency_ms": 17.054, "payment_latency_ms": 100.668, "p99_latency_ms": 182.627, "error_rate_pct": 0.155}, "events": []}}
-{"event": "risk", "data": {"t": 10060, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10060, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10061, "time": "2026-12-08T19:31:00", "values": {"traffic_rps": 471.849, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 65.491, "cache_hit_rate": 0.739, "db_latency_ms": 14.883, "payment_latency_ms": 120.083, "p99_latency_ms": 195.212, "error_rate_pct": 0.206}, "events": []}}
-{"event": "risk", "data": {"t": 10061, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10061, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10062, "time": "2026-12-08T19:32:00", "values": {"traffic_rps": 476.7, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 63.488, "cache_hit_rate": 0.747, "db_latency_ms": 17.129, "payment_latency_ms": 104.256, "p99_latency_ms": 185.238, "error_rate_pct": 0.082}, "events": []}}
-{"event": "risk", "data": {"t": 10062, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10062, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10063, "time": "2026-12-08T19:33:00", "values": {"traffic_rps": 461.724, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 65.494, "cache_hit_rate": 0.729, "db_latency_ms": 15.213, "payment_latency_ms": 107.223, "p99_latency_ms": 181.06, "error_rate_pct": 0.137}, "events": []}}
-{"event": "risk", "data": {"t": 10063, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10063, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10064, "time": "2026-12-08T19:34:00", "values": {"traffic_rps": 461.683, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 63.125, "cache_hit_rate": 0.731, "db_latency_ms": 16.22, "payment_latency_ms": 108.054, "p99_latency_ms": 167.815, "error_rate_pct": 0.131}, "events": []}}
-{"event": "risk", "data": {"t": 10064, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10064, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10065, "time": "2026-12-08T19:35:00", "values": {"traffic_rps": 499.844, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 70.047, "cache_hit_rate": 0.723, "db_latency_ms": 16.763, "payment_latency_ms": 107.066, "p99_latency_ms": 190.23, "error_rate_pct": 0.192}, "events": []}}
-{"event": "risk", "data": {"t": 10065, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10065, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10066, "time": "2026-12-08T19:36:00", "values": {"traffic_rps": 514.054, "web_replicas": 17.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 73.091, "cache_hit_rate": 0.736, "db_latency_ms": 18.389, "payment_latency_ms": 114.808, "p99_latency_ms": 198.405, "error_rate_pct": 0.166}, "events": []}}
-{"event": "risk", "data": {"t": 10066, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10066, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10067, "time": "2026-12-08T19:37:00", "values": {"traffic_rps": 483.008, "web_replicas": 20.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 64.945, "cache_hit_rate": 0.718, "db_latency_ms": 17.733, "payment_latency_ms": 117.299, "p99_latency_ms": 197.511, "error_rate_pct": 0.152}, "events": []}}
-{"event": "risk", "data": {"t": 10067, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10067, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10068, "time": "2026-12-08T19:38:00", "values": {"traffic_rps": 493.966, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.109, "cache_hit_rate": 0.742, "db_latency_ms": 18.757, "payment_latency_ms": 110.75, "p99_latency_ms": 182.851, "error_rate_pct": 0.175}, "events": []}}
-{"event": "risk", "data": {"t": 10068, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10068, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10069, "time": "2026-12-08T19:39:00", "values": {"traffic_rps": 516.36, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.697, "cache_hit_rate": 0.75, "db_latency_ms": 17.22, "payment_latency_ms": 116.064, "p99_latency_ms": 178.33, "error_rate_pct": 0.139}, "events": []}}
-{"event": "risk", "data": {"t": 10069, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10069, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10070, "time": "2026-12-08T19:40:00", "values": {"traffic_rps": 527.002, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.034, "cache_hit_rate": 0.733, "db_latency_ms": 15.363, "payment_latency_ms": 129.175, "p99_latency_ms": 195.558, "error_rate_pct": 0.27}, "events": []}}
-{"event": "risk", "data": {"t": 10070, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10070, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10071, "time": "2026-12-08T19:41:00", "values": {"traffic_rps": 532.239, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.706, "cache_hit_rate": 0.725, "db_latency_ms": 16.893, "payment_latency_ms": 120.318, "p99_latency_ms": 189.819, "error_rate_pct": 0.115}, "events": []}}
-{"event": "risk", "data": {"t": 10071, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10071, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10072, "time": "2026-12-08T19:42:00", "values": {"traffic_rps": 534.521, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.098, "cache_hit_rate": 0.751, "db_latency_ms": 17.144, "payment_latency_ms": 122.316, "p99_latency_ms": 196.831, "error_rate_pct": 0.142}, "events": []}}
-{"event": "risk", "data": {"t": 10072, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10072, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10073, "time": "2026-12-08T19:43:00", "values": {"traffic_rps": 551.372, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.338, "cache_hit_rate": 0.726, "db_latency_ms": 17.428, "payment_latency_ms": 121.741, "p99_latency_ms": 191.548, "error_rate_pct": 0.201}, "events": []}}
-{"event": "risk", "data": {"t": 10073, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10073, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10074, "time": "2026-12-08T19:44:00", "values": {"traffic_rps": 547.932, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.608, "cache_hit_rate": 0.728, "db_latency_ms": 17.477, "payment_latency_ms": 131.8, "p99_latency_ms": 204.589, "error_rate_pct": 0.191}, "events": []}}
-{"event": "risk", "data": {"t": 10074, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10074, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10075, "time": "2026-12-08T19:45:00", "values": {"traffic_rps": 528.137, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 50.836, "cache_hit_rate": 0.736, "db_latency_ms": 17.105, "payment_latency_ms": 132.815, "p99_latency_ms": 197.197, "error_rate_pct": 0.184}, "events": []}}
-{"event": "risk", "data": {"t": 10075, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10075, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10076, "time": "2026-12-08T19:46:00", "values": {"traffic_rps": 532.655, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.173, "cache_hit_rate": 0.731, "db_latency_ms": 16.115, "payment_latency_ms": 122.505, "p99_latency_ms": 188.006, "error_rate_pct": 0.101}, "events": []}}
-{"event": "risk", "data": {"t": 10076, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10076, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10077, "time": "2026-12-08T19:47:00", "values": {"traffic_rps": 528.567, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 48.229, "cache_hit_rate": 0.73, "db_latency_ms": 16.394, "payment_latency_ms": 126.395, "p99_latency_ms": 189.623, "error_rate_pct": 0.142}, "events": []}}
-{"event": "risk", "data": {"t": 10077, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10077, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10078, "time": "2026-12-08T19:48:00", "values": {"traffic_rps": 516.897, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 50.196, "cache_hit_rate": 0.75, "db_latency_ms": 17.276, "payment_latency_ms": 123.109, "p99_latency_ms": 183.94, "error_rate_pct": 0.165}, "events": []}}
-{"event": "risk", "data": {"t": 10078, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10078, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10079, "time": "2026-12-08T19:49:00", "values": {"traffic_rps": 532.447, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 48.724, "cache_hit_rate": 0.729, "db_latency_ms": 15.591, "payment_latency_ms": 123.739, "p99_latency_ms": 173.061, "error_rate_pct": 0.1}, "events": []}}
-{"event": "risk", "data": {"t": 10079, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10079, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10080, "time": "2026-12-08T19:50:00", "values": {"traffic_rps": 550.616, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.372, "cache_hit_rate": 0.729, "db_latency_ms": 17.886, "payment_latency_ms": 120.379, "p99_latency_ms": 200.921, "error_rate_pct": 0.181}, "events": []}}
-{"event": "risk", "data": {"t": 10080, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10080, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10081, "time": "2026-12-08T19:51:00", "values": {"traffic_rps": 563.596, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.885, "cache_hit_rate": 0.743, "db_latency_ms": 17.318, "payment_latency_ms": 130.66, "p99_latency_ms": 188.544, "error_rate_pct": 0.16}, "events": []}}
-{"event": "risk", "data": {"t": 10081, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10081, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10082, "time": "2026-12-08T19:52:00", "values": {"traffic_rps": 573.491, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.826, "cache_hit_rate": 0.756, "db_latency_ms": 14.839, "payment_latency_ms": 134.748, "p99_latency_ms": 194.752, "error_rate_pct": 0.189}, "events": []}}
-{"event": "risk", "data": {"t": 10082, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10082, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10083, "time": "2026-12-08T19:53:00", "values": {"traffic_rps": 608.322, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.978, "cache_hit_rate": 0.736, "db_latency_ms": 15.067, "payment_latency_ms": 147.619, "p99_latency_ms": 234.334, "error_rate_pct": 0.214}, "events": []}}
-{"event": "risk", "data": {"t": 10083, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10083, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10084, "time": "2026-12-08T19:54:00", "values": {"traffic_rps": 616.331, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 62.277, "cache_hit_rate": 0.735, "db_latency_ms": 18.589, "payment_latency_ms": 148.654, "p99_latency_ms": 223.272, "error_rate_pct": 0.086}, "events": []}}
-{"event": "risk", "data": {"t": 10084, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10084, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10085, "time": "2026-12-08T19:55:00", "values": {"traffic_rps": 594.729, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.905, "cache_hit_rate": 0.733, "db_latency_ms": 19.139, "payment_latency_ms": 157.258, "p99_latency_ms": 228.745, "error_rate_pct": 0.195}, "events": []}}
-{"event": "risk", "data": {"t": 10085, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10085, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10086, "time": "2026-12-08T19:56:00", "values": {"traffic_rps": 552.288, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.557, "cache_hit_rate": 0.724, "db_latency_ms": 15.37, "payment_latency_ms": 155.156, "p99_latency_ms": 220.238, "error_rate_pct": 0.041}, "events": []}}
-{"event": "risk", "data": {"t": 10086, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10086, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10087, "time": "2026-12-08T19:57:00", "values": {"traffic_rps": 572.916, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.278, "cache_hit_rate": 0.74, "db_latency_ms": 18.218, "payment_latency_ms": 130.914, "p99_latency_ms": 216.379, "error_rate_pct": 0.219}, "events": []}}
-{"event": "risk", "data": {"t": 10087, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10087, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10088, "time": "2026-12-08T19:58:00", "values": {"traffic_rps": 583.627, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.227, "cache_hit_rate": 0.734, "db_latency_ms": 17.635, "payment_latency_ms": 133.868, "p99_latency_ms": 215.646, "error_rate_pct": 0.0}, "events": []}}
-{"event": "risk", "data": {"t": 10088, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10088, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10089, "time": "2026-12-08T19:59:00", "values": {"traffic_rps": 585.681, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.535, "cache_hit_rate": 0.743, "db_latency_ms": 17.135, "payment_latency_ms": 132.54, "p99_latency_ms": 200.135, "error_rate_pct": 0.185}, "events": []}}
-{"event": "risk", "data": {"t": 10089, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10089, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10090, "time": "2026-12-08T20:00:00", "values": {"traffic_rps": 586.815, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.325, "cache_hit_rate": 0.731, "db_latency_ms": 16.438, "payment_latency_ms": 820.188, "p99_latency_ms": 859.172, "error_rate_pct": 0.123}, "events": ["provider_degradation"]}}
-{"event": "risk", "data": {"t": 10090, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10090, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10091, "time": "2026-12-08T20:01:00", "values": {"traffic_rps": 590.863, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.082, "cache_hit_rate": 0.743, "db_latency_ms": 18.73, "payment_latency_ms": 860.155, "p99_latency_ms": 888.734, "error_rate_pct": 0.945}, "events": []}}
-{"event": "risk", "data": {"t": 10091, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10091, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10092, "time": "2026-12-08T20:02:00", "values": {"traffic_rps": 569.095, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.031, "cache_hit_rate": 0.723, "db_latency_ms": 19.564, "payment_latency_ms": 812.145, "p99_latency_ms": 815.87, "error_rate_pct": 1.148}, "events": []}}
-{"event": "risk", "data": {"t": 10092, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10092, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10093, "time": "2026-12-08T20:03:00", "values": {"traffic_rps": 596.144, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.32, "cache_hit_rate": 0.738, "db_latency_ms": 19.244, "payment_latency_ms": 859.989, "p99_latency_ms": 842.671, "error_rate_pct": 0.618}, "events": []}}
-{"event": "risk", "data": {"t": 10093, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10093, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10094, "time": "2026-12-08T20:04:00", "values": {"traffic_rps": 599.498, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.41, "cache_hit_rate": 0.733, "db_latency_ms": 17.464, "payment_latency_ms": 811.262, "p99_latency_ms": 880.386, "error_rate_pct": 0.697}, "events": []}}
-{"event": "risk", "data": {"t": 10094, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10094, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10095, "time": "2026-12-08T20:05:00", "values": {"traffic_rps": 584.002, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.596, "cache_hit_rate": 0.734, "db_latency_ms": 17.672, "payment_latency_ms": 744.922, "p99_latency_ms": 736.515, "error_rate_pct": 1.03}, "events": []}}
-{"event": "risk", "data": {"t": 10095, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10095, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10096, "time": "2026-12-08T20:06:00", "values": {"traffic_rps": 592.769, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.596, "cache_hit_rate": 0.731, "db_latency_ms": 17.066, "payment_latency_ms": 843.874, "p99_latency_ms": 894.239, "error_rate_pct": 0.297}, "events": []}}
-{"event": "risk", "data": {"t": 10096, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10096, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10097, "time": "2026-12-08T20:07:00", "values": {"traffic_rps": 586.046, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.845, "cache_hit_rate": 0.727, "db_latency_ms": 18.265, "payment_latency_ms": 850.594, "p99_latency_ms": 866.817, "error_rate_pct": 1.318}, "events": []}}
-{"event": "risk", "data": {"t": 10097, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10097, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10098, "time": "2026-12-08T20:08:00", "values": {"traffic_rps": 564.523, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.318, "cache_hit_rate": 0.744, "db_latency_ms": 18.228, "payment_latency_ms": 779.192, "p99_latency_ms": 772.39, "error_rate_pct": 1.038}, "events": []}}
-{"event": "risk", "data": {"t": 10098, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10098, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10099, "time": "2026-12-08T20:09:00", "values": {"traffic_rps": 553.414, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 49.974, "cache_hit_rate": 0.731, "db_latency_ms": 16.062, "payment_latency_ms": 847.314, "p99_latency_ms": 835.336, "error_rate_pct": 0.455}, "events": []}}
-{"event": "risk", "data": {"t": 10099, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10099, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10100, "time": "2026-12-08T20:10:00", "values": {"traffic_rps": 556.092, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.915, "cache_hit_rate": 0.725, "db_latency_ms": 16.79, "payment_latency_ms": 841.784, "p99_latency_ms": 853.995, "error_rate_pct": 0.648}, "events": []}}
-{"event": "risk", "data": {"t": 10100, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10100, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10101, "time": "2026-12-08T20:11:00", "values": {"traffic_rps": 562.462, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.762, "cache_hit_rate": 0.734, "db_latency_ms": 16.586, "payment_latency_ms": 814.849, "p99_latency_ms": 758.515, "error_rate_pct": 0.907}, "events": []}}
-{"event": "risk", "data": {"t": 10101, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10101, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10102, "time": "2026-12-08T20:12:00", "values": {"traffic_rps": 585.378, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.271, "cache_hit_rate": 0.726, "db_latency_ms": 18.197, "payment_latency_ms": 840.95, "p99_latency_ms": 903.628, "error_rate_pct": 0.397}, "events": []}}
-{"event": "risk", "data": {"t": 10102, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10102, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10103, "time": "2026-12-08T20:13:00", "values": {"traffic_rps": 570.754, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.286, "cache_hit_rate": 0.758, "db_latency_ms": 18.734, "payment_latency_ms": 778.047, "p99_latency_ms": 795.633, "error_rate_pct": 1.338}, "events": []}}
-{"event": "risk", "data": {"t": 10103, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10103, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10104, "time": "2026-12-08T20:14:00", "values": {"traffic_rps": 558.796, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.337, "cache_hit_rate": 0.736, "db_latency_ms": 16.928, "payment_latency_ms": 789.04, "p99_latency_ms": 828.65, "error_rate_pct": 0.462}, "events": []}}
-{"event": "risk", "data": {"t": 10104, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10104, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10105, "time": "2026-12-08T20:15:00", "values": {"traffic_rps": 545.196, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.879, "cache_hit_rate": 0.76, "db_latency_ms": 17.736, "payment_latency_ms": 786.893, "p99_latency_ms": 769.815, "error_rate_pct": 0.652}, "events": []}}
-{"event": "risk", "data": {"t": 10105, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10105, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10106, "time": "2026-12-08T20:16:00", "values": {"traffic_rps": 568.159, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.42, "cache_hit_rate": 0.737, "db_latency_ms": 15.406, "payment_latency_ms": 794.295, "p99_latency_ms": 802.824, "error_rate_pct": 0.336}, "events": []}}
-{"event": "risk", "data": {"t": 10106, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10106, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10107, "time": "2026-12-08T20:17:00", "values": {"traffic_rps": 566.515, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.535, "cache_hit_rate": 0.732, "db_latency_ms": 18.689, "payment_latency_ms": 831.133, "p99_latency_ms": 786.986, "error_rate_pct": 0.534}, "events": []}}
-{"event": "risk", "data": {"t": 10107, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10107, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10108, "time": "2026-12-08T20:18:00", "values": {"traffic_rps": 568.315, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.021, "cache_hit_rate": 0.744, "db_latency_ms": 17.463, "payment_latency_ms": 861.459, "p99_latency_ms": 806.039, "error_rate_pct": 0.559}, "events": []}}
-{"event": "risk", "data": {"t": 10108, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10108, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10109, "time": "2026-12-08T20:19:00", "values": {"traffic_rps": 565.912, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.666, "cache_hit_rate": 0.732, "db_latency_ms": 16.176, "payment_latency_ms": 871.813, "p99_latency_ms": 842.136, "error_rate_pct": 0.5}, "events": []}}
-{"event": "risk", "data": {"t": 10109, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10109, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10110, "time": "2026-12-08T20:20:00", "values": {"traffic_rps": 565.71, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 49.867, "cache_hit_rate": 0.725, "db_latency_ms": 17.784, "payment_latency_ms": 832.444, "p99_latency_ms": 823.761, "error_rate_pct": 0.775}, "events": []}}
-{"event": "risk", "data": {"t": 10110, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10110, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10111, "time": "2026-12-08T20:21:00", "values": {"traffic_rps": 575.504, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.594, "cache_hit_rate": 0.728, "db_latency_ms": 19.137, "payment_latency_ms": 766.76, "p99_latency_ms": 833.151, "error_rate_pct": 0.669}, "events": []}}
-{"event": "risk", "data": {"t": 10111, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10111, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10112, "time": "2026-12-08T20:22:00", "values": {"traffic_rps": 600.625, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.608, "cache_hit_rate": 0.755, "db_latency_ms": 19.39, "payment_latency_ms": 828.627, "p99_latency_ms": 777.901, "error_rate_pct": 0.711}, "events": []}}
-{"event": "risk", "data": {"t": 10112, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10112, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10113, "time": "2026-12-08T20:23:00", "values": {"traffic_rps": 556.498, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.603, "cache_hit_rate": 0.737, "db_latency_ms": 16.451, "payment_latency_ms": 812.386, "p99_latency_ms": 820.158, "error_rate_pct": 0.39}, "events": []}}
-{"event": "risk", "data": {"t": 10113, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10113, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10114, "time": "2026-12-08T20:24:00", "values": {"traffic_rps": 524.358, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.844, "cache_hit_rate": 0.726, "db_latency_ms": 16.55, "payment_latency_ms": 838.099, "p99_latency_ms": 785.458, "error_rate_pct": 0.545}, "events": []}}
-{"event": "risk", "data": {"t": 10114, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10114, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10115, "time": "2026-12-08T20:25:00", "values": {"traffic_rps": 525.234, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.854, "cache_hit_rate": 0.744, "db_latency_ms": 16.366, "payment_latency_ms": 754.793, "p99_latency_ms": 762.097, "error_rate_pct": 0.47}, "events": []}}
-{"event": "risk", "data": {"t": 10115, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10115, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10116, "time": "2026-12-08T20:26:00", "values": {"traffic_rps": 545.16, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.899, "cache_hit_rate": 0.751, "db_latency_ms": 15.262, "payment_latency_ms": 886.686, "p99_latency_ms": 905.998, "error_rate_pct": 0.411}, "events": []}}
-{"event": "risk", "data": {"t": 10116, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10116, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10117, "time": "2026-12-08T20:27:00", "values": {"traffic_rps": 526.58, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 49.843, "cache_hit_rate": 0.743, "db_latency_ms": 17.34, "payment_latency_ms": 816.78, "p99_latency_ms": 844.206, "error_rate_pct": 1.29}, "events": []}}
-{"event": "risk", "data": {"t": 10117, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10117, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10118, "time": "2026-12-08T20:28:00", "values": {"traffic_rps": 537.233, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 48.524, "cache_hit_rate": 0.736, "db_latency_ms": 16.142, "payment_latency_ms": 827.883, "p99_latency_ms": 859.353, "error_rate_pct": 0.754}, "events": []}}
-{"event": "risk", "data": {"t": 10118, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10118, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10119, "time": "2026-12-08T20:29:00", "values": {"traffic_rps": 546.033, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.429, "cache_hit_rate": 0.738, "db_latency_ms": 17.289, "payment_latency_ms": 865.807, "p99_latency_ms": 812.566, "error_rate_pct": 0.916}, "events": []}}
-{"event": "risk", "data": {"t": 10119, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10119, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10120, "time": "2026-12-08T20:30:00", "values": {"traffic_rps": 541.89, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.818, "cache_hit_rate": 0.731, "db_latency_ms": 16.571, "payment_latency_ms": 854.862, "p99_latency_ms": 819.385, "error_rate_pct": 0.622}, "events": []}}
-{"event": "risk", "data": {"t": 10120, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10120, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10121, "time": "2026-12-08T20:31:00", "values": {"traffic_rps": 541.037, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.222, "cache_hit_rate": 0.733, "db_latency_ms": 18.073, "payment_latency_ms": 846.413, "p99_latency_ms": 816.858, "error_rate_pct": 0.658}, "events": []}}
-{"event": "risk", "data": {"t": 10121, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10121, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10122, "time": "2026-12-08T20:32:00", "values": {"traffic_rps": 553.413, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.108, "cache_hit_rate": 0.731, "db_latency_ms": 16.518, "payment_latency_ms": 856.32, "p99_latency_ms": 848.576, "error_rate_pct": 0.606}, "events": []}}
-{"event": "risk", "data": {"t": 10122, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10122, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10123, "time": "2026-12-08T20:33:00", "values": {"traffic_rps": 538.887, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.467, "cache_hit_rate": 0.719, "db_latency_ms": 15.833, "payment_latency_ms": 826.138, "p99_latency_ms": 836.077, "error_rate_pct": 0.781}, "events": []}}
-{"event": "risk", "data": {"t": 10123, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10123, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10124, "time": "2026-12-08T20:34:00", "values": {"traffic_rps": 537.345, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.876, "cache_hit_rate": 0.715, "db_latency_ms": 17.432, "payment_latency_ms": 904.512, "p99_latency_ms": 908.953, "error_rate_pct": 0.718}, "events": []}}
-{"event": "risk", "data": {"t": 10124, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10124, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10125, "time": "2026-12-08T20:35:00", "values": {"traffic_rps": 535.639, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.44, "cache_hit_rate": 0.734, "db_latency_ms": 17.998, "payment_latency_ms": 812.159, "p99_latency_ms": 846.725, "error_rate_pct": 1.465}, "events": []}}
-{"event": "risk", "data": {"t": 10125, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10125, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10126, "time": "2026-12-08T20:36:00", "values": {"traffic_rps": 543.755, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.802, "cache_hit_rate": 0.726, "db_latency_ms": 14.834, "payment_latency_ms": 814.42, "p99_latency_ms": 818.623, "error_rate_pct": 0.861}, "events": []}}
-{"event": "risk", "data": {"t": 10126, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10126, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10127, "time": "2026-12-08T20:37:00", "values": {"traffic_rps": 535.429, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.583, "cache_hit_rate": 0.721, "db_latency_ms": 18.024, "payment_latency_ms": 788.675, "p99_latency_ms": 762.654, "error_rate_pct": 0.551}, "events": []}}
-{"event": "risk", "data": {"t": 10127, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10127, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10128, "time": "2026-12-08T20:38:00", "values": {"traffic_rps": 549.531, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.635, "cache_hit_rate": 0.728, "db_latency_ms": 17.821, "payment_latency_ms": 779.844, "p99_latency_ms": 791.758, "error_rate_pct": 0.32}, "events": []}}
-{"event": "risk", "data": {"t": 10128, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10128, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10129, "time": "2026-12-08T20:39:00", "values": {"traffic_rps": 558.347, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.31, "cache_hit_rate": 0.753, "db_latency_ms": 19.095, "payment_latency_ms": 823.464, "p99_latency_ms": 861.2, "error_rate_pct": 0.485}, "events": []}}
-{"event": "risk", "data": {"t": 10129, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10129, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10130, "time": "2026-12-08T20:40:00", "values": {"traffic_rps": 558.791, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.724, "cache_hit_rate": 0.747, "db_latency_ms": 17.016, "payment_latency_ms": 852.077, "p99_latency_ms": 900.53, "error_rate_pct": 0.9}, "events": []}}
-{"event": "risk", "data": {"t": 10130, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10130, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10131, "time": "2026-12-08T20:41:00", "values": {"traffic_rps": 560.224, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.514, "cache_hit_rate": 0.744, "db_latency_ms": 15.942, "payment_latency_ms": 783.765, "p99_latency_ms": 716.101, "error_rate_pct": 1.264}, "events": []}}
-{"event": "risk", "data": {"t": 10131, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10131, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10132, "time": "2026-12-08T20:42:00", "values": {"traffic_rps": 558.52, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.1, "cache_hit_rate": 0.749, "db_latency_ms": 18.831, "payment_latency_ms": 852.337, "p99_latency_ms": 820.348, "error_rate_pct": 0.329}, "events": []}}
-{"event": "risk", "data": {"t": 10132, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10132, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10133, "time": "2026-12-08T20:43:00", "values": {"traffic_rps": 559.176, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.729, "cache_hit_rate": 0.733, "db_latency_ms": 19.073, "payment_latency_ms": 774.933, "p99_latency_ms": 770.454, "error_rate_pct": 0.606}, "events": []}}
-{"event": "risk", "data": {"t": 10133, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10133, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10134, "time": "2026-12-08T20:44:00", "values": {"traffic_rps": 585.318, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.408, "cache_hit_rate": 0.722, "db_latency_ms": 16.659, "payment_latency_ms": 777.996, "p99_latency_ms": 781.477, "error_rate_pct": 0.429}, "events": []}}
-{"event": "risk", "data": {"t": 10134, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10134, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10135, "time": "2026-12-08T20:45:00", "values": {"traffic_rps": 583.749, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.341, "cache_hit_rate": 0.743, "db_latency_ms": 19.66, "payment_latency_ms": 728.658, "p99_latency_ms": 743.12, "error_rate_pct": 0.4}, "events": []}}
-{"event": "risk", "data": {"t": 10135, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10135, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10136, "time": "2026-12-08T20:46:00", "values": {"traffic_rps": 597.671, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.197, "cache_hit_rate": 0.751, "db_latency_ms": 17.631, "payment_latency_ms": 825.794, "p99_latency_ms": 893.933, "error_rate_pct": 0.282}, "events": []}}
-{"event": "risk", "data": {"t": 10136, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10136, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10137, "time": "2026-12-08T20:47:00", "values": {"traffic_rps": 606.243, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.385, "cache_hit_rate": 0.746, "db_latency_ms": 16.196, "payment_latency_ms": 758.111, "p99_latency_ms": 816.579, "error_rate_pct": 1.222}, "events": []}}
-{"event": "risk", "data": {"t": 10137, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10137, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10138, "time": "2026-12-08T20:48:00", "values": {"traffic_rps": 564.123, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.782, "cache_hit_rate": 0.744, "db_latency_ms": 18.576, "payment_latency_ms": 802.394, "p99_latency_ms": 823.104, "error_rate_pct": 0.648}, "events": []}}
-{"event": "risk", "data": {"t": 10138, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10138, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10139, "time": "2026-12-08T20:49:00", "values": {"traffic_rps": 581.137, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.236, "cache_hit_rate": 0.763, "db_latency_ms": 16.327, "payment_latency_ms": 839.752, "p99_latency_ms": 819.18, "error_rate_pct": 0.674}, "events": []}}
-{"event": "risk", "data": {"t": 10139, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10139, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10140, "time": "2026-12-08T20:50:00", "values": {"traffic_rps": 617.934, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 60.698, "cache_hit_rate": 0.747, "db_latency_ms": 17.078, "payment_latency_ms": 782.55, "p99_latency_ms": 844.094, "error_rate_pct": 0.681}, "events": []}}
-{"event": "risk", "data": {"t": 10140, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10140, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10141, "time": "2026-12-08T20:51:00", "values": {"traffic_rps": 637.699, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 63.775, "cache_hit_rate": 0.727, "db_latency_ms": 18.341, "payment_latency_ms": 795.354, "p99_latency_ms": 853.962, "error_rate_pct": 0.813}, "events": []}}
-{"event": "risk", "data": {"t": 10141, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10141, "risk": 1.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10142, "time": "2026-12-08T20:52:00", "values": {"traffic_rps": 617.506, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 62.179, "cache_hit_rate": 0.742, "db_latency_ms": 17.909, "payment_latency_ms": 825.13, "p99_latency_ms": 793.227, "error_rate_pct": 0.868}, "events": []}}
-{"event": "risk", "data": {"t": 10142, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10142, "risk": 0.98, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10143, "time": "2026-12-08T20:53:00", "values": {"traffic_rps": 642.707, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 62.953, "cache_hit_rate": 0.74, "db_latency_ms": 17.512, "payment_latency_ms": 772.216, "p99_latency_ms": 797.279, "error_rate_pct": 0.529}, "events": []}}
-{"event": "risk", "data": {"t": 10143, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10143, "risk": 0.98, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10144, "time": "2026-12-08T20:54:00", "values": {"traffic_rps": 650.304, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 64.509, "cache_hit_rate": 0.744, "db_latency_ms": 19.934, "payment_latency_ms": 870.632, "p99_latency_ms": 888.679, "error_rate_pct": 0.512}, "events": []}}
-{"event": "risk", "data": {"t": 10144, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10144, "risk": 0.99, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10145, "time": "2026-12-08T20:55:00", "values": {"traffic_rps": 626.847, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.535, "cache_hit_rate": 0.739, "db_latency_ms": 18.461, "payment_latency_ms": 931.559, "p99_latency_ms": 881.629, "error_rate_pct": 1.217}, "events": []}}
-{"event": "risk", "data": {"t": 10145, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10145, "risk": 0.99, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10146, "time": "2026-12-08T20:56:00", "values": {"traffic_rps": 596.637, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.56, "cache_hit_rate": 0.733, "db_latency_ms": 18.895, "payment_latency_ms": 821.637, "p99_latency_ms": 792.669, "error_rate_pct": 1.061}, "events": []}}
-{"event": "risk", "data": {"t": 10146, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10146, "risk": 0.74, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10147, "time": "2026-12-08T20:57:00", "values": {"traffic_rps": 593.368, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.244, "cache_hit_rate": 0.736, "db_latency_ms": 17.328, "payment_latency_ms": 800.825, "p99_latency_ms": 854.181, "error_rate_pct": 0.491}, "events": []}}
-{"event": "risk", "data": {"t": 10147, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10147, "risk": 0.74, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10148, "time": "2026-12-08T20:58:00", "values": {"traffic_rps": 577.518, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.825, "cache_hit_rate": 0.723, "db_latency_ms": 18.093, "payment_latency_ms": 807.379, "p99_latency_ms": 823.659, "error_rate_pct": 0.852}, "events": []}}
-{"event": "risk", "data": {"t": 10148, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10148, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10149, "time": "2026-12-08T20:59:00", "values": {"traffic_rps": 577.721, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.436, "cache_hit_rate": 0.732, "db_latency_ms": 18.483, "payment_latency_ms": 824.824, "p99_latency_ms": 861.691, "error_rate_pct": 0.629}, "events": []}}
-{"event": "risk", "data": {"t": 10149, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10149, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10150, "time": "2026-12-08T21:00:00", "values": {"traffic_rps": 598.291, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.327, "cache_hit_rate": 0.749, "db_latency_ms": 18.12, "payment_latency_ms": 812.673, "p99_latency_ms": 836.432, "error_rate_pct": 0.856}, "events": []}}
-{"event": "risk", "data": {"t": 10150, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10150, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10151, "time": "2026-12-08T21:01:00", "values": {"traffic_rps": 606.163, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.33, "cache_hit_rate": 0.741, "db_latency_ms": 18.527, "payment_latency_ms": 878.564, "p99_latency_ms": 899.589, "error_rate_pct": 0.702}, "events": []}}
-{"event": "risk", "data": {"t": 10151, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10151, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10152, "time": "2026-12-08T21:02:00", "values": {"traffic_rps": 591.718, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 60.109, "cache_hit_rate": 0.74, "db_latency_ms": 18.83, "payment_latency_ms": 772.585, "p99_latency_ms": 802.271, "error_rate_pct": 1.347}, "events": []}}
-{"event": "risk", "data": {"t": 10152, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10152, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10153, "time": "2026-12-08T21:03:00", "values": {"traffic_rps": 587.839, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 60.41, "cache_hit_rate": 0.744, "db_latency_ms": 17.967, "payment_latency_ms": 852.244, "p99_latency_ms": 835.982, "error_rate_pct": 0.511}, "events": []}}
-{"event": "risk", "data": {"t": 10153, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10153, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10154, "time": "2026-12-08T21:04:00", "values": {"traffic_rps": 595.333, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 62.619, "cache_hit_rate": 0.753, "db_latency_ms": 20.016, "payment_latency_ms": 909.246, "p99_latency_ms": 871.389, "error_rate_pct": 0.678}, "events": []}}
-{"event": "risk", "data": {"t": 10154, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10154, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10155, "time": "2026-12-08T21:05:00", "values": {"traffic_rps": 603.024, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 63.415, "cache_hit_rate": 0.742, "db_latency_ms": 19.205, "payment_latency_ms": 795.641, "p99_latency_ms": 823.01, "error_rate_pct": 0.981}, "events": []}}
-{"event": "risk", "data": {"t": 10155, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10155, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10156, "time": "2026-12-08T21:06:00", "values": {"traffic_rps": 610.223, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.366, "cache_hit_rate": 0.726, "db_latency_ms": 18.674, "payment_latency_ms": 777.254, "p99_latency_ms": 763.309, "error_rate_pct": 0.692}, "events": []}}
-{"event": "risk", "data": {"t": 10156, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10156, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10157, "time": "2026-12-08T21:07:00", "values": {"traffic_rps": 617.033, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.172, "cache_hit_rate": 0.733, "db_latency_ms": 20.499, "payment_latency_ms": 850.822, "p99_latency_ms": 818.215, "error_rate_pct": 0.377}, "events": []}}
-{"event": "risk", "data": {"t": 10157, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10157, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10158, "time": "2026-12-08T21:08:00", "values": {"traffic_rps": 607.54, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 63.65, "cache_hit_rate": 0.723, "db_latency_ms": 20.223, "payment_latency_ms": 853.654, "p99_latency_ms": 834.983, "error_rate_pct": 0.643}, "events": []}}
-{"event": "risk", "data": {"t": 10158, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10158, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10159, "time": "2026-12-08T21:09:00", "values": {"traffic_rps": 584.84, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 64.444, "cache_hit_rate": 0.709, "db_latency_ms": 21.297, "payment_latency_ms": 763.39, "p99_latency_ms": 758.18, "error_rate_pct": 0.712}, "events": []}}
-{"event": "risk", "data": {"t": 10159, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10159, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10160, "time": "2026-12-08T21:10:00", "values": {"traffic_rps": 611.056, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 66.46, "cache_hit_rate": 0.731, "db_latency_ms": 26.151, "payment_latency_ms": 854.901, "p99_latency_ms": 877.763, "error_rate_pct": 0.368}, "events": []}}
-{"event": "risk", "data": {"t": 10160, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10160, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10161, "time": "2026-12-08T21:11:00", "values": {"traffic_rps": 609.397, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 69.478, "cache_hit_rate": 0.74, "db_latency_ms": 21.12, "payment_latency_ms": 823.596, "p99_latency_ms": 785.229, "error_rate_pct": 1.028}, "events": []}}
-{"event": "risk", "data": {"t": 10161, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10161, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10162, "time": "2026-12-08T21:12:00", "values": {"traffic_rps": 618.109, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 68.979, "cache_hit_rate": 0.756, "db_latency_ms": 22.833, "payment_latency_ms": 783.866, "p99_latency_ms": 781.963, "error_rate_pct": 0.371}, "events": []}}
-{"event": "risk", "data": {"t": 10162, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10162, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10163, "time": "2026-12-08T21:13:00", "values": {"traffic_rps": 603.652, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 70.962, "cache_hit_rate": 0.749, "db_latency_ms": 21.914, "payment_latency_ms": 826.903, "p99_latency_ms": 857.904, "error_rate_pct": 0.563}, "events": []}}
-{"event": "risk", "data": {"t": 10163, "risk": 0.95, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10163, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10164, "time": "2026-12-08T21:14:00", "values": {"traffic_rps": 590.702, "web_replicas": 23.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 69.906, "cache_hit_rate": 0.763, "db_latency_ms": 24.018, "payment_latency_ms": 809.236, "p99_latency_ms": 794.146, "error_rate_pct": 0.893}, "events": []}}
-{"event": "risk", "data": {"t": 10164, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10164, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10165, "time": "2026-12-08T21:15:00", "values": {"traffic_rps": 574.859, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.079, "cache_hit_rate": 0.71, "db_latency_ms": 24.051, "payment_latency_ms": 144.398, "p99_latency_ms": 210.452, "error_rate_pct": 0.442}, "events": []}}
-{"event": "risk", "data": {"t": 10165, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10165, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10166, "time": "2026-12-08T21:16:00", "values": {"traffic_rps": 565.987, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 59.005, "cache_hit_rate": 0.731, "db_latency_ms": 26.151, "payment_latency_ms": 137.611, "p99_latency_ms": 218.912, "error_rate_pct": 0.032}, "events": []}}
-{"event": "risk", "data": {"t": 10166, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10166, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10167, "time": "2026-12-08T21:17:00", "values": {"traffic_rps": 509.049, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.134, "cache_hit_rate": 0.716, "db_latency_ms": 21.062, "payment_latency_ms": 144.207, "p99_latency_ms": 219.329, "error_rate_pct": 0.151}, "events": []}}
-{"event": "risk", "data": {"t": 10167, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10167, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10168, "time": "2026-12-08T21:18:00", "values": {"traffic_rps": 500.531, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.098, "cache_hit_rate": 0.743, "db_latency_ms": 20.802, "payment_latency_ms": 123.4, "p99_latency_ms": 202.954, "error_rate_pct": 0.173}, "events": []}}
-{"event": "risk", "data": {"t": 10168, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10168, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10169, "time": "2026-12-08T21:19:00", "values": {"traffic_rps": 498.437, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 53.548, "cache_hit_rate": 0.737, "db_latency_ms": 21.344, "payment_latency_ms": 119.769, "p99_latency_ms": 190.349, "error_rate_pct": 0.139}, "events": []}}
-{"event": "risk", "data": {"t": 10169, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10169, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10170, "time": "2026-12-08T21:20:00", "values": {"traffic_rps": 514.935, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.723, "cache_hit_rate": 0.745, "db_latency_ms": 20.352, "payment_latency_ms": 107.329, "p99_latency_ms": 185.389, "error_rate_pct": 0.062}, "events": []}}
-{"event": "risk", "data": {"t": 10170, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10170, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10171, "time": "2026-12-08T21:21:00", "values": {"traffic_rps": 522.99, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.624, "cache_hit_rate": 0.738, "db_latency_ms": 20.448, "payment_latency_ms": 120.461, "p99_latency_ms": 184.102, "error_rate_pct": 0.183}, "events": []}}
-{"event": "risk", "data": {"t": 10171, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10171, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10172, "time": "2026-12-08T21:22:00", "values": {"traffic_rps": 503.727, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.754, "cache_hit_rate": 0.737, "db_latency_ms": 21.065, "payment_latency_ms": 127.831, "p99_latency_ms": 200.373, "error_rate_pct": 0.121}, "events": []}}
-{"event": "risk", "data": {"t": 10172, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10172, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10173, "time": "2026-12-08T21:23:00", "values": {"traffic_rps": 499.623, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 54.446, "cache_hit_rate": 0.713, "db_latency_ms": 22.783, "payment_latency_ms": 108.959, "p99_latency_ms": 181.908, "error_rate_pct": 0.131}, "events": []}}
-{"event": "risk", "data": {"t": 10173, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10173, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10174, "time": "2026-12-08T21:24:00", "values": {"traffic_rps": 479.015, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.733, "cache_hit_rate": 0.708, "db_latency_ms": 23.197, "payment_latency_ms": 115.641, "p99_latency_ms": 194.054, "error_rate_pct": 0.158}, "events": []}}
-{"event": "risk", "data": {"t": 10174, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10174, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10175, "time": "2026-12-08T21:25:00", "values": {"traffic_rps": 499.217, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.031, "cache_hit_rate": 0.739, "db_latency_ms": 22.301, "payment_latency_ms": 105.318, "p99_latency_ms": 191.517, "error_rate_pct": 0.083}, "events": []}}
-{"event": "risk", "data": {"t": 10175, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10175, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10176, "time": "2026-12-08T21:26:00", "values": {"traffic_rps": 498.811, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 58.284, "cache_hit_rate": 0.738, "db_latency_ms": 24.868, "payment_latency_ms": 100.63, "p99_latency_ms": 185.926, "error_rate_pct": 0.148}, "events": []}}
-{"event": "risk", "data": {"t": 10176, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10176, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10177, "time": "2026-12-08T21:27:00", "values": {"traffic_rps": 483.837, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.847, "cache_hit_rate": 0.733, "db_latency_ms": 23.538, "payment_latency_ms": 112.224, "p99_latency_ms": 179.308, "error_rate_pct": 0.155}, "events": []}}
-{"event": "risk", "data": {"t": 10177, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10177, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10178, "time": "2026-12-08T21:28:00", "values": {"traffic_rps": 513.786, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 55.274, "cache_hit_rate": 0.753, "db_latency_ms": 22.618, "payment_latency_ms": 106.628, "p99_latency_ms": 182.976, "error_rate_pct": 0.215}, "events": []}}
-{"event": "risk", "data": {"t": 10178, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10178, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10179, "time": "2026-12-08T21:29:00", "values": {"traffic_rps": 501.74, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 57.875, "cache_hit_rate": 0.729, "db_latency_ms": 20.842, "payment_latency_ms": 113.009, "p99_latency_ms": 180.531, "error_rate_pct": 0.218}, "events": []}}
-{"event": "risk", "data": {"t": 10179, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10179, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10180, "time": "2026-12-08T21:30:00", "values": {"traffic_rps": 524.278, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 61.906, "cache_hit_rate": 0.714, "db_latency_ms": 24.791, "payment_latency_ms": 113.702, "p99_latency_ms": 196.888, "error_rate_pct": 0.168}, "events": []}}
-{"event": "risk", "data": {"t": 10180, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10180, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10181, "time": "2026-12-08T21:31:00", "values": {"traffic_rps": 496.493, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.87, "cache_hit_rate": 0.748, "db_latency_ms": 22.878, "payment_latency_ms": 119.313, "p99_latency_ms": 200.985, "error_rate_pct": 0.092}, "events": []}}
-{"event": "risk", "data": {"t": 10181, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10181, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10182, "time": "2026-12-08T21:32:00", "values": {"traffic_rps": 461.63, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.373, "cache_hit_rate": 0.732, "db_latency_ms": 20.394, "payment_latency_ms": 101.498, "p99_latency_ms": 176.427, "error_rate_pct": 0.096}, "events": []}}
-{"event": "risk", "data": {"t": 10182, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10182, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10183, "time": "2026-12-08T21:33:00", "values": {"traffic_rps": 447.933, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 50.185, "cache_hit_rate": 0.739, "db_latency_ms": 25.145, "payment_latency_ms": 107.028, "p99_latency_ms": 174.307, "error_rate_pct": 0.169}, "events": []}}
-{"event": "risk", "data": {"t": 10183, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10183, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10184, "time": "2026-12-08T21:34:00", "values": {"traffic_rps": 455.912, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.473, "cache_hit_rate": 0.733, "db_latency_ms": 22.458, "payment_latency_ms": 108.535, "p99_latency_ms": 197.748, "error_rate_pct": 0.127}, "events": []}}
-{"event": "risk", "data": {"t": 10184, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10184, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10185, "time": "2026-12-08T21:35:00", "values": {"traffic_rps": 444.59, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 56.175, "cache_hit_rate": 0.741, "db_latency_ms": 22.591, "payment_latency_ms": 114.882, "p99_latency_ms": 179.704, "error_rate_pct": 0.141}, "events": []}}
-{"event": "risk", "data": {"t": 10185, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10185, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10186, "time": "2026-12-08T21:36:00", "values": {"traffic_rps": 437.104, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.907, "cache_hit_rate": 0.736, "db_latency_ms": 21.81, "payment_latency_ms": 102.533, "p99_latency_ms": 175.101, "error_rate_pct": 0.136}, "events": []}}
-{"event": "risk", "data": {"t": 10186, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10186, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10187, "time": "2026-12-08T21:37:00", "values": {"traffic_rps": 439.787, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 52.91, "cache_hit_rate": 0.731, "db_latency_ms": 19.762, "payment_latency_ms": 111.443, "p99_latency_ms": 188.747, "error_rate_pct": 0.131}, "events": []}}
-{"event": "risk", "data": {"t": 10187, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10187, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10188, "time": "2026-12-08T21:38:00", "values": {"traffic_rps": 415.798, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 51.08, "cache_hit_rate": 0.743, "db_latency_ms": 19.235, "payment_latency_ms": 98.711, "p99_latency_ms": 165.992, "error_rate_pct": 0.128}, "events": []}}
-{"event": "risk", "data": {"t": 10188, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10188, "risk": 0.0, "horizon_steps": 15}}
 {"event": "tick", "data": {"t": 10189, "time": "2026-12-08T21:39:00", "values": {"traffic_rps": 403.326, "web_replicas": 26.0, "payment_replicas": 5.0, "db_pool_size": 60.0, "cache_ttl_s": 300.0, "web_cpu_pct": 47.073, "cache_hit_rate": 0.742, "db_latency_ms": 19.224, "payment_latency_ms": 102.648, "p99_latency_ms": 177.276, "error_rate_pct": 0.157}, "events": []}}
-{"event": "risk", "data": {"t": 10189, "risk": 0.05, "horizon_steps": 15}}
+{"event": "risk", "data": {"t": 10189, "risk": 0.0, "horizon_steps": 15}}

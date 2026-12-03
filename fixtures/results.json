@@ -1,0 +1,34 @@
+{
+  "_fixture": true,
+  "scoreboards": [],
+  "generalization": {
+    "n_systems": 40,
+    "discovery": {
+      "precision": 0.924,
+      "recall": 0.793,
+      "ancestral_precision": 0.935
+    },
+    "fixable": {
+      "n": 17,
+      "causal_right_lever": 0.824,
+      "ml_right_lever": 0.824,
+      "causal_mean_reduction": 0.638,
+      "ml_mean_reduction": 0.417,
+      "causal_prevented_half": 0.706,
+      "ml_prevented_half": 0.471
+    },
+    "unfixable_by_one_lever": {
+      "n": 23,
+      "causal_abstained": 11,
+      "causal_mean_reduction": 0.038,
+      "ml_mean_reduction": 0.016
+    },
+    "mean_seconds_per_system": 11.6,
+    "engine_errors": 0,
+    "params": {
+      "n": 40,
+      "seed": 2000,
+      "skipped_harmless": 0
+    }
+  }
+}

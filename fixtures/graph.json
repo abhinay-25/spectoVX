@@ -1,12 +1,12 @@
 {
   "_fixture": true,
   "system_id": "cloud_checkout",
-  "rev": 14,
-  "created_at": "2026-12-08T20:04:00",
+  "rev": 1,
+  "created_at": "2026-12-03T18:59:52+00:00",
   "data_window": {
-    "start": "2026-12-01T19:50:00",
-    "end": "2026-12-08T20:04:00",
-    "n_steps": 10095
+    "start": "2026-12-01 19:50:00",
+    "end": "2026-12-08 19:49:00",
+    "n_steps": 10080
   },
   "nodes": [
     {
@@ -104,26 +104,23 @@
       "label": "Checkout failing",
       "role": "failure",
       "unit": ""
-    },
-    {
-      "id": "hidden_1",
-      "label": "Hidden factor (inferred)",
-      "role": "hidden",
-      "unit": ""
     }
   ],
   "edges": [
     {
-      "id": "campaign_start__traffic_rps__0",
-      "source": "campaign_start",
-      "target": "traffic_rps",
-      "lag": 0,
+      "id": "traffic_rps__web_replicas__2",
+      "source": "traffic_rps",
+      "target": "web_replicas",
+      "lag": 2,
       "kind": "causal",
-      "strength": 0.49,
-      "stability": 0.92,
-      "n_boot": 50,
-      "p_value": 0.00343,
-      "alt_lags": []
+      "strength": 0.128,
+      "stability": 0.65,
+      "n_boot": 20,
+      "p_value": 5.146578081913281e-38,
+      "alt_lags": [
+        4
+      ],
+      "origin": "discovered"
     },
     {
       "id": "traffic_rps__web_cpu_pct__0",
@@ -131,107 +128,12 @@
       "target": "web_cpu_pct",
       "lag": 0,
       "kind": "causal",
-      "strength": 0.3,
-      "stability": 0.97,
-      "n_boot": 50,
-      "p_value": 0.0039,
-      "alt_lags": []
-    },
-    {
-      "id": "web_replicas__web_cpu_pct__0",
-      "source": "web_replicas",
-      "target": "web_cpu_pct",
-      "lag": 0,
-      "kind": "causal",
-      "strength": -0.62,
-      "stability": 0.91,
-      "n_boot": 50,
-      "p_value": 0.00051,
-      "alt_lags": []
-    },
-    {
-      "id": "web_cpu_pct__web_replicas__2",
-      "source": "web_cpu_pct",
-      "target": "web_replicas",
-      "lag": 2,
-      "kind": "causal",
-      "strength": 0.45,
-      "stability": 0.84,
-      "n_boot": 50,
-      "p_value": 0.00371,
-      "alt_lags": []
-    },
-    {
-      "id": "cache_ttl_s__cache_hit_rate__1",
-      "source": "cache_ttl_s",
-      "target": "cache_hit_rate",
-      "lag": 1,
-      "kind": "causal",
-      "strength": 0.7,
-      "stability": 0.9,
-      "n_boot": 50,
-      "p_value": 0.00177,
-      "alt_lags": []
-    },
-    {
-      "id": "cache_flush__cache_hit_rate__0",
-      "source": "cache_flush",
-      "target": "cache_hit_rate",
-      "lag": 0,
-      "kind": "causal",
-      "strength": 0.56,
-      "stability": 0.84,
-      "n_boot": 50,
-      "p_value": 0.00026,
-      "alt_lags": []
-    },
-    {
-      "id": "traffic_rps__db_latency_ms__1",
-      "source": "traffic_rps",
-      "target": "db_latency_ms",
-      "lag": 1,
-      "kind": "causal",
-      "strength": 0.6,
-      "stability": 0.96,
-      "n_boot": 50,
-      "p_value": 0.00303,
-      "alt_lags": []
-    },
-    {
-      "id": "cache_hit_rate__db_latency_ms__1",
-      "source": "cache_hit_rate",
-      "target": "db_latency_ms",
-      "lag": 1,
-      "kind": "causal",
-      "strength": -0.52,
-      "stability": 0.85,
-      "n_boot": 50,
-      "p_value": 0.00357,
-      "alt_lags": []
-    },
-    {
-      "id": "db_pool_size__db_latency_ms__1",
-      "source": "db_pool_size",
-      "target": "db_latency_ms",
-      "lag": 1,
-      "kind": "causal",
-      "strength": -0.44,
-      "stability": 0.87,
-      "n_boot": 50,
-      "p_value": 0.00187,
-      "alt_lags": []
-    },
-    {
-      "id": "db_latency_ms__db_pool_size__3",
-      "source": "db_latency_ms",
-      "target": "db_pool_size",
-      "lag": 3,
-      "kind": "causal",
-      "strength": 0.33,
-      "stability": 0.93,
-      "n_boot": 50,
-      "p_value": 0.00273,
-      "alt_lags": []
+      "strength": 0.3407,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 7.454579622816898e-272,
+      "alt_lags": [],
+      "origin": "discovered"
     },
     {
       "id": "traffic_rps__payment_latency_ms__1",
@@ -239,11 +141,58 @@
       "target": "payment_latency_ms",
       "lag": 1,
       "kind": "causal",
-      "strength": 0.78,
+      "strength": 0.1102,
+      "stability": 0.9,
+      "n_boot": 20,
+      "p_value": 1.5786902824649797e-28,
+      "alt_lags": [
+        2,
+        3
+      ],
+      "origin": "discovered"
+    },
+    {
+      "id": "traffic_rps__error_rate_pct__1",
+      "source": "traffic_rps",
+      "target": "error_rate_pct",
+      "lag": 1,
+      "kind": "causal",
+      "strength": -0.122,
+      "stability": 0.8,
+      "n_boot": 20,
+      "p_value": 1.1277491673503862e-34,
+      "alt_lags": [
+        2
+      ],
+      "origin": "discovered"
+    },
+    {
+      "id": "web_replicas__web_cpu_pct__0",
+      "source": "web_replicas",
+      "target": "web_cpu_pct",
+      "lag": 0,
+      "kind": "causal",
+      "strength": -0.781,
       "stability": 1.0,
-      "n_boot": 50,
-      "p_value": 0.0013,
-      "alt_lags": []
+      "n_boot": 20,
+      "p_value": 0.0,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "web_replicas__p99_latency_ms__0",
+      "source": "web_replicas",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": -0.0566,
+      "stability": 0.75,
+      "n_boot": 20,
+      "p_value": 1.3860780107679717e-08,
+      "alt_lags": [
+        4
+      ],
+      "origin": "discovered"
     },
     {
       "id": "payment_replicas__payment_latency_ms__1",
@@ -251,35 +200,45 @@
       "target": "payment_latency_ms",
       "lag": 1,
       "kind": "causal",
-      "strength": -0.71,
-      "stability": 0.84,
-      "n_boot": 50,
-      "p_value": 0.00076,
-      "alt_lags": []
+      "strength": -0.0359,
+      "stability": 0.4,
+      "n_boot": 20,
+      "p_value": null,
+      "alt_lags": [
+        2,
+        3
+      ],
+      "origin": "knowledge"
     },
     {
-      "id": "provider_degradation__payment_latency_ms__0",
-      "source": "provider_degradation",
-      "target": "payment_latency_ms",
-      "lag": 0,
+      "id": "db_pool_size__db_latency_ms__1",
+      "source": "db_pool_size",
+      "target": "db_latency_ms",
+      "lag": 1,
       "kind": "causal",
-      "strength": 0.51,
-      "stability": 0.89,
-      "n_boot": 50,
-      "p_value": 0.00091,
-      "alt_lags": []
+      "strength": -0.0165,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": null,
+      "alt_lags": [
+        2
+      ],
+      "origin": "knowledge"
     },
     {
-      "id": "payment_latency_ms__payment_replicas__3",
-      "source": "payment_latency_ms",
-      "target": "payment_replicas",
-      "lag": 3,
+      "id": "cache_ttl_s__cache_hit_rate__1",
+      "source": "cache_ttl_s",
+      "target": "cache_hit_rate",
+      "lag": 1,
       "kind": "causal",
-      "strength": 0.49,
-      "stability": 0.95,
-      "n_boot": 50,
-      "p_value": 0.00333,
-      "alt_lags": []
+      "strength": 0.6719,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 0.0,
+      "alt_lags": [
+        2
+      ],
+      "origin": "discovered"
     },
     {
       "id": "web_cpu_pct__p99_latency_ms__0",
@@ -287,11 +246,27 @@
       "target": "p99_latency_ms",
       "lag": 0,
       "kind": "causal",
-      "strength": 0.42,
-      "stability": 0.82,
-      "n_boot": 50,
-      "p_value": 0.00333,
-      "alt_lags": []
+      "strength": 0.2167,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 3.633537113850158e-107,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "cache_hit_rate__db_latency_ms__1",
+      "source": "cache_hit_rate",
+      "target": "db_latency_ms",
+      "lag": 1,
+      "kind": "causal",
+      "strength": -0.0791,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": null,
+      "alt_lags": [
+        3
+      ],
+      "origin": "knowledge"
     },
     {
       "id": "db_latency_ms__p99_latency_ms__0",
@@ -299,11 +274,14 @@
       "target": "p99_latency_ms",
       "lag": 0,
       "kind": "causal",
-      "strength": 0.46,
-      "stability": 0.92,
-      "n_boot": 50,
-      "p_value": 0.00115,
-      "alt_lags": []
+      "strength": 0.5867,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 0.0,
+      "alt_lags": [
+        2
+      ],
+      "origin": "discovered"
     },
     {
       "id": "payment_latency_ms__p99_latency_ms__0",
@@ -311,11 +289,25 @@
       "target": "p99_latency_ms",
       "lag": 0,
       "kind": "causal",
-      "strength": 0.33,
-      "stability": 0.96,
-      "n_boot": 50,
-      "p_value": 0.0008,
-      "alt_lags": []
+      "strength": 0.5074,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 0.0,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "payment_latency_ms__error_rate_pct__1",
+      "source": "payment_latency_ms",
+      "target": "error_rate_pct",
+      "lag": 1,
+      "kind": "causal",
+      "strength": -0.068,
+      "stability": 0.8,
+      "n_boot": 20,
+      "p_value": 9.022981257052788e-12,
+      "alt_lags": [],
+      "origin": "discovered"
     },
     {
       "id": "p99_latency_ms__error_rate_pct__1",
@@ -323,23 +315,221 @@
       "target": "error_rate_pct",
       "lag": 1,
       "kind": "causal",
-      "strength": 0.68,
-      "stability": 0.9,
-      "n_boot": 50,
-      "p_value": 0.00266,
-      "alt_lags": []
+      "strength": 0.4893,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 0.0,
+      "alt_lags": [
+        2,
+        3
+      ],
+      "origin": "discovered"
     },
     {
-      "id": "db_latency_ms__error_rate_pct__1",
-      "source": "db_latency_ms",
-      "target": "error_rate_pct",
+      "id": "error_rate_pct__db_pool_size__2",
+      "source": "error_rate_pct",
+      "target": "db_pool_size",
+      "lag": 2,
+      "kind": "causal",
+      "strength": 0.1088,
+      "stability": 0.9,
+      "n_boot": 20,
+      "p_value": 6.954061893034692e-28,
+      "alt_lags": [
+        3,
+        4
+      ],
+      "origin": "discovered"
+    },
+    {
+      "id": "error_rate_pct__db_latency_ms__1",
+      "source": "error_rate_pct",
+      "target": "db_latency_ms",
       "lag": 1,
       "kind": "causal",
-      "strength": 0.68,
-      "stability": 0.8,
-      "n_boot": 50,
-      "p_value": 0.00184,
-      "alt_lags": []
+      "strength": -0.0655,
+      "stability": 0.9,
+      "n_boot": 20,
+      "p_value": 4.888546539763244e-11,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "cache_flush__cache_hit_rate__0",
+      "source": "cache_flush",
+      "target": "cache_hit_rate",
+      "lag": 0,
+      "kind": "causal",
+      "strength": -0.8226,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 0.0,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "cache_flush__db_latency_ms__1",
+      "source": "cache_flush",
+      "target": "db_latency_ms",
+      "lag": 1,
+      "kind": "causal",
+      "strength": 0.1936,
+      "stability": 0.85,
+      "n_boot": 20,
+      "p_value": 1.5381283220905213e-85,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "campaign_start__traffic_rps__0",
+      "source": "campaign_start",
+      "target": "traffic_rps",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.4537,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 0.0,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "campaign_start__web_cpu_pct__0",
+      "source": "campaign_start",
+      "target": "web_cpu_pct",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.0636,
+      "stability": 0.6,
+      "n_boot": 20,
+      "p_value": 1.7553457187023696e-10,
+      "alt_lags": [
+        2
+      ],
+      "origin": "discovered"
+    },
+    {
+      "id": "campaign_start__p99_latency_ms__0",
+      "source": "campaign_start",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.1582,
+      "stability": 1.0,
+      "n_boot": 20,
+      "p_value": 2.409483430065802e-57,
+      "alt_lags": [
+        1,
+        2
+      ],
+      "origin": "discovered"
+    },
+    {
+      "id": "provider_degradation__payment_latency_ms__0",
+      "source": "provider_degradation",
+      "target": "payment_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.2455,
+      "stability": 0.95,
+      "n_boot": 20,
+      "p_value": 7.260102975231961e-138,
+      "alt_lags": [
+        4,
+        5
+      ],
+      "origin": "discovered"
+    },
+    {
+      "id": "provider_degradation__p99_latency_ms__0",
+      "source": "provider_degradation",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "causal",
+      "strength": 0.0698,
+      "stability": 0.35,
+      "n_boot": 20,
+      "p_value": 2.4500184559415903e-12,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "web_replicas__payment_latency_ms__0__corr",
+      "source": "web_replicas",
+      "target": "payment_latency_ms",
+      "lag": 0,
+      "kind": "correlation_only",
+      "strength": 0.748,
+      "stability": 0.0,
+      "n_boot": 0,
+      "p_value": null,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "traffic_rps__p99_latency_ms__0__corr",
+      "source": "traffic_rps",
+      "target": "p99_latency_ms",
+      "lag": 0,
+      "kind": "correlation_only",
+      "strength": 0.652,
+      "stability": 0.0,
+      "n_boot": 0,
+      "p_value": null,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "web_replicas__db_latency_ms__0__corr",
+      "source": "web_replicas",
+      "target": "db_latency_ms",
+      "lag": 0,
+      "kind": "correlation_only",
+      "strength": 0.571,
+      "stability": 0.0,
+      "n_boot": 0,
+      "p_value": null,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "cache_ttl_s__db_latency_ms__2__corr",
+      "source": "cache_ttl_s",
+      "target": "db_latency_ms",
+      "lag": 2,
+      "kind": "correlation_only",
+      "strength": -0.36,
+      "stability": 0.0,
+      "n_boot": 0,
+      "p_value": null,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "web_replicas__db_pool_size__5__corr",
+      "source": "web_replicas",
+      "target": "db_pool_size",
+      "lag": 5,
+      "kind": "correlation_only",
+      "strength": 0.303,
+      "stability": 0.0,
+      "n_boot": 0,
+      "p_value": null,
+      "alt_lags": [],
+      "origin": "discovered"
+    },
+    {
+      "id": "db_pool_size__traffic_rps__0__corr",
+      "source": "db_pool_size",
+      "target": "traffic_rps",
+      "lag": 0,
+      "kind": "correlation_only",
+      "strength": 0.282,
+      "stability": 0.0,
+      "n_boot": 0,
+      "p_value": null,
+      "alt_lags": [],
+      "origin": "discovered"
     },
     {
       "id": "p99_latency_ms__failure__0",
@@ -349,9 +539,10 @@
       "kind": "causal",
       "strength": 1.0,
       "stability": 1.0,
-      "n_boot": 50,
+      "n_boot": 0,
       "p_value": null,
-      "alt_lags": []
+      "alt_lags": [],
+      "origin": "definition"
     },
     {
       "id": "error_rate_pct__failure__0",
@@ -361,71 +552,12 @@
       "kind": "causal",
       "strength": 1.0,
       "stability": 1.0,
-      "n_boot": 50,
+      "n_boot": 0,
       "p_value": null,
-      "alt_lags": []
-    },
-    {
-      "id": "web_replicas__p99_latency_ms__0__corr",
-      "source": "web_replicas",
-      "target": "p99_latency_ms",
-      "lag": 0,
-      "kind": "correlation_only",
-      "strength": 0.41,
-      "stability": 0.0,
-      "n_boot": 50,
-      "p_value": null,
-      "alt_lags": []
-    },
-    {
-      "id": "web_replicas__error_rate_pct__0__corr",
-      "source": "web_replicas",
-      "target": "error_rate_pct",
-      "lag": 0,
-      "kind": "correlation_only",
-      "strength": 0.33,
-      "stability": 0.0,
-      "n_boot": 50,
-      "p_value": null,
-      "alt_lags": []
-    },
-    {
-      "id": "traffic_rps__error_rate_pct__0__corr",
-      "source": "traffic_rps",
-      "target": "error_rate_pct",
-      "lag": 0,
-      "kind": "correlation_only",
-      "strength": 0.38,
-      "stability": 0.0,
-      "n_boot": 50,
-      "p_value": null,
-      "alt_lags": []
-    },
-    {
-      "id": "hidden_1__web_cpu_pct__0",
-      "source": "hidden_1",
-      "target": "web_cpu_pct",
-      "lag": 0,
-      "kind": "hidden_confounder",
-      "strength": 0.3,
-      "stability": 0.64,
-      "n_boot": 50,
-      "p_value": null,
-      "alt_lags": []
-    },
-    {
-      "id": "hidden_1__db_latency_ms__0",
-      "source": "hidden_1",
-      "target": "db_latency_ms",
-      "lag": 0,
-      "kind": "hidden_confounder",
-      "strength": 0.3,
-      "stability": 0.64,
-      "n_boot": 50,
-      "p_value": null,
-      "alt_lags": []
+      "alt_lags": [],
+      "origin": "definition"
     }
   ],
-  "overall_stability": 0.91,
-  "trigger": "event: provider_degradation"
+  "overall_stability": 0.879,
+  "trigger": "initial history"
 }

@@ -1,43 +1,37 @@
 import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
 import { api } from '../api/client'
+import type { Scoreboard } from '../api/models'
 import { pct } from '../lib/format'
-import { useApp } from '../state/store'
 
-const FAULT_LABEL: Record<string, string> = {
+const NAMES: Record<string, string> = {
+  cloud_checkout: 'Cloud checkout service',
+  factory_cell: 'CNC machining cell',
   payment_provider_slowdown: 'Payment provider slowdown',
   bad_deploy_query: 'Bad deploy (slow query)',
   cache_flush_storm: 'Cache flush storm',
   traffic_surge: 'Traffic surge',
   host_contention_burst: 'Noisy neighbour (hidden)',
+  pump_degradation: 'Coolant pump degrading (hidden)',
+  ambient_heatwave: 'Heatwave',
+  dull_tool: 'Dull tool',
 }
+const name = (id: string) => NAMES[id] ?? (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('_', ' ')
+const p0 = (x: number | null | undefined) => pct(x === null || x === undefined ? x : Math.abs(x) < 0.005 ? 0 : x)
 
-const humanize = (id: string) => FAULT_LABEL[id] ?? (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('_', ' ')
-
-/** The scoreboard: many random incidents, judged by the simulator's ground truth. */
-export function Results() {
-  const systemId = useApp((s) => s.systemId)
-  const q = useQuery({ queryKey: ['scoreboard', systemId], queryFn: () => api.scoreboard(systemId) })
-  if (q.isPending) return <main className="p-8 text-ink-2">Loading results…</main>
-  if (q.isError) return <main className="p-8 text-risk">{(q.error as Error).message}</main>
-  const sb = q.data
+function Board({ sb }: { sb: Scoreboard }) {
   const c = sb.summary.causal, b = sb.summary.baseline
   const rows: [string, string, string][] = [
-    ['Incidents prevented (90% of failing minutes avoided)', pct(c.prevented_rate), pct(b.prevented_rate)],
-    ['Failing minutes avoided, on average', pct(c.mean_failure_reduction), pct(b.mean_failure_reduction)],
-    ['Picked a lever that cannot fix it', pct(c.wrong_lever_rate), pct(b.wrong_lever_rate)],
-    ['Handed back to humans', pct(c.abstain_rate ?? 0), '–'],
-    ['Time to first recommendation', `${c.mean_time_to_recommendation_s ?? '–'} s`, '–'],
+    ['Incidents prevented (90% of failing minutes avoided)', p0(c.prevented_rate), p0(b.prevented_rate)],
+    ['Failing minutes avoided, on average', p0(c.mean_failure_reduction), p0(b.mean_failure_reduction)],
+    ['Picked a lever that cannot fix it', p0(c.wrong_lever_rate), p0(b.wrong_lever_rate)],
+    ['Handed back to humans', p0(c.abstain_rate ?? 0), '–'],
   ]
   return (
-    <main className="mx-auto w-full max-w-[1100px] overflow-y-auto p-8">
-      <h2 className="text-2xl">Does the fix actually work?</h2>
-      <p className="mt-2 max-w-[70ch] text-ink-2">
-        {sb.summary.n_incidents} random incidents that hurt users, injected at lunch and dinner peaks. Each method gets two
-        attempts. The outcome over the next hour is measured in the simulator, against doing nothing from the same moment.
-      </p>
-      <table className="num mt-6 w-full border-collapse text-left">
+    <>
+      <table className="num mt-4 w-full border-collapse text-left">
         <thead><tr className="border-b border-ink text-sm">
-          <th className="py-2 font-medium">Measure</th>
+          <th className="py-2 font-medium">Measure ({sb.summary.n_incidents} incidents that hurt)</th>
           <th className="py-2 font-medium text-cause">Causal engine</th>
           <th className="py-2 font-medium text-ink-2">ML model (LightGBM + SHAP)</th>
         </tr></thead>
@@ -45,21 +39,82 @@ export function Results() {
           <tr key={k} className="border-b border-rule"><td className="py-2 font-sans">{k}</td><td className="py-2 text-lg">{x}</td><td className="py-2 text-lg text-ink-2">{y}</td></tr>
         ))}</tbody>
       </table>
-      <h3 className="mt-8 text-lg">By kind of fault</h3>
-      <table className="num mt-2 w-full border-collapse text-left text-sm">
+      <table className="num mt-4 w-full border-collapse text-left text-sm">
         <thead><tr className="border-b border-ink"><th className="py-2 font-medium">Fault</th><th className="py-2 font-medium">Incidents</th>
           <th className="py-2 font-medium">Fixable by one lever</th><th className="py-2 font-medium text-cause">Causal prevented</th><th className="py-2 font-medium text-ink-2">ML prevented</th></tr></thead>
         <tbody>{Object.entries(sb.summary.by_fault).map(([f, v]) => (
           <tr key={f} className="border-b border-rule">
-            <td className="py-2 font-sans">{humanize(f)}</td><td>{v.n}</td><td>{v.fixable_by_a_lever}</td>
-            <td>{v.causal_prevented}</td><td className="text-ink-2">{v.ml_prevented}</td>
+            <td className="py-2 font-sans">{name(f)}</td><td>{v.n}</td><td>{v.fixable_by_a_lever}</td><td>{v.causal_prevented}</td><td className="text-ink-2">{v.ml_prevented}</td>
           </tr>
         ))}</tbody>
       </table>
-      <p className="mt-6 max-w-[70ch] text-sm text-ink-2">
-        Seed {String(sb.params.seed)}, {String(sb.params.n_requested)} incidents requested, {String(sb.params.harmless_skipped)} skipped because they never hurt users.
-        Reproduce with <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.scoreboard --seed {String(sb.params.seed)}</code>.
+      <p className="mt-2 text-sm text-ink-2">
+        Reproduce: <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.scoreboard --domain {String(sb.params.domain ?? 'cloud_checkout')} --seed {String(sb.params.seed)}</code>
       </p>
+    </>
+  )
+}
+
+/** Evidence: many random incidents on known domains, and systems nobody designed, judged by ground truth. */
+export function Results() {
+  const q = useQuery({ queryKey: ['results'], queryFn: api.results })
+  const boards = useMemo(() => q.data?.scoreboards ?? [], [q.data])
+  const domains = useMemo(() => [...new Set(boards.map((b) => String(b.params.domain ?? 'cloud_checkout')))], [boards])
+  const [dom, setDom] = useState<string | null>(null)
+  const [seed, setSeed] = useState<string | null>(null)
+  if (q.isPending) return <main className="p-8 text-ink-2">Loading results…</main>
+  if (q.isError) return <main className="p-8 text-risk">{(q.error as Error).message}</main>
+  const d = dom ?? domains[0]
+  const ofDomain = boards.filter((b) => String(b.params.domain ?? 'cloud_checkout') === d)
+  const sb = ofDomain.find((b) => String(b.params.seed) === seed) ?? ofDomain[0]
+  const g = q.data.generalization as null | {
+    n_systems: number; engine_errors?: number; params: { seed: number }
+    discovery: { precision: number; recall: number; ancestral_precision: number }
+    fixable: Record<string, number | null>; unfixable_by_one_lever: Record<string, number | null>
+  }
+  const tab = (active: boolean) => `border-b-2 px-3 py-1 text-sm ${active ? 'border-ink' : 'border-transparent text-ink-2 hover:text-ink'}`
+  return (
+    <main className="mx-auto w-full max-w-[1100px] overflow-y-auto p-8">
+      <h2 className="text-2xl">Does the fix actually work?</h2>
+      <p className="mt-2 max-w-[70ch] text-ink-2">
+        Random incidents injected at the busiest times. Each method gets two attempts, and the next hour is measured in the
+        simulator against doing nothing from the same moment. A lever counts as right only if it really works when tried alone.
+      </p>
+      {boards.length > 0 && (
+        <section className="mt-6" aria-label="Scoreboard">
+          <div className="flex flex-wrap items-end gap-6">
+            <nav aria-label="Domain" className="flex">{domains.map((x) => (
+              <button key={x} type="button" className={tab(x === d)} onClick={() => { setDom(x); setSeed(null) }}>{name(x)}</button>))}
+            </nav>
+            <nav aria-label="History" className="flex items-center text-sm"><span className="mr-1 text-ink-2">History</span>{ofDomain.map((b) => (
+              <button key={String(b.params.seed)} type="button" className={tab(b === sb)} onClick={() => setSeed(String(b.params.seed))}>{String(b.params.seed)}</button>))}
+            </nav>
+          </div>
+          {sb && <Board sb={sb} />}
+        </section>
+      )}
+      {g && (
+        <section className="mt-10" aria-label="Generalisation">
+          <h2 className="text-2xl">Systems nobody designed</h2>
+          <p className="mt-2 max-w-[70ch] text-ink-2">
+            {g.n_systems} systems invented at random: random size, wiring, delays, nonlinear effects, levers, costs and failure
+            rule, on seeds never used while building the engine. No hints given: everything is discovered from data.
+            Engine crashes: {g.engine_errors ?? 0}.
+          </p>
+          <table className="num mt-4 w-full border-collapse text-left">
+            <thead><tr className="border-b border-ink text-sm"><th className="py-2 font-medium">Measure</th>
+              <th className="py-2 font-medium text-cause">Causal engine</th><th className="py-2 font-medium text-ink-2">ML model</th></tr></thead>
+            <tbody>
+              <tr className="border-b border-rule"><td className="py-2 font-sans">Cause-and-effect links found that are real (direct or indirect)</td><td className="py-2 text-lg">{p0(g.discovery.ancestral_precision)}</td><td>–</td></tr>
+              <tr className="border-b border-rule"><td className="py-2 font-sans">True links found (recall)</td><td className="py-2 text-lg">{p0(g.discovery.recall)}</td><td>–</td></tr>
+              <tr className="border-b border-rule"><td className="py-2 font-sans">Fixable incidents ({g.fixable.n}): avoided at least half the failing minutes</td><td className="py-2 text-lg">{p0(g.fixable.causal_prevented_half)}</td><td className="py-2 text-lg text-ink-2">{p0(g.fixable.ml_prevented_half)}</td></tr>
+              <tr className="border-b border-rule"><td className="py-2 font-sans">Fixable incidents: failing minutes avoided, on average</td><td className="py-2 text-lg">{p0(g.fixable.causal_mean_reduction)}</td><td className="py-2 text-lg text-ink-2">{p0(g.fixable.ml_mean_reduction)}</td></tr>
+              <tr className="border-b border-rule"><td className="py-2 font-sans">No single lever can fix it ({g.unfixable_by_one_lever.n}): said so instead of guessing</td><td className="py-2 text-lg">{g.unfixable_by_one_lever.causal_abstained}</td><td>–</td></tr>
+            </tbody>
+          </table>
+          <p className="mt-2 text-sm text-ink-2">Reproduce: <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.generalization --n {g.n_systems} --seed {g.params.seed}</code></p>
+        </section>
+      )}
     </main>
   )
 }

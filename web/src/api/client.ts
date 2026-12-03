@@ -4,7 +4,7 @@
  */
 import type { SystemSpec } from './spec'
 import type {
-  BaselineResult, CausalGraph, GraphRevision, Recommendation, ScenarioSummary, Scoreboard, StreamEvent,
+  BaselineResult, CausalGraph, GraphRevision, Recommendation, ResultsBundle, ScenarioSummary, StreamEvent,
   SystemSummary, VerifyResult, WhatIfResult, ApiErrorBody,
 } from './models'
 
@@ -108,9 +108,9 @@ export const api = {
     if (MODE === 'fixtures') { await latency(); return }
     await http('POST', `/sessions/${sid}/reset`)
   },
-  async scoreboard(systemId: string): Promise<Scoreboard> {
-    if (MODE === 'fixtures') { await latency(); return fixture('scoreboard.json') }
-    return http('GET', `/systems/${systemId}/scoreboard/latest`)
+  async results(): Promise<ResultsBundle> {
+    if (MODE === 'fixtures') { await latency(); return fixture('results.json') }
+    return http('GET', '/results')
   },
 }
 

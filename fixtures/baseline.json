@@ -2,53 +2,63 @@
   "_fixture": true,
   "shap_ranking": [
     {
-      "var": "error_rate_pct",
-      "importance": 0.31,
-      "controllable": false
-    },
-    {
-      "var": "p99_latency_ms",
-      "importance": 0.24,
-      "controllable": false
-    },
-    {
       "var": "web_replicas",
-      "importance": 0.14,
+      "importance": 0.2627,
       "controllable": true
     },
     {
-      "var": "traffic_rps",
-      "importance": 0.11,
+      "var": "p99_latency_ms",
+      "importance": 0.2324,
       "controllable": false
     },
     {
-      "var": "payment_latency_ms",
-      "importance": 0.08,
+      "var": "db_latency_ms",
+      "importance": 0.1419,
+      "controllable": false
+    },
+    {
+      "var": "traffic_rps",
+      "importance": 0.1003,
+      "controllable": false
+    },
+    {
+      "var": "cache_hit_rate",
+      "importance": 0.0812,
       "controllable": false
     },
     {
       "var": "payment_replicas",
-      "importance": 0.04,
+      "importance": 0.0523,
       "controllable": true
+    },
+    {
+      "var": "web_cpu_pct",
+      "importance": 0.0429,
+      "controllable": false
+    },
+    {
+      "var": "error_rate_pct",
+      "importance": 0.0318,
+      "controllable": false
     }
   ],
   "naive_fix": {
-    "id": "naive-1",
+    "id": "naive-bdff1e",
     "changes": {
       "web_replicas": {
         "from": 23.0,
-        "to": 30
+        "to": 13.0
       }
     },
-    "cost": 0.571,
-    "risk_before": 1.0,
-    "risk_after": 1.0,
+    "cost": 0.7143,
+    "risk_before": 0.262,
+    "risk_after": 0.262,
     "confidence": 0.0,
     "extrapolation": false,
     "path_edge_ids": [
-      "web_replicas__p99_latency_ms__0__corr"
+      "web_replicas__payment_latency_ms__0__corr"
     ],
-    "explanation": "Top controllable feature by SHAP; the predictive model says more web replicas lowers risk."
+    "explanation": "Top controllable feature by SHAP. Higher values go with higher predicted risk, so the model's reading is to lower it."
   },
-  "model_auc": 0.93
+  "model_auc": 0.8615
 }

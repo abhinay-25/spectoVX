@@ -37,6 +37,7 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 - `POST /systems/{system_id}/scoreboard` body `{ n_faults, seed }` → `{ job_id }`
 - `GET  /jobs/{job_id}/scoreboard` → `Scoreboard` (when the job is done)
 - `GET  /systems/{system_id}/scoreboard/latest` → `Scoreboard` (last saved run, docs/results/scoreboard.json)
+- `GET  /results` → `{ scoreboards: Scoreboard[], generalization: object | null }` (every saved run, all domains)
 - `GET  /sessions/{sid}/truth-score` → `{ precision, recall, f1, shd, n_true, n_found }` (computed in evaluate/, demo transparency)
 - `POST /sessions/{sid}/break` body `{ kind: "inject_fault"|"rewire", params }` → `{ ok, message }` (Break-it mode)
 

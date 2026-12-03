@@ -99,6 +99,10 @@ def scoreboard(system_id: str, body: S.ScoreboardRequest): _todo()
 def scoreboard_result(job_id: str): _todo()
 
 
+@router.get("/results", response_model=S.ResultsBundle)
+def results(): _todo()
+
+
 @router.get("/sessions/{sid}/truth-score", response_model=S.TruthScore, responses=_R)
 def truth_score(sid: str): _todo()
 

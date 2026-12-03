@@ -2,33 +2,12 @@
   "_fixture": true,
   "items": [
     {
-      "rev": 12,
-      "created_at": "2026-12-08T10:05:00",
-      "n_edges": 23,
+      "rev": 1,
+      "created_at": "2026-12-03T18:59:52+00:00",
+      "n_edges": 32,
       "added": [],
       "removed": [],
-      "trigger": "schedule"
-    },
-    {
-      "rev": 13,
-      "created_at": "2026-12-08T15:05:00",
-      "n_edges": 25,
-      "added": [
-        "traffic_rps__error_rate_pct__0__corr",
-        "hidden_1__web_cpu_pct__0"
-      ],
-      "removed": [],
-      "trigger": "schedule"
-    },
-    {
-      "rev": 14,
-      "created_at": "2026-12-08T20:04:00",
-      "n_edges": 26,
-      "added": [
-        "hidden_1__db_latency_ms__0"
-      ],
-      "removed": [],
-      "trigger": "event: provider_degradation"
+      "trigger": "initial history"
     }
   ]
 }

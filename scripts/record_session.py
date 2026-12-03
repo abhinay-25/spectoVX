@@ -32,6 +32,13 @@ def dump(name: str, payload) -> None:
     print("wrote", name)
 
 
+def copy_results() -> None:
+    """Bundle every saved result (scoreboards for all domains, generalisation) for the recorded mode."""
+    from causaltwin.api.main import load_results
+    res_dir = Path(__file__).resolve().parents[1] / "docs" / "results"
+    dump("results.json", load_results(res_dir).model_dump(mode="json"))
+
+
 def main_() -> None:
     settings.preload_demo = False
     settings.speed = 0.001          # the live loop must not move the clock while we record
@@ -96,11 +103,10 @@ def main_() -> None:
         (OUT / "stream_sample.ndjson").write_text(json.dumps({"_fixture": True}) + "\n" + "\n".join(lines) + "\n")
         print("wrote stream_sample.ndjson")
 
-    real = Path(__file__).resolve().parents[1] / "docs" / "results" / "scoreboard.json"
-    if real.exists():
-        dump("scoreboard.json", json.loads(real.read_text()))
+    copy_results()
     print(f"done in {time.perf_counter() - t0:.0f}s")
 
 
 if __name__ == "__main__":
-    main_()
+    import sys
+    copy_results() if "--results-only" in sys.argv else main_()

@@ -331,6 +331,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results */
+        get: operations["results_api_v1_results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{sid}/truth-score": {
         parameters: {
             query?: never;
@@ -723,6 +740,15 @@ export interface components {
             abstain_reason?: string | null;
             /** Next Step */
             next_step?: string | null;
+        };
+        /** ResultsBundle */
+        ResultsBundle: {
+            /** Scoreboards */
+            scoreboards: components["schemas"]["Scoreboard"][];
+            /** Generalization */
+            generalization?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** RiskEvent */
         RiskEvent: {
@@ -1771,6 +1797,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    results_api_v1_results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultsBundle"];
                 };
             };
         };
