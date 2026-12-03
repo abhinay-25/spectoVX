@@ -8,6 +8,8 @@ import { Compare } from './components/rail/Compare'
 import { FixPanel } from './components/rail/FixPanel'
 import { RiskGauge } from './components/rail/RiskGauge'
 import { WhatIf } from './components/rail/WhatIf'
+import { Results } from './components/Results'
+import { Story } from './components/Story'
 import { useApp } from './state/store'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } })
@@ -33,13 +35,23 @@ function useSession() {
 
 function Shell() {
   useSession()
+  const view = useApp((s) => s.view)
+  if (view === 'results') {
+    return (
+      <div className="grid h-full grid-rows-[auto_1fr]">
+        <TopBar />
+        <Results />
+      </div>
+    )
+  }
 
   return (
     <div className="grid h-full grid-rows-[auto_1fr_auto]">
       <a href="#graph" className="skip-link">Skip to the causal graph</a>
       <TopBar />
-      <main className="grid min-h-0 grid-cols-[1fr_380px]">
+      <main className="relative grid min-h-0 grid-cols-[1fr_380px]">
         <GraphSheet />
+        <Story />
         <aside aria-label="Instruments" className="mx-4 mt-4 flex min-h-0 flex-col overflow-y-auto pr-1">
           <RiskGauge />
           <FixPanel />

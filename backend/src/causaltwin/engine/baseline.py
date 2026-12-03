@@ -71,15 +71,21 @@ def fit_baseline(spec: SystemSpec, prep: Prepared, seed: int = 0, shap_rows: int
     cut, es = int(n * 0.8), int(n * 0.7)
     params = {"n_estimators": 600, "learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 10, "subsample": 0.8,
                   "subsample_freq": 1, "colsample_bytree": 0.8, "random_state": seed, "verbose": -1}
-    if y[:es].nunique() < 2 or y[es:cut].nunique() < 2:
+    if y.nunique() < 2 or y.sum() < 10:
         raise ValueError("not enough failures in history to train a predictive baseline")
     model = lgb.LGBMClassifier(**params)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        model.fit(X[:es], y[:es], eval_set=[(X[es:cut], y[es:cut])], callbacks=[lgb.early_stopping(50, verbose=False)])
-    auc = float(roc_auc_score(y[cut:], model.predict_proba(X[cut:])[:, 1])) if y[cut:].nunique() > 1 else float("nan")
-    # refit on everything up to the end with the found number of trees
-    best = model.best_iteration_ or params["n_estimators"]
+        if y[:es].nunique() == 2 and y[es:cut].nunique() == 2:
+            model.fit(X[:es], y[:es], eval_set=[(X[es:cut], y[es:cut])],
+                      callbacks=[lgb.early_stopping(50, verbose=False)])
+            best = model.best_iteration_ or params["n_estimators"]
+        else:  # no failures in the early-stopping slice: use a fixed, modest number of trees
+            model = lgb.LGBMClassifier(**{**params, "n_estimators": 200}).fit(X[:cut], y[:cut])
+            best = 200
+    test_ok = y[cut:].nunique() > 1
+    auc = float(roc_auc_score(y[cut:], model.predict_proba(X[cut:])[:, 1])) if test_ok else float("nan")
+    # refit on everything up to the end with the chosen number of trees
     model = lgb.LGBMClassifier(**{**params, "n_estimators": best}).fit(X, y)
 
     rng = np.random.default_rng(seed)

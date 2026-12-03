@@ -12,8 +12,8 @@ function useDebounced<T>(value: T, ms: number) {
   return v
 }
 
-function BandChart({ w, threshold }: { w: WhatIfResult; threshold: number }) {
-  const b = w.forecasts['p99_latency_ms']
+function BandChart({ w, variable, label, unit, threshold }: { w: WhatIfResult; variable: string; label: string; unit: string; threshold: number }) {
+  const b = w.forecasts[variable]
   if (!b) return null
   const W = 340, H = 110, pad = 26
   const max = Math.max(threshold * 1.15, ...b.p90)
@@ -21,9 +21,9 @@ function BandChart({ w, threshold }: { w: WhatIfResult; threshold: number }) {
   const y = (v: number) => H - 16 - (v / max) * (H - 26)
   const area = b.p90.map((v, i) => `${x(i)},${y(v)}`).join(' ') + ' ' + [...b.p10].reverse().map((v, i) => `${x(b.p10.length - 1 - i)},${y(v)}`).join(' ')
   return (
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Forecast of p99 latency with this change">
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Forecast of ${label} with this change`}>
       <line x1={pad} x2={W - 6} y1={y(threshold)} y2={y(threshold)} stroke="var(--color-risk)" strokeWidth={1} strokeDasharray="3 3" />
-      <text x={W - 6} y={y(threshold) - 4} textAnchor="end" fontSize={10} fill="var(--color-risk)">failure line {threshold} ms</text>
+      <text x={W - 6} y={y(threshold) - 4} textAnchor="end" fontSize={10} fill="var(--color-risk)">failure line {threshold} {unit}</text>
       <polygon points={area} fill="var(--color-act)" opacity={0.15} />
       <polyline points={b.p50.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="var(--color-act)" strokeWidth={2} />
       <text x={pad} y={H - 2} fontSize={10} fill="var(--color-ink-2)">now</text>
@@ -46,7 +46,8 @@ export function WhatIf() {
     queryFn: () => api.whatIf(sessionId!, debounced),
     enabled: !!sessionId && active,
   })
-  const threshold = spec.data?.failure.any_of.find((c) => c.var === 'p99_latency_ms')?.value ?? 800
+  const cond = spec.data?.failure.any_of[0]
+  const condVar = spec.data?.variables.find((v) => v.id === cond?.var)
   return (
     <section aria-label="What if" className="border-t border-rule py-4">
       <div className="flex items-baseline justify-between">
@@ -88,7 +89,7 @@ export function WhatIf() {
           {wi.data && (
             <>
               <p className="num text-sm">Risk {pct(wi.data.risk_before)} <span className="text-ink-2">to</span> {pct(wi.data.risk_after)}</p>
-              <BandChart w={wi.data} threshold={threshold} />
+              {cond && <BandChart w={wi.data} variable={cond.var} label={condVar?.label ?? cond.var} unit={condVar?.unit ?? ''} threshold={cond.value} />}
               {wi.data.extrapolation.length > 0 && (
                 <p className="text-sm text-risk">Outside the data: {wi.data.extrapolation.map((e) => `${e.var} ${e.value} (seen ${e.observed_min}–${e.observed_max})`).join(', ')}.</p>
               )}

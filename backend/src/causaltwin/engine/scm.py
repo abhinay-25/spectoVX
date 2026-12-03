@@ -151,7 +151,6 @@ class StructuralModel:
                 inputs = self._inputs(node, own_lags=own)
                 _, yz = self._design(node, inputs, "z")
                 cut = int(len(yz) * 0.8)
-                ss = float(np.sum((yz[cut:] - yz[cut:].mean()) ** 2)) or 1.0
                 for space in spaces:
                     X, y = self._design(node, inputs, space)
                     for kind in ("ridge", "hgb", "hgb_fine"):

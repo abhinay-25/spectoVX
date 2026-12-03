@@ -1,0 +1,93 @@
+# How CausalTwin works (plain language)
+
+Read this before any demo or Q&A. Every step names the file that does it, so you can open the code and point.
+
+## The one-sentence idea
+Most AI predicts *what* will fail. CausalTwin learns *why* it fails, tests "what if I change X?", recommends the
+cheapest change that actually prevents the failure, says how sure it is, and checks the result afterwards.
+
+## The pipeline, step by step
+
+### 1. Describe the system once (YAML spec) — `specs/cloud_checkout.yaml`, `engine/spec.py`
+A spec lists every variable and its role: **exogenous** (you can't change it, e.g. traffic), **controllable**
+(a lever: replicas, pool size, cache TTL, each with bounds and a cost), or **measured** (latencies, error rate).
+It also lists events (deploys, cache flushes) and defines failure (p99 > 800 ms or errors > 2%).
+Optional knowledge: same-minute ordering ("tiers") and a few engineering facts ("capacity knob → its latency").
+The engine has no domain-specific code: a new system is a new YAML file.
+
+### 2. Clean the data — `engine/ingest.py`
+Aligns the time series, fills short gaps, turns events into 0/1 series, log-transforms skewed positive values
+(latencies behave multiplicatively), standardises, and warns about anything that limits learning
+(e.g. "this lever changed fewer than 5 times").
+
+### 3. Discover cause and effect — `engine/discovery.py`
+**PCMCI+** (from the open-source Tigramite library) tests, for every pair of variables and every delay up to
+5 minutes, whether one still predicts the other after accounting for everything else that could explain it.
+Links that survive are causal candidates, with a direction and a delay ("payment replicas → payment latency,
+1 minute"). Strong correlations that do **not** survive are kept separately as "only correlated": those are what a
+normal ML model latches onto.
+
+### 4. How sure are we about each link? — `engine/confidence.py`
+We re-run discovery 10–50 times on resampled copies of the history (blocks of 6 hours, so time order is kept).
+"48/50" means the link reappeared in 48 of 50 re-runs.
+
+### 5. Learn how strong each effect is — `engine/scm.py`
+For each variable we fit an equation from its causes (linear or gradient boosting, in log or original units).
+We choose the equation by how well it **forecasts 8 minutes ahead**, weighting minutes near failure 10×,
+because that is what it is used for. Unexplained deviations (an ongoing incident) persist in the forecast.
+
+### 6. What if? — `engine/whatif.py`
+`do(payment_replicas = 9)`: we force that variable to 9 and simulate the system forward 200 times with random
+noise, using the learned equations. Risk = share of simulations that fail in the next 15 minutes
+(ignoring the first 2 minutes, before any fix can act).
+
+### 7. Recommend the smallest fix — `engine/recommend.py`
+Only levers with a causal path to failure are considered. For each, we search for the smallest change that
+brings risk under 20%. A fix must still work if the model is somewhat wrong (we also test it with wider noise and
+with a pessimistic member of an ensemble of models trained on resampled history).
+**It abstains** (says "not enough evidence" with a next step) when no option works, confidence is low, or the
+setting was never seen in the data.
+**Active-incident mode:** if checkout is failing *now* but the model expects it to recover by itself, we do not
+believe that (in the past, people always stepped in, so history never shows "nobody acts"). The engine then finds
+where the fire is (which variable is abnormal for this time of day, upstream of failure) and recommends the lever
+that acts on it most directly, as a mitigation.
+
+### 8. The normal-ML rival — `engine/baseline.py`
+LightGBM predicts failure from all variables (it predicts well: AUC ≈ 0.86). SHAP says which variables matter
+most. A team would take the top controllable one and move it the way SHAP suggests. In the demo it blames web
+replicas (they rise because the autoscaler reacts to load) and says "reduce them": wrong.
+
+### 9. Check and learn — `evaluate/verify.py`, `engine/learn.py`
+In the simulator we apply the fix from the exact same moment and compare the next hour with doing nothing.
+Each link used gets a success/failure record, and future confidence goes up or down.
+
+### 10. Proof at scale — `evaluate/scoreboard.py`
+Dozens of random incidents. Both methods get the same two attempts. A lever counts as "correct" only if, tried
+alone in the true simulator, it avoids at least half the failing minutes.
+
+### The simulator (where ground truth comes from) — `sim/`
+A small, realistic model of a food-delivery checkout: daily traffic, an autoscaler, on-call engineers who react,
+5 fault types, and a hidden factor (noisy-neighbour host contention) that is never exported. The engine never
+reads its code or truth (a test enforces this: `tests/test_boundaries.py`).
+
+## Questions judges are likely to ask (and honest answers)
+**"You designed the simulator, so of course you find the answer."** The engine never sees the hidden rules
+(enforced by a test), it misses some links (we report recall 0.67 and strict precision 0.55), and the scoreboard
+runs random incidents on several histories, including ones where we lose.
+
+**"Why not just use an LLM?"** An LLM gives a fluent guess. This system estimates effects from data, tests fixes,
+says how sure it is, and runs offline at zero token cost.
+
+**"Is it really general?"** The engine reads a YAML spec; nothing in `engine/` mentions clouds or payments.
+A second domain (factory machine) uses the same engine unchanged.
+
+**"Which links did you give it?"** Three "capacity knob → its latency" facts, labelled "from your knowledge" in
+the UI and excluded from the accuracy scores. We tried five methods to discover them first; rarely-changed knobs
+cannot be identified reliably from observational data. That is an honest limitation of causal discovery.
+
+**"Does it scale?"** See the benchmark (discovery time vs number of variables) and the README's honest limits.
+For thousands of metrics: discover per service, then across services.
+
+**"What did you build vs use?"** Libraries: Tigramite (PCMCI+), scikit-learn, LightGBM, SHAP, DoWhy, FastAPI,
+React, React Flow, ELK. Everything else (spec, simulator, recommender, active-incident logic, learning loop,
+scoreboard, UI) was built for this hackathon, with AI-assisted development (disclosed in the README).

@@ -23,6 +23,7 @@ MIN_EFFECT = 0.05          # a lever must lower risk by at least this much to co
 UNBOOTSTRAPPED_STABILITY = 0.5
 ROBUST_NOISE = 1.5         # fixes must also work if unexplained variation is 50% larger than measured
 ENSEMBLE_QUANTILE = 0.8    # ...and for a pessimistic member of the bootstrap ensemble (model uncertainty)
+SAFETY = 0.5               # size fixes to reach half the target risk: an engineering margin for model error
 ACTIVE_WINDOW, ACTIVE_MIN = 3, 2   # failing in >= 2 of the last 3 minutes = an incident is active now
 ANOMALY_Z = 4.0            # robust z-score above which a variable counts as abnormal right now
 SHORT_STEPS = 4            # in active-incident mode, levers are judged on their near-term effect
@@ -261,7 +262,8 @@ class Recommender:
         else:
             if r0 - r_end < MIN_EFFECT:
                 return None
-            target = min(target, r0 - MIN_EFFECT)  # a fix must lower risk meaningfully, not just cross the line
+            # a fix must lower risk meaningfully, and is sized with a safety margin below the target
+            target = min(target * SAFETY, r0 - MIN_EFFECT)
             if r_end > target:
                 return end, r_end
         a, b = cur, end  # risk(a) > target >= risk(b); find the smallest change that reaches target

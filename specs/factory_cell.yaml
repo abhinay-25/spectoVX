@@ -1,0 +1,68 @@
+# A CNC machining cell. One step = 1 minute.
+# Costs: slowing the spindle or the feed loses output; more coolant costs pump energy.
+id: factory_cell
+name: CNC machining cell
+description: A spindle machining aluminium parts on a hot shop floor; it trips when it overheats or vibrates.
+time_step: 1min
+variables:
+  - id: ambient_temp_c
+    label: Shop temperature
+    unit: °C
+    role: exogenous
+  - id: spindle_speed_rpm
+    label: Spindle speed
+    unit: rpm
+    role: controllable
+    dtype: int
+    bounds: [3000, 12000]
+    cost_per_unit: 0.4
+    max_step_change: 4000
+  - id: feed_rate
+    label: Feed rate
+    unit: mm/rev
+    role: controllable
+    bounds: [0.05, 0.40]
+    cost_per_unit: 2.0
+    max_step_change: 0.2
+  - id: coolant_flow_lpm
+    label: Coolant flow
+    unit: l/min
+    role: controllable
+    bounds: [4, 30]
+    cost_per_unit: 0.25
+    max_step_change: 15
+  - id: spindle_temp_c
+    label: Spindle temperature
+    unit: °C
+    role: measured
+  - id: vibration_mm_s
+    label: Vibration
+    unit: mm/s
+    role: measured
+  - id: tool_wear
+    label: Tool wear
+    unit: "%"
+    role: measured
+events:
+  - id: tool_change
+    label: Tool change
+    effect_window: 30
+  - id: job_change
+    label: New job
+    effect_window: 10
+failure:
+  label: Spindle trip
+  any_of:
+    - { var: spindle_temp_c, op: ">", value: 78 }
+    - { var: vibration_mm_s, op: ">", value: 7.1 }
+  horizon_steps: 15
+rules:
+  exogenous_have_no_parents: true
+  forbidden_edges: []
+  required_edges: []
+  max_lag: 5
+  tiers:
+    - [ambient_temp_c, tool_change, job_change]
+    - [spindle_speed_rpm, feed_rate, coolant_flow_lpm]
+    - [tool_wear, spindle_temp_c]
+    - [vibration_mm_s]

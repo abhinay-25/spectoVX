@@ -1,17 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
+import { api } from '../api/client'
 import { clockTime } from '../lib/format'
 import { useApp } from '../state/store'
 
-const TRACES: { id: string; label: string; threshold?: number }[] = [
-  { id: 'traffic_rps', label: 'Traffic' },
-  { id: 'payment_latency_ms', label: 'Payment latency' },
-  { id: 'p99_latency_ms', label: 'p99 latency', threshold: 800 },
-  { id: 'error_rate_pct', label: 'Error rate', threshold: 2 },
-]
-
 /** Thin traces of the signals that matter, with event marks and the verified "prevented" moment. */
 export function Timeline() {
-  const { ticks, graph, verify } = useApp()
+  const { ticks, graph, verify, systemId } = useApp()
+  const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
+  // what to draw comes from the spec: what you cannot control, then the failure metrics with their limits
+  const TRACES = useMemo(() => {
+    if (!spec.data) return []
+    const exo = spec.data.variables.filter((v) => v.role === 'exogenous').map((v) => ({ id: v.id, label: v.label, threshold: undefined as number | undefined }))
+    const fail = spec.data.failure.any_of.map((c) => ({ id: c.var, label: spec.data!.variables.find((v) => v.id === c.var)?.label ?? c.var, threshold: c.value }))
+    return [...exo, ...fail].slice(0, 4)
+  }, [spec.data])
   const W = 1000, rowH = 26
   const n = ticks.length
   const x = (i: number) => (n > 1 ? (i / (n - 1)) * W : 0)

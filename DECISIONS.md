@@ -43,3 +43,8 @@
 - 2026-12-03 — SCM equations chosen by 8-step-ahead forecast accuracy (own past fed back recursively; persistent deviation carried as rho^j), with minutes near/during failure weighted 10x. One-step selection favoured inertia models that forecast fake recovery.
 - 2026-12-03 — Large deviations get their own persistence (big_rho, |dev| > 2 sd).
 - 2026-12-03 — Active-incident mode: if failing in >= 2 of the last 3 min but the model forecasts self-healing (history is confounded: people always intervened), the engine never says "no action needed". It localises the root (harmful-direction robust z vs same time of day on previous days; root = abnormal node with no abnormal non-symptom parent), considers only levers upstream of the root, ranks by near-term effect on the root, recommends as mitigation (abstain flag + reason).
+- 2026-12-03 — Fixes are sized to reach half the target risk (SAFETY = 0.5), an engineering margin for model error; "reaches target" still means <= target.
+- 2026-12-03 — Second domain: CNC machining cell (specs/factory_cell.yaml, sim/domains/factory_cell.py). Engine code unchanged. Hand-written fault levers again incomplete (feed_rate also fixes): tests now check effective levers empirically.
+- 2026-12-03 — Baseline trains without early stopping when the early-stop slice has no failures (instead of crashing).
+- 2026-12-03 — Fixtures are recorded from the real engine via scripts/record_session.py (make_fixtures.py with hand-made placeholders removed).
+- 2026-12-03 — Final scoreboard runs only on frozen code: every seed in one batch, same commit.

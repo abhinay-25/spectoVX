@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../../api/client'
+import { applyFix } from '../../state/actions'
 import type { InterventionOption } from '../../api/models'
 import { pct } from '../../lib/format'
 import { useApp } from '../../state/store'
@@ -31,7 +32,7 @@ function Sure({ o }: { o: InterventionOption }) {
 
 /** The recommended fix, the ML model's fix, and what happened when each was applied. */
 export function FixPanel() {
-  const { sessionId, rec, setRec, baseline, setBaseline, verify, setVerify, setPlaying, playing } = useApp()
+  const { sessionId, rec, setRec, baseline, setBaseline, verify, playing } = useApp()
   const [showMore, setShowMore] = useState(false)
   const find = useMutation({
     mutationFn: async () => {
@@ -40,16 +41,7 @@ export function FixPanel() {
       setBaseline(b)
     },
   })
-  const apply = useMutation({
-    mutationFn: async (which: 'causal' | 'baseline') => {
-      const opt = which === 'causal' ? rec!.options[0] : baseline!.naive_fix
-      const changes = Object.fromEntries(Object.entries(opt.changes).map(([k, c]) => [k, c.to]))
-      setPlaying(which)               // the pulse plays while the system verifies
-      const v = await api.verify(sessionId!, which, changes)
-      setVerify(which, v)
-      return v
-    },
-  })
+  const apply = useMutation({ mutationFn: applyFix })
   const best = rec?.options[0]
   if (!rec) {
     return (

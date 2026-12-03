@@ -12,12 +12,12 @@
   "summary": {
     "n_incidents": 16,
     "causal": {
-      "prevented_rate": 0.062,
-      "mean_failure_reduction": 0.097,
+      "prevented_rate": 0.188,
+      "mean_failure_reduction": 0.449,
       "wrong_lever_rate": 0.0,
-      "acted_rate": 0.125,
-      "abstain_rate": 0.062,
-      "mean_time_to_recommendation_s": 29.64
+      "acted_rate": 0.812,
+      "abstain_rate": 0.0,
+      "mean_time_to_recommendation_s": 30.47
     },
     "baseline": {
       "prevented_rate": 0.312,
@@ -28,7 +28,7 @@
     "by_fault": {
       "bad_deploy_query": {
         "n": 5,
-        "causal_prevented": 0,
+        "causal_prevented": 2,
         "ml_prevented": 3,
         "fixable_by_a_lever": 5
       },
@@ -61,11 +61,31 @@
       "effective_levers": [
         "db_pool_size"
       ],
-      "causal_failing": 34,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 24,
+      "causal_levers": [
+        "cache_ttl_s",
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "cache_ttl_s": 336.0
+          },
+          "predicted_risk": 0.2,
+          "abstain_flag": false
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 56.0
+          },
+          "predicted_risk": 0.055,
+          "abstain_flag": false
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 40.79,
+      "causal_time_s": 40.92,
       "ml_failing": 20,
       "ml_levers": [
         "db_pool_size"
@@ -99,7 +119,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 41.34,
+      "causal_time_s": 29.58,
       "ml_failing": 4,
       "ml_levers": [
         "db_pool_size"
@@ -129,11 +149,31 @@
       "effective_levers": [
         "payment_replicas"
       ],
-      "causal_failing": 46,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 15,
+      "causal_levers": [
+        "db_pool_size",
+        "payment_replicas"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 66.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "payment_replicas": 10.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 37.97,
+      "causal_time_s": 31.61,
       "ml_failing": 46,
       "ml_levers": [
         "db_pool_size"
@@ -163,11 +203,31 @@
       "effective_levers": [
         "payment_replicas"
       ],
-      "causal_failing": 48,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 10,
+      "causal_levers": [
+        "db_pool_size",
+        "payment_replicas"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 62.0
+          },
+          "predicted_risk": 0.19,
+          "abstain_flag": false
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "payment_replicas": 10.0
+          },
+          "predicted_risk": 0.015,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 47.76,
+      "causal_time_s": 18.11,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -196,10 +256,29 @@
       "failing_no_action": 58,
       "effective_levers": [],
       "causal_failing": 58,
-      "causal_levers": [],
-      "causal_changes": [],
-      "causal_abstained": true,
-      "causal_time_s": 55.43,
+      "causal_levers": [
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 56.0
+          },
+          "predicted_risk": 0.015,
+          "abstain_flag": false
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 59.0
+          },
+          "predicted_risk": 0.055,
+          "abstain_flag": false
+        }
+      ],
+      "causal_abstained": false,
+      "causal_time_s": 17.29,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size"
@@ -230,11 +309,31 @@
         "cache_ttl_s",
         "db_pool_size"
       ],
-      "causal_failing": 47,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 58,
+      "causal_levers": [
+        "cache_ttl_s",
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 66.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "cache_ttl_s": 84.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 40.7,
+      "causal_time_s": 23.62,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -265,11 +364,22 @@
         "cache_ttl_s",
         "db_pool_size"
       ],
-      "causal_failing": 58,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 22,
+      "causal_levers": [
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 86.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 27.48,
+      "causal_time_s": 50.7,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -299,11 +409,31 @@
       "effective_levers": [
         "payment_replicas"
       ],
-      "causal_failing": 26,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 4,
+      "causal_levers": [
+        "db_pool_size",
+        "payment_replicas"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 97.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "payment_replicas": 10.0
+          },
+          "predicted_risk": 0.045,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 15.09,
+      "causal_time_s": 39.7,
       "ml_failing": 26,
       "ml_levers": [
         "db_pool_size"
@@ -334,11 +464,30 @@
         "cache_ttl_s",
         "db_pool_size"
       ],
-      "causal_failing": 58,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 4,
+      "causal_levers": [
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 70.0
+          },
+          "predicted_risk": 0.2,
+          "abstain_flag": false
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "predicted_risk": 0.505,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 18.36,
+      "causal_time_s": 39.48,
       "ml_failing": 55,
       "ml_levers": [
         "db_pool_size"
@@ -369,11 +518,30 @@
         "cache_ttl_s",
         "db_pool_size"
       ],
-      "causal_failing": 58,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 28,
+      "causal_levers": [
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 86.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 89.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 21.7,
+      "causal_time_s": 53.55,
       "ml_failing": 4,
       "ml_levers": [
         "db_pool_size"
@@ -407,7 +575,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 16.23,
+      "causal_time_s": 24.44,
       "ml_failing": 4,
       "ml_levers": [
         "db_pool_size"
@@ -437,11 +605,31 @@
       "effective_levers": [
         "db_pool_size"
       ],
-      "causal_failing": 37,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 30,
+      "causal_levers": [
+        "cache_ttl_s",
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "cache_ttl_s": 326.0
+          },
+          "predicted_risk": 0.2,
+          "abstain_flag": false
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 55.0
+          },
+          "predicted_risk": 0.065,
+          "abstain_flag": false
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 22.73,
+      "causal_time_s": 36.49,
       "ml_failing": 2,
       "ml_levers": [
         "db_pool_size"
@@ -481,12 +669,12 @@
           "changes": {
             "payment_replicas": 8.0
           },
-          "predicted_risk": 0.005,
+          "predicted_risk": 0.0,
           "abstain_flag": false
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 33.07,
+      "causal_time_s": 33.37,
       "ml_failing": 36,
       "ml_levers": [
         "db_pool_size"
@@ -520,7 +708,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 19.07,
+      "causal_time_s": 14.66,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -551,11 +739,22 @@
         "cache_ttl_s",
         "db_pool_size"
       ],
-      "causal_failing": 18,
-      "causal_levers": [],
-      "causal_changes": [],
+      "causal_failing": 0,
+      "causal_levers": [
+        "db_pool_size"
+      ],
+      "causal_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 86.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": true
+        }
+      ],
       "causal_abstained": false,
-      "causal_time_s": 13.77,
+      "causal_time_s": 16.34,
       "ml_failing": 15,
       "ml_levers": [
         "db_pool_size"
@@ -595,12 +794,12 @@
           "changes": {
             "payment_replicas": 8.0
           },
-          "predicted_risk": 0.0,
+          "predicted_risk": 0.12,
           "abstain_flag": false
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 22.83,
+      "causal_time_s": 17.62,
       "ml_failing": 33,
       "ml_levers": [
         "db_pool_size"
@@ -624,7 +823,7 @@
     }
   ],
   "runtime_s": {
-    "graph": 263.0,
-    "total": 967.3
+    "graph": 14.9,
+    "total": 1240.3
   }
 }

@@ -20,6 +20,12 @@ interface AppState {
   verify: { causal?: VerifyResult; baseline?: VerifyResult }
   playing: 'causal' | 'baseline' | null    // the signature animation in progress
   playStart: number                        // performance.now() when it started
+  view: 'room' | 'results'
+  story: number | null                     // story-mode step, null when off
+  heldRisk: number | null                  // recorded mode only: risk after a verified fix (the recording cannot react)
+  setView: (v: AppState['view']) => void
+  setStory: (s: number | null) => void
+  holdRisk: (r: number | null) => void
   setRec: (r: Recommendation | null) => void
   setBaseline: (b: BaselineResult | null) => void
   setVerify: (k: 'causal' | 'baseline', v: VerifyResult | null) => void
@@ -52,6 +58,12 @@ export const useApp = create<AppState>((set) => ({
   verify: {},
   playing: null,
   playStart: 0,
+  view: 'room',
+  story: null,
+  heldRisk: null,
+  setView: (v) => set({ view: v }),
+  setStory: (st) => set({ story: st }),
+  holdRisk: (r) => set({ heldRisk: r }),
   setRec: (r) => set({ rec: r }),
   setBaseline: (b) => set({ baseline: b }),
   setVerify: (k, v) => set((s) => {
@@ -66,7 +78,7 @@ export const useApp = create<AppState>((set) => ({
   setStreamStatus: (s) => set({ streamStatus: s }),
   setGraph: (g) => set({ graph: g }),
   addTick: (t) => set((s) => (s.live ? { ticks: [...s.ticks.slice(-MAX_TICKS + 1), t] } : s)),
-  setRisk: (r) => set({ risk: r }),
+  setRisk: (r) => set((s) => (s.heldRisk !== null ? s : { risk: r })),
   select: (node, edge = null) => set({ selectedNode: node, selectedEdge: edge }),
   setPending: (v, x) => set((s) => {
     const next = { ...s.pending }
@@ -74,5 +86,5 @@ export const useApp = create<AppState>((set) => ({
     else next[v] = x
     return { pending: next }
   }),
-  resetLive: () => set({ ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null }),
+  resetLive: () => set({ ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null }),
 }))

@@ -22,12 +22,12 @@ from causaltwin.engine.discovery import FAILURE_NODE
 from causaltwin.engine.spec import SpecError, SystemSpec, load_spec
 from causaltwin.engine.whatif import what_if
 from causaltwin.evaluate import verify as V
-from causaltwin.sim.domains import cloud_checkout
+from causaltwin.sim.domains import cloud_checkout, factory_cell
 
 log = structlog.get_logger()
 
 # ---- registry ----------------------------------------------------------------------------------------
-SIMULATORS = {"cloud_checkout": cloud_checkout}
+SIMULATORS = {"cloud_checkout": cloud_checkout, "factory_cell": factory_cell}
 SYSTEMS: dict[str, SystemSpec] = {}
 SESSIONS: dict[str, Session] = {}
 
@@ -268,10 +268,8 @@ async def post_whatif(sid: str, body: S.WhatIfRequest):
 
     def run():
         m, _ = s.live_model()
-        return what_if(m, body.interventions, body.horizon_steps, n_samples=150,
-                       variables=[v for v in ("p99_latency_ms", "payment_latency_ms", "db_latency_ms", "error_rate_pct",
-                                              "web_cpu_pct") if v in {x.id for x in s.spec.variables}]
-                       or None)
+        measured = [v.id for v in s.spec.variables if v.role == "measured"]
+        return what_if(m, body.interventions, body.horizon_steps, n_samples=150, variables=measured)
     return convert.whatif(await _in_pool(run))
 
 
