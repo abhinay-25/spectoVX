@@ -88,8 +88,8 @@ def summarise(rows: list[SystemResult]) -> dict:
         "discovery": {"precision": round(float(np.mean([r.precision for r in rows])), 3),
                       "recall": round(float(np.mean([r.recall for r in rows])), 3),
                       "ancestral_precision": round(float(np.mean([r.ancestral_precision for r in rows])), 3)},
-        ("fixable": {
-            "n": len(fixable)),
+        "fixable": {
+            "n": len(fixable),
             "causal_right_lever": round(float(np.mean([hit(r.causal_lever, r) for r in fixable])), 3) if fixable else None,
             "ml_right_lever": round(float(np.mean([hit(r.ml_lever, r) for r in fixable])), 3) if fixable else None,
             "causal_mean_reduction": round(float(np.mean([r.causal_reduction for r in fixable])), 3) if fixable else None,
@@ -97,8 +97,8 @@ def summarise(rows: list[SystemResult]) -> dict:
             "causal_prevented_half": round(float(np.mean([r.causal_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
             "ml_prevented_half": round(float(np.mean([r.ml_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
         },
-        ("unfixable_by_one_lever": {
-            "n": len(unfixable)),
+        "unfixable_by_one_lever": {
+            "n": len(unfixable),
             "causal_abstained": int(sum(r.causal_abstained for r in unfixable)),
             "causal_mean_reduction": round(float(np.mean([r.causal_reduction for r in unfixable])), 3) if unfixable else None,
             "ml_mean_reduction": round(float(np.mean([r.ml_reduction for r in unfixable])), 3) if unfixable else None,
