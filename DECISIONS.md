@@ -30,3 +30,6 @@
 - 2026-12-03 — Two knowledge edges in the cloud spec (db_pool_size -> db_latency_ms, cache_hit_rate -> db_latency_ms): not identifiable from observational data after 5 attempts; strength measured from data; labelled origin=knowledge; excluded from scores.
 - 2026-12-03 — Tried and rejected: RobustParCorr (worse), boosting lever check (fails null tests), stress-regime masking (no gain), 3x more config changes (worse).
 - 2026-12-03 — Scores reported as strict (direct link) and ancestral precision (source truly affects target). Bootstrap: blocks of 360 steps, seams masked for tau_max.
+- 2026-12-03 — SCM model selection per node: {ridge, hgb (leaf 20), hgb_fine (leaf 4)} x {prepared space, original units (log vars only)} x {with, without own past}; time-ordered validation R2 on the prepared scale; own past must add > 0.02 R2 (parsimony: explain by causes before inertia); boosting must beat ridge by 0.005.
+- 2026-12-03 — Only links with bootstrap stability >= 0.5 become SCM inputs (knowledge/definition links always). Events enter equations as "happened within effect_window" features, continued into the forecast.
+- 2026-12-03 — Residuals are AR(1) with persistence estimated from history, starting from the last observed residual (incidents persist).

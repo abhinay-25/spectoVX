@@ -1,0 +1,285 @@
+"""Structural causal model learned from the discovered graph, and Monte Carlo do() roll-outs.
+
+Each modelled node gets one equation from its causal parents (at their lags), its own discovered lags,
+and the "recently happened" window of any event that causes it. Equations are fitted in the prepared space
+(log where skewed, standardised). Ridge and gradient boosting are both tried; time-ordered validation picks.
+
+Unexplained deviations persist: real incidents (a degraded provider, a bad host) stay until they end. Each
+node's residual is modelled as an AR(1) process whose persistence is estimated from history, so the current
+incident's deviation carries into the forecast instead of vanishing on the next step.
+
+do(): an intervened variable is clamped from the intervention step on; its own equation is ignored.
+Common random numbers: the same noise draws are used for every scenario compared under one seed.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import Ridge
+
+from causaltwin.engine.discovery import FAILURE_NODE, DiscoveredGraph
+from causaltwin.engine.ingest import Prepared
+from causaltwin.engine.spec import SystemSpec
+
+RANGE_SLACK = 0.2
+MIN_STABILITY = 0.5      # only stable links become equations (when a bootstrap has run)
+PARSIMONY_R2 = 0.02      # keep a node's own past only if it improves validation R2 by more than this
+
+
+@dataclass
+class NodeModel:
+    node: str
+    inputs: list[tuple[str, int, str]]   # (source, lag, kind) kind: "value" | "window"
+    model: object
+    kind: str                             # "ridge" | "hgb" | "hgb_fine"
+    space: str                            # "z" (prepared: log/standardised) | "raw" (original units)
+    r2: float
+    resid_sd: float
+    resid_rho: float
+
+
+@dataclass
+class Rollout:
+    z: dict[str, np.ndarray]              # node -> (S, H) values in prepared space
+    raw: dict[str, np.ndarray]            # node -> (S, H) raw units
+    failing: np.ndarray                   # (S, H) bool
+    clamped: list[str] = field(default_factory=list)
+
+
+def _topo_order(nodes: list[str], same_step: list[tuple[str, str]], spec: SystemSpec) -> list[str]:
+    """Order nodes so that every same-step parent is computed first. Breaks rare cycles by spec tier."""
+    remaining = set(nodes)
+    deps = {n: {s for s, t in same_step if t == n and s in remaining} for n in nodes}
+    order: list[str] = []
+    while remaining:
+        ready = sorted([n for n in remaining if not (deps[n] & remaining)],
+                       key=lambda n: (spec.tier_of(n) if spec.tier_of(n) is not None else 99, n))
+        if not ready:  # cycle: take the lowest tier node
+            ready = [min(remaining, key=lambda n: (spec.tier_of(n) if spec.tier_of(n) is not None else 99, n))]
+        n = ready[0]
+        order.append(n)
+        remaining.discard(n)
+    return order
+
+
+class StructuralModel:
+    def __init__(self, spec: SystemSpec, prep: Prepared, graph: DiscoveredGraph):
+        self.spec, self.prep, self.graph = spec, prep, graph
+        self.names = prep.names
+        self.event_ids = [e.id for e in spec.events]
+        self.windows = {e.id: e.effect_window for e in spec.events}
+        self.models: dict[str, NodeModel] = {}
+        raw = prep.raw
+        self.observed_min = {c: float(raw[c].min()) for c in raw.columns}
+        self.observed_max = {c: float(raw[c].max()) for c in raw.columns}
+        self.period = self._period()
+
+    # ---- design ---------------------------------------------------------------------------------
+    def _period(self) -> int:
+        ts = self.spec.time_step
+        minutes = int(ts[:-3]) if ts.endswith("min") else (int(ts[:-1]) * 60 if ts.endswith("h") else 1)
+        return max(1, 1440 // max(minutes, 1))
+
+    def modelled_nodes(self) -> list[str]:
+        return [v.id for v in self.spec.variables if v.role != "exogenous"]
+
+    def _usable(self, e) -> bool:
+        if e.origin in ("knowledge", "definition"):
+            return True
+        return e.n_boot == 0 or e.stability >= MIN_STABILITY
+
+    def _inputs(self, node: str, own_lags: bool = True) -> list[tuple[str, int, str]]:
+        ins: list[tuple[str, int, str]] = []
+        for e in self.graph.parents(node):
+            if e.source == FAILURE_NODE or not self._usable(e):
+                continue
+            if e.source in self.event_ids:
+                ins.append((e.source, 0, "window"))
+                continue
+            for lag in [e.lag, *e.alt_lags]:
+                ins.append((e.source, lag, "value"))
+        if own_lags:
+            for lag in self.graph.self_lags.get(node, []):
+                ins.append((node, lag, "value"))
+        if not any(s == node for s, _, _ in ins) and self._needs_own_lag(node):
+            ins.append((node, 1, "value"))
+        return list(dict.fromkeys(ins))
+
+    def _needs_own_lag(self, node: str) -> bool:
+        # controllables are sticky settings: their previous value is always informative
+        return self.spec.var(node).role == "controllable"
+
+    def _window_series(self, ev: str) -> np.ndarray:
+        x = self.prep.raw[ev].to_numpy()
+        w = self.windows[ev]
+        c = np.convolve(x, np.ones(w), mode="full")[: len(x)]
+        return (c > 0).astype(float)
+
+    def _design(self, node: str, inputs, space: str = "z") -> tuple[np.ndarray, np.ndarray]:
+        z = self.prep.data if space == "z" else self.prep.raw.to_numpy(dtype=float)
+        T = z.shape[0]
+        maxlag = max([lag for _, lag, _ in inputs] + [1])
+        cols = []
+        for src, lag, kind in inputs:
+            if kind == "window":
+                s = self._window_series(src)
+            else:
+                s = z[:, self.prep.col(src)]
+            cols.append(s[maxlag - lag: T - lag] if lag else s[maxlag:])
+        X = np.column_stack(cols) if cols else np.zeros((T - maxlag, 0))
+        y = z[maxlag:, self.prep.col(node)]
+        if self.prep.mask is not None:
+            ok = ~self.prep.mask[maxlag:, self.prep.col(node)]
+            X, y = X[ok], y[ok]
+        return X, y
+
+    # ---- fit ------------------------------------------------------------------------------------
+    def fit(self, seed: int = 0) -> StructuralModel:
+        for node in self.modelled_nodes():
+            best = None  # (score, kind, r2, inputs)
+            variants = [False, True] if self.graph.self_lags.get(node) else [True]
+            spaces = ["z", "raw"] if self.prep.transforms.get(node) == "log" else ["z"]
+            for own in variants:
+                inputs = self._inputs(node, own_lags=own)
+                _, yz = self._design(node, inputs, "z")
+                cut = int(len(yz) * 0.8)
+                ss = float(np.sum((yz[cut:] - yz[cut:].mean()) ** 2)) or 1.0
+                for space in spaces:
+                    X, y = self._design(node, inputs, space)
+                    for kind in ("ridge", "hgb", "hgb_fine"):
+                        if kind != "ridge" and X.shape[1] == 0:
+                            continue
+                        mdl = self._new(kind, seed)
+                        mdl.fit(X[:cut], y[:cut])
+                        pred = mdl.predict(X[cut:])
+                        if space == "raw":  # score every candidate on the same (prepared) scale
+                            pred = self.prep.transform(node, np.clip(pred, 1e-9, None))
+                        r2 = 1 - float(np.sum((yz[cut:] - pred) ** 2)) / ss
+                        # parsimony: own-past inertia must earn its place over explaining by causes
+                        score = r2 - (PARSIMONY_R2 if own and len(variants) == 2 else 0.0)
+                        score -= 0.005 if kind != "ridge" else 0.0  # prefer the simpler model on ties
+                        if best is None or score > best[0]:
+                            best = (score, kind, r2, inputs, space)
+            _, kind, r2, inputs, space = best
+            X, y = self._design(node, inputs, space)
+            mdl = self._new(kind, seed)
+            mdl.fit(X, y)
+            pred_all = mdl.predict(X)
+            if space == "raw":
+                pred_all = self.prep.transform(node, np.clip(pred_all, 1e-9, None))
+                y = self.prep.transform(node, y)
+            resid = y - pred_all
+            rho = float(np.corrcoef(resid[:-1], resid[1:])[0, 1]) if len(resid) > 3 and resid.std() > 0 else 0.0
+            rho = float(np.clip(rho, 0.0, 0.98))
+            innov_sd = float(resid.std() * np.sqrt(max(1 - rho**2, 1e-4)))
+            self.models[node] = NodeModel(node, inputs, mdl, kind, space, round(r2, 4), innov_sd, rho)
+            self.models[node].resid_tail = resid[-10:]  # type: ignore[attr-defined]
+        self._exo_noise = {}
+        for v in self.spec.exogenous:
+            s = self.prep.data[:, self.prep.col(v.id)]
+            d = s[self.period:] - s[: -self.period] if len(s) > 2 * self.period else np.diff(s)
+            self._exo_noise[v.id] = float(np.std(d)) * 0.5
+        return self
+
+    @staticmethod
+    def _new(kind: str, seed: int):
+        """ridge: linear. hgb: boosting with default leaves. hgb_fine: small leaves, so rare incident rows
+        (a few minutes per incident) can form their own branches. Validation picks per node."""
+        if kind == "ridge":
+            return Ridge(alpha=1.0)
+        leaf = 4 if kind == "hgb_fine" else 20
+        return HistGradientBoostingRegressor(max_iter=200, learning_rate=0.08, max_leaf_nodes=31,
+                                             l2_regularization=1.0, random_state=seed, min_samples_leaf=leaf)
+
+    @property
+    def fit_quality(self) -> dict[str, float]:
+        return {n: m.r2 for n, m in self.models.items()}
+
+    # ---- simulate -------------------------------------------------------------------------------
+    def simulate(self, horizon: int, interventions: dict[str, float] | None = None, n_samples: int = 200,
+                 seed: int = 0, end: int | None = None) -> Rollout:
+        """Roll forward `horizon` steps from the end of the data (or from index `end`)."""
+        interventions = interventions or {}
+        z_hist = self.prep.data if end is None else self.prep.data[:end]
+        T = z_hist.shape[0]
+        rng = np.random.default_rng(seed)
+        nodes = self.modelled_nodes()
+        exo = [v.id for v in self.spec.exogenous]
+        noise = rng.standard_normal((len(nodes) + len(exo), n_samples, horizon))
+        S, H = n_samples, horizon
+        maxlag = max([lag for m in self.models.values() for _, lag, _ in m.inputs] + [1])
+        buf: dict[str, np.ndarray] = {}
+        for c in self.names:
+            hist = z_hist[T - maxlag:, self.prep.col(c)]
+            buf[c] = np.concatenate([np.tile(hist, (S, 1)), np.zeros((S, H))], axis=1)
+        win_hist = {ev: self._window_series(ev)[:T][T - maxlag:] for ev in self.event_ids}
+        win = {ev: np.concatenate([np.tile(win_hist[ev], (S, 1)),
+                                   np.tile(self._future_window(ev, T, H), (S, 1))], axis=1) for ev in self.event_ids}
+        # residual state: start from the last observed residual of each node (incident persistence)
+        state = {n: np.full(S, float(self.models[n].resid_tail[-1])) for n in nodes}  # type: ignore[attr-defined]
+        z_int = {k: float(self.prep.transform(k, [v])[0]) for k, v in interventions.items()}
+        same_step = [(s, n) for n in nodes for s, lag, kind in self.models[n].inputs if lag == 0 and kind == "value"]
+        order = _topo_order(nodes, same_step, self.spec)
+        for h in range(H):
+            t = maxlag + h
+            for k, v in enumerate(exo):
+                if v in z_int:
+                    buf[v][:, t] = z_int[v]
+                    continue
+                src = z_hist[T - self.period + h, self.prep.col(v)] if T > self.period + H else buf[v][:, t - 1]
+                buf[v][:, t] = src + self._exo_noise[v] * noise[len(nodes) + k, :, h]
+            for ev in self.event_ids:
+                buf[ev][:, t] = 0.0
+            for n in order:
+                if n in z_int:
+                    buf[n][:, t] = z_int[n]
+                    continue
+                m = self.models[n]
+                X = np.column_stack([
+                    win[src][:, t] if kind == "window" else buf[src][:, t - lag]
+                    for src, lag, kind in m.inputs
+                ]) if m.inputs else np.zeros((S, 0))
+                ki = nodes.index(n)
+                state[n] = m.resid_rho * state[n] + m.resid_sd * noise[ki, :, h]
+                if m.space == "raw":
+                    Xr = np.column_stack([
+                        X[:, k] if kind == "window" else self.prep.inverse(src, X[:, k])
+                        for k, (src, _, kind) in enumerate(m.inputs)
+                    ]) if m.inputs else X
+                    base = self.prep.transform(n, np.clip(m.model.predict(Xr), 1e-9, None))
+                else:
+                    base = m.model.predict(X)
+                buf[n][:, t] = base + state[n]
+        out_z = {c: buf[c][:, maxlag:] for c in self.names}
+        raw = {}
+        clamped = []
+        for v in self.spec.variables:
+            r = self.prep.inverse(v.id, out_z[v.id])
+            lo, hi = self.observed_min[v.id], self.observed_max[v.id]
+            span = (hi - lo) or abs(hi) or 1.0
+            lo2, hi2 = lo - RANGE_SLACK * span, hi + RANGE_SLACK * span
+            if v.id not in interventions and ((r < lo2).any() or (r > hi2).any()):
+                clamped.append(v.id)
+            raw[v.id] = r if v.id in interventions else np.clip(r, lo2, hi2)
+        failing = np.zeros((S, H), dtype=bool)
+        for c in self.spec.failure.any_of:
+            failing |= c.holds(raw[c.var])
+        return Rollout(out_z, raw, failing, clamped)
+
+    def _future_window(self, ev: str, T: int, H: int) -> np.ndarray:
+        """Event windows continue into the future if the event happened recently (no new events assumed)."""
+        x = self.prep.raw[ev].to_numpy()[:T]
+        w = self.windows[ev]
+        hits = np.flatnonzero(x[max(0, T - w):] > 0.5)
+        if not len(hits):
+            return np.zeros(H)
+        last = T - w + hits[-1] if T >= w else hits[-1]
+        remaining = (last + w) - T
+        return (np.arange(H) < remaining).astype(float)
+
+
+def risk(rollout: Rollout, settle: int = 2) -> float:
+    """P(failure at least once between step `settle` and the end of the horizon)."""
+    return float(rollout.failing[:, settle:].any(axis=1).mean())

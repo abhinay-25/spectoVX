@@ -14,7 +14,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T02 | Simulator engine + cloud checkout domain | must | done | 24 sim tests; 3 scenarios fail cleanly; traps verified |
 | T03 | API contract + fixtures (unblocks web) | must | done | 17 routes; TS types generated; 16 contract tests |
 | T04 | Causal discovery + confidence + ground-truth scoring | must | done | strict F1 0.60 (target 0.75 NOT met), ancestral precision 0.91; demo lever found |
-| T05 | Structural model + what-if (do) simulation | must | todo | |
+| T05 | Structural model + what-if (do) simulation | must | done | payment what-if ≈ truth; DB-saturation faults under-predicted |
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | todo | |
 | T07 | Minimum-cost fix recommender + abstain | must | todo | |
 | T08 | Apply-and-verify loop + impact scoreboard | must | todo | |
@@ -48,21 +48,28 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-03 21:30 IST
-- Task: T04
-- Done: engine/ingest.py (align, gaps, events, auto log transform, warnings), engine/discovery.py (PCMCI+ ParCorr with spec
-  link assumptions incl. same-step tiers and knowledge edges, one edge per pair, undirected kept, correlation look-alikes,
-  failure definition edges), engine/confidence.py (block bootstrap with masked seams, joblib, disk cache),
-  evaluate/truth_score.py (strict + ancestral precision, SHD, CLI). Spec gained rules.tiers. History now 7 days.
+- Date/time: 2026-12-03 22:10 IST
+- Task: T05
+- Done: engine/scm.py (per-node equations from stable causal parents + event windows; candidates ridge/hgb/hgb_fine x
+  prepared-space/original-units x with/without own past, chosen by time-ordered validation with a parsimony penalty on
+  inertia; AR(1) residual persistence; vectorised Monte Carlo do() roll-outs with common random numbers; range clamp
+  flags), engine/whatif.py (bands, risk before/after with 2-step settle, input validation, extrapolation report).
 - Half-done: none.
-- Next exact step: T05 structural model + what-if.
-- Files touched: engine/{ingest,discovery,confidence,spec}.py, evaluate/truth_score.py, specs/cloud_checkout.yaml, sim (7-day history), api/schemas.py (edge origin), tests.
-- Test output summary: 79 passed (incl. slow demo-quality test), ruff clean, deterministic across hash seeds.
+- Next exact step: T06 baseline ML + comparison.
+- Files touched: engine/scm.py, engine/whatif.py, tests/test_scm_whatif.py
+- Test output summary: all backend tests pass (incl. analytic do() check within 10% and demo-vs-truth check).
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
 - T04 target strict F1 >= 0.75 NOT met: strict P 0.55 / R 0.67 / F1 0.60. Most "extra" edges are real indirect effects (ancestral precision 0.91). Report both numbers honestly in README/deck.
 - DB pool -> DB latency and cache hit -> DB latency are not identifiable from this observational data (tried log transform, tiers, rank test, nonlinear lever check, regime masking, more history). They are given as spec knowledge edges, labelled in the UI, excluded from scores.
+- What-if accuracy vs true simulator (8 min into incident, risk over 15 min after 2 min settle):
+  payment: none 1.00/1.00, payment_replicas=9 0.00/0.03, web_replicas=30 0.99/1.00 (engine/truth) — excellent.
+  bad_deploy: db_pool=120 0.40/0.07 (right direction, under-estimated). cache_storm: db_pool=120 0.96/0.00 (missed).
+  Cause: DB latency is genuinely persistent (hidden contention) so the model keeps inertia and under-weights pool size
+  under saturation. Scoreboard must report this honestly.
+- Hand-written fault "correct levers" were wrong for bad_deploy (cache_ttl does not fix it in the true sim). T08 must
+  determine correct levers empirically by testing each lever in the true simulator.
 - Bootstrap is slow on 2 cores (20 runs ~ 4 min). Precompute + cache for the demo; scoreboard must reuse graphs.
 - Docker build not tested in the cloud workspace (no Docker there). Test on the human's machine or in deploy.
 
@@ -75,4 +82,6 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
 | Payment scenario risk (15 min, after 2 min settle), true sim 30 rollouts | none 1.00, payment fix 0.03, web fix 1.00 | scripts/make_fixtures.py |
 | Discovery on demo history (7 days, 10080 x 15) | 20 s; strict P 0.545 R 0.667 F1 0.60 SHD 15; ancestral precision 0.909 | python -m causaltwin.evaluate.truth_score |
 | Bootstrap 20 resamples (2 cores) | 233 s; overall stability 0.857 | python -m causaltwin.evaluate.truth_score --n-boot 20 |
+| What-if vs truth, payment incident (none / pay=9 / web=30) | engine 1.00 / 0.00 / 0.99; truth 1.00 / 0.03 / 1.00 | /tmp scm_vs_truth (now tests/test_scm_whatif.py slow test) |
+| SCM fit time (13 nodes, 10k steps) / one 200-sample what-if | ~5 s / ~0.1 s | try_scm script |
 | Right vs wrong fix (payment) | do(payment_replicas=10) ≤ 2 failing steps; do(web_replicas=30) no improvement | test_right_fix_prevents_failure_and_wrong_fix_does_not |

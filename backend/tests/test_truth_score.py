@@ -50,4 +50,4 @@ def test_ancestors_with_feedback_loop_are_order_independent():
     assert anc["d"] == {"a", "b", "c", "x"}
     assert anc["b"] == {"a", "b", "c", "x"}  # b is its own ancestor through the loop
     for _ in range(5):
-        assert _ancestors(set(sorted(edges, key=lambda e: hash(str(e)) % 7))) == anc
+        assert _ancestors(set(edges)) == anc
