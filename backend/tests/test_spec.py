@@ -109,10 +109,14 @@ def test_link_assumptions_respect_rules():
     i = {n: k for k, n in enumerate(names)}
     # exogenous and events have no parents except own lags
     # (contemporaneous mirror entries must all read '<?-', i.e. "this node may cause the other")
-    for src in ("load", "restart"):
-        entries = la[i[src]]
-        assert {k for k in entries if k[1] < 0} == {(i[src], -1), (i[src], -2)}
-        assert all(v == "<?-" for k, v in entries.items() if k[1] == 0)
+    entries = la[i["restart"]]
+    assert {k for k in entries if k[1] < 0} == {(i["restart"], -1), (i["restart"], -2)}
+    assert all(v == "<?-" for k, v in entries.items() if k[1] == 0)
+    # exogenous variables: own lags and events only, never other variables
+    entries = la[i["load"]]
+    assert {k for k in entries if k[1] < 0} == {(i["load"], -1), (i["load"], -2), (i["restart"], -1), (i["restart"], -2)}
+    assert la[i["load"]][(i["restart"], 0)] == "-?>"
+    assert all(v == "<?-" for k, v in entries.items() if k[1] == 0 and k[0] != i["restart"])
     # forbidden edge removed at all lags; contemporaneous only knob -> temp possible
     assert (i["temp"], -1) not in la[i["knob"]]
     assert la[i["temp"]][(i["knob"], 0)] == "-?>"

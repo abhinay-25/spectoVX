@@ -19,3 +19,6 @@
 - 2026-12-03 — Web lint uses oxlint (Vite template default) instead of eslint: faster, same purpose.
 - 2026-12-03 — docker-compose builds the API from the repo root (backend/Dockerfile.compose) so specs/ is in the build context.
 - 2026-12-03 — link_assumptions: lagged candidates '-?>', contemporaneous 'o?o' or '-?>'/'<?-' when a rule rules out one direction; source-only nodes (exogenous, events) keep only own lags. Cloud spec max_lag 5.
+- 2026-12-03 — Spec semantics: exogenous variables may be caused by events (campaign → traffic) but never by variables.
+- 2026-12-03 — Sim: fixed RNG draws per step (common random numbers across interventions); humans act only in history; evening config + change freeze 4 h before the scenario fault so each scenario has one clear cause.
+- 2026-12-03 — Did not tune the sim to force the reactive-operator trap after measuring it is weak (corr -0.10); kept realistic behaviour.

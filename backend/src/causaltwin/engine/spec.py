@@ -187,13 +187,30 @@ class SystemSpec(_Strict):
         """Default column order used by the engine: variables then events."""
         return [v.id for v in self.variables] + [e.id for e in self.events]
 
+    def is_event(self, node_id: str) -> bool:
+        return any(e.id == node_id for e in self.events)
+
     def is_source_only(self, node_id: str) -> bool:
-        """True for nodes that may not have parents (exogenous variables and events)."""
-        if any(e.id == node_id for e in self.events):
+        """True for nodes that may not be caused by other *variables* (exogenous variables and events).
+
+        Events never have parents. Exogenous variables may still be driven by events (a marketing
+        campaign raises traffic) but never by other variables.
+        """
+        if self.is_event(node_id):
             return True
         return self.rules.exogenous_have_no_parents and any(
             v.id == node_id and v.role == "exogenous" for v in self.variables
         )
+
+    def may_cause(self, src: str, tgt: str) -> bool:
+        """Structural permission from roles alone (before forbidden-edge rules)."""
+        if src == tgt:
+            return True  # autocorrelation, lagged only
+        if self.is_event(tgt):
+            return False
+        if self.is_source_only(tgt):
+            return self.is_event(src)
+        return True
 
     def link_assumptions(self, var_names: list[str] | None = None, tau_max: int | None = None,
                          tau_min: int = 0) -> dict[int, dict[tuple[int, int], LinkType]]:
@@ -214,7 +231,7 @@ class SystemSpec(_Strict):
         forbidden: set[tuple[str, str, int | None]] = {(e.source, e.target, e.lag) for e in self.rules.forbidden_edges}
 
         def allowed(src: str, tgt: str, lag: int) -> bool:
-            if self.is_source_only(tgt) and src != tgt:
+            if not self.may_cause(src, tgt):
                 return False
             return (src, tgt, None) not in forbidden and (src, tgt, lag) not in forbidden
 
