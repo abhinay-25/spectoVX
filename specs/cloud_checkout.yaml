@@ -1,0 +1,95 @@
+# Checkout API of a food-delivery app. One step = 1 minute.
+# Costs are relative effort/money of changing a lever by one unit:
+#   web pod ~ 2, payment pod ~ 4 (bigger instances + provider connection limits),
+#   one DB connection ~ 0.15 (cheap, but each uses DB memory),
+#   one second of cache TTL ~ 0.004 (nearly free, slight staleness risk).
+id: cloud_checkout
+name: Cloud checkout service
+description: Checkout API of a food-delivery app during the dinner rush.
+time_step: 1min
+variables:
+  - id: traffic_rps
+    label: Traffic
+    unit: req/s
+    role: exogenous
+  - id: web_replicas
+    label: Web replicas
+    unit: pods
+    role: controllable
+    dtype: int
+    bounds: [2, 30]
+    cost_per_unit: 2.0
+    max_step_change: 10
+  - id: payment_replicas
+    label: Payment replicas
+    unit: pods
+    role: controllable
+    dtype: int
+    bounds: [1, 12]
+    cost_per_unit: 4.0
+    max_step_change: 5
+  - id: db_pool_size
+    label: DB pool size
+    unit: connections
+    role: controllable
+    dtype: int
+    bounds: [10, 120]
+    cost_per_unit: 0.15
+    max_step_change: 50
+  - id: cache_ttl_s
+    label: Cache TTL
+    unit: s
+    role: controllable
+    dtype: int
+    bounds: [30, 900]
+    cost_per_unit: 0.004
+    max_step_change: 600
+  - id: web_cpu_pct
+    label: Web CPU
+    unit: "%"
+    role: measured
+  - id: cache_hit_rate
+    label: Cache hit rate
+    unit: ratio
+    role: measured
+  - id: db_latency_ms
+    label: DB latency
+    unit: ms
+    role: measured
+  - id: payment_latency_ms
+    label: Payment latency
+    unit: ms
+    role: measured
+  - id: p99_latency_ms
+    label: p99 latency
+    unit: ms
+    role: measured
+  - id: error_rate_pct
+    label: Error rate
+    unit: "%"
+    role: measured
+events:
+  - id: deploy
+    label: Deploy
+    effect_window: 10
+  - id: cache_flush
+    label: Cache flush
+    effect_window: 20
+  - id: campaign_start
+    label: Campaign start
+    effect_window: 60
+  - id: provider_degradation
+    label: Payment provider degraded
+    effect_window: 60
+failure:
+  label: Checkout failing
+  any_of:
+    - { var: p99_latency_ms, op: ">", value: 800 }
+    - { var: error_rate_pct, op: ">", value: 2.0 }
+  horizon_steps: 15
+rules:
+  exogenous_have_no_parents: true
+  forbidden_edges:
+    - { source: p99_latency_ms, target: traffic_rps }
+  required_edges: []
+  max_lag: 5

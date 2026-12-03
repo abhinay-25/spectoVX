@@ -10,7 +10,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | Task | Title | Tier | Status | Notes |
 |---|---|---|---|---|
 | T00 | Repo scaffold and tooling | must | done | built in Claude's cloud workspace; Docker build not tested (no Docker there) |
-| T01 | System spec schema + cloud spec | must | todo | |
+| T01 | System spec schema + cloud spec | must | done | 22 spec tests incl. property test + PCMCI link-assumption run |
 | T02 | Simulator engine + cloud checkout domain | must | todo | |
 | T03 | API contract + fixtures (unblocks web) | must | todo | |
 | T04 | Causal discovery + confidence + ground-truth scoring | must | todo | |

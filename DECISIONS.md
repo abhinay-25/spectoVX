@@ -18,3 +18,4 @@
 - 2026-12-03 — Installed versions: tigramite 5.2.10.1, lightgbm 4.7.0, shap 0.51.0, dowhy 0.14, scikit-learn 1.9.1, pydantic 2.14.4, fastapi 0.165.1, duckdb 2.0.1. Web: React 19, Vite 8, TypeScript 7, Tailwind 4.3, @xyflow/react 13.
 - 2026-12-03 — Web lint uses oxlint (Vite template default) instead of eslint: faster, same purpose.
 - 2026-12-03 — docker-compose builds the API from the repo root (backend/Dockerfile.compose) so specs/ is in the build context.
+- 2026-12-03 — link_assumptions: lagged candidates '-?>', contemporaneous 'o?o' or '-?>'/'<?-' when a rule rules out one direction; source-only nodes (exogenous, events) keep only own lags. Cloud spec max_lag 5.
