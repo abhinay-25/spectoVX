@@ -13,12 +13,12 @@
   "summary": {
     "n_incidents": 12,
     "causal": {
-      "prevented_rate": 0.0,
-      "mean_failure_reduction": 0.433,
+      "prevented_rate": 0.083,
+      "mean_failure_reduction": 0.468,
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.917,
       "abstain_rate": 0.0,
-      "mean_time_to_recommendation_s": 19.47
+      "mean_time_to_recommendation_s": 14.86
     },
     "baseline": {
       "prevented_rate": 0.417,
@@ -29,7 +29,7 @@
     "by_fault": {
       "bad_deploy_query": {
         "n": 4,
-        "causal_prevented": 0,
+        "causal_prevented": 1,
         "ml_prevented": 4,
         "fixable_by_a_lever": 4
       },
@@ -86,7 +86,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 31.96,
+      "causal_time_s": 17.14,
       "ml_failing": 20,
       "ml_levers": [
         "db_pool_size"
@@ -141,7 +141,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 28.29,
+      "causal_time_s": 15.07,
       "ml_failing": 4,
       "ml_levers": [
         "db_pool_size"
@@ -195,7 +195,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.86,
+      "causal_time_s": 15.68,
       "ml_failing": 46,
       "ml_levers": [
         "db_pool_size"
@@ -249,7 +249,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.4,
+      "causal_time_s": 15.27,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -293,14 +293,14 @@
         {
           "attempt": 2,
           "changes": {
-            "db_pool_size": 59.0
+            "db_pool_size": 62.0
           },
           "predicted_risk": 0.055,
           "abstain_flag": false
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.98,
+      "causal_time_s": 15.89,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size"
@@ -355,7 +355,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.86,
+      "causal_time_s": 15.32,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -401,7 +401,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.4,
+      "causal_time_s": 14.63,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -455,7 +455,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.02,
+      "causal_time_s": 12.24,
       "ml_failing": 26,
       "ml_levers": [
         "db_pool_size"
@@ -486,7 +486,7 @@
         "cache_ttl_s",
         "db_pool_size"
       ],
-      "causal_failing": 28,
+      "causal_failing": 4,
       "causal_levers": [
         "db_pool_size"
       ],
@@ -502,14 +502,14 @@
         {
           "attempt": 2,
           "changes": {
-            "db_pool_size": 89.0
+            "db_pool_size": 120.0
           },
           "predicted_risk": 0.0,
           "abstain_flag": true
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 19.6,
+      "causal_time_s": 16.75,
       "ml_failing": 4,
       "ml_levers": [
         "db_pool_size"
@@ -554,7 +554,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.78,
+      "causal_time_s": 14.83,
       "ml_failing": 36,
       "ml_levers": [
         "db_pool_size"
@@ -588,7 +588,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 13.94,
+      "causal_time_s": 12.82,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -642,7 +642,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.58,
+      "causal_time_s": 12.7,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size"
@@ -666,7 +666,7 @@
     }
   ],
   "runtime_s": {
-    "graph": 14.3,
-    "total": 248.8
+    "graph": 13.7,
+    "total": 200.5
   }
 }

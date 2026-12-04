@@ -64,22 +64,30 @@ then `python scripts/update_readme_results.py` fills these tables from `docs/res
 <!-- SCOREBOARD -->
 | Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | Wrong lever |
 |---|---|---|---|---|---|
-| cloud_checkout | 1 | 17 | **71%** vs 0% | **76%** vs 0% | **0%** vs 100% |
+| cloud_checkout | 1 | 20 | **65%** vs 0% | **69%** vs 0% | **11%** vs 100% |
+| cloud_checkout | 2 | 12 | 8% vs **42%** | **47%** vs 45% | **0%** vs 46% |
+| cloud_checkout | 3 | 17 | **29%** vs 6% | **39%** vs 1% | **0%** vs 88% |
+| factory_cell | 1 | 12 | 42% vs **92%** | 49% vs **92%** | 0% vs 0% |
+| factory_cell | 2 | 24 | 96% vs **100%** | 95% vs **100%** | 0% vs 0% |
 
-All runs on the same code (commit `see git log`). Each method gets two attempts; outcomes measured in the simulator over the next hour, against doing nothing.
+All runs on the same code (commit `fab9203`). Better value in bold. Each method gets two attempts; outcomes measured in the simulator over the next hour, against doing nothing.
 <!-- /SCOREBOARD -->
 
 ### Generalisation: systems nobody designed
 <!-- GENERALIZATION -->
 40 systems invented at random (seeds 2000+, never used during development), no tiers and no knowledge links. Engine crashes: **0**.
 
-| Measure | Causal engine | ML baseline |
-|---|---|---|
-| Discovery vs exact truth (precision / recall / ancestral precision) | 0.92 / 0.79 / 0.94 | – |
-| Fixable incidents (n = 17): picked an effective lever | **82%** | 82% |
-| Fixable incidents: avoided at least half the failing minutes | **71%** | 47% |
-| Fixable incidents: mean failing minutes avoided | **64%** | 42% |
-| Not fixable by one lever (n = 23): abstained | 11 | – |
+| Measure | Causal engine vs ML baseline |
+|---|---|
+| Discovery vs exact truth (precision / recall / ancestral precision) | 0.92 / 0.79 / 0.94 (ML has no graph) |
+| One shot, fixable incidents (n = 17): picked an effective lever | 82% vs 82% |
+| One shot, fixable: avoided at least half the failing minutes | **71%** vs 47% |
+| One shot, fixable: mean failing minutes avoided | **64%** vs 42% |
+| Closed loop (2 attempts), fixable: prevented | **47%** vs 24% |
+| Closed loop (2 attempts), fixable: mean failing minutes avoided | **69%** vs 44% |
+| Closed loop (2 attempts), all incidents: prevented | **20%** vs 10% |
+| Closed loop (2 attempts), all incidents: mean failing minutes avoided | **32%** vs 22% |
+| Not fixable by one lever (n = 23): engine abstained | 11 |
 
 <!-- /GENERALIZATION -->
 

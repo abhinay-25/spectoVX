@@ -7,7 +7,7 @@
 | Wrong lever (when it acted on a fixable incident) | 11% | 100% |
 | Acted at all | 90% | 100% |
 | Abstained (handed back to humans) | 0% | — |
-| Time to first recommendation | 27.63 s | — |
+| Time to first recommendation | 15.44 s | — |
 
 | Fault | Incidents | Fixable by one lever | Causal prevented | ML prevented |
 |---|---|---|---|---|
@@ -16,4 +16,4 @@
 | payment_provider_slowdown | 7 | 7 | 4 | 0 |
 | traffic_surge | 1 | 1 | 0 | 0 |
 
-Runtime: 580.1 s. Command: `uv run python -m causaltwin.evaluate.scoreboard --n 24 --seed 1`
+Runtime: 326.5 s. Command: `uv run python -m causaltwin.evaluate.scoreboard --n 24 --seed 1`

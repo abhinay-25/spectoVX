@@ -10,8 +10,15 @@ Discovery vs exact truth: precision 0.92, recall 0.79, ancestral precision 0.94
 | Avoided at least half the failing minutes | 71% | 47% |
 | Mean share of failing minutes avoided | 64% | 42% |
 
+Closed loop (act, observe 4 minutes, learn, act again; scoreboard rules):
+
+| Incidents | Causal: prevented | ML: prevented | Causal: mean minutes avoided | ML: mean minutes avoided |
+|---|---|---|---|---|
+| Fixable by one lever (n = 17) | 47% | 24% | 69% | 44% |
+| All (n = 40) | 20% | 10% | 32% | 22% |
+
 Incidents no single lever can fix (n = 23): the engine abstained on 11; mean failing minutes avoided: causal 4%, ML 2%.
 
 Engine errors (crashes): 0.
 
-Mean time per system (generate, discover, fit, recommend, verify): 11.6 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`
+Mean time per system (generate, discover, fit, recommend, verify): 25.3 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`
