@@ -40,10 +40,28 @@ def scoreboard_table() -> str:
         return "_No scoreboard results yet._"
     head = ("| Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | "
             "Wrong lever |\n|---|---|---|---|---|---|")
+    mon = []
+    for d in sorted(RES.glob("*/seed*/scoreboard.json")):
+        r = json.loads(d.read_text())
+        s_, p = r["summary"], r["params"]
+        w, b = s_.get("causal_monitoring"), s_["baseline"]
+        if w:
+            mon.append(f"| {p.get('domain', 'cloud_checkout')} | {p['seed']} | {s_['n_incidents']} | "
+                       f"{vs(w['prevented_rate'], b['prevented_rate'])} | "
+                       f"{vs(w['mean_failure_reduction'], b['mean_failure_reduction'])} | "
+                       f"{vs(w['wrong_lever_rate'], b['wrong_lever_rate'], lower_is_better=True)} |")
+    mon_txt = "" if not mon else (
+        "\n\n**Monitoring protocol**: each method is consulted every 4 minutes for 40 minutes after the page and may "
+        "make at most two changes. The engine may answer \"not yet\" until its risk forecast crosses the target (this "
+        "is how the live control room works). The ML baseline proposes a fix whenever it is asked, so its numbers are "
+        "the same as above.\n\n"
+        "| Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | "
+        "Wrong lever |\n|---|---|---|---|---|---|\n" + "\n".join(mon))
     same = (f"All runs on the same code (commit `{commits.pop()}`)." if len(commits) == 1
             else f"Runs come from different commits ({', '.join(sorted(commits))}); rerun scripts/run_final_results.sh.")
-    return head + "\n" + "\n".join(rows) + f"\n\n{same} Better value in bold. " \
-        "Each method gets two attempts; outcomes measured in the simulator over the next hour, against doing nothing."
+    return ("**Paged protocol**: both methods are asked 8 minutes after the fault starts and again 4 minutes later.\n\n"
+            + head + "\n" + "\n".join(rows) + mon_txt + f"\n\n{same} Better value in bold. "
+            "Outcomes measured in the simulator over the hour after the page, against doing nothing from the same moment.")
 
 
 def generalization_block() -> str:

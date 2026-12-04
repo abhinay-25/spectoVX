@@ -20,12 +20,16 @@ const name = (id: string) => NAMES[id] ?? (id.charAt(0).toUpperCase() + id.slice
 const p0 = (x: number | null | undefined) => pct(x === null || x === undefined ? x : Math.abs(x) < 0.005 ? 0 : x)
 
 function Board({ sb }: { sb: Scoreboard }) {
-  const c = sb.summary.causal, b = sb.summary.baseline
+  const c = sb.summary.causal, b = sb.summary.baseline, w = sb.summary.causal_monitoring
   const rows: [string, string, string][] = [
     ['Incidents prevented (90% of failing minutes avoided)', p0(c.prevented_rate), p0(b.prevented_rate)],
     ['Failing minutes avoided, on average', p0(c.mean_failure_reduction), p0(b.mean_failure_reduction)],
     ['Picked a lever that cannot fix it', p0(c.wrong_lever_rate), p0(b.wrong_lever_rate)],
     ['Handed back to humans', p0(c.abstain_rate ?? 0), '–'],
+    ...(w ? [
+      ['Watching every 4 minutes instead: incidents prevented', p0(w.prevented_rate), p0(b.prevented_rate)],
+      ['Watching every 4 minutes instead: failing minutes avoided', p0(w.mean_failure_reduction), p0(b.mean_failure_reduction)],
+    ] as [string, string, string][] : []),
   ]
   return (
     <>
@@ -90,8 +94,11 @@ export function Results() {
     <main className="mx-auto w-full max-w-[1100px] overflow-y-auto p-8">
       <h2 className="text-2xl">Does the fix actually work?</h2>
       <p className="mt-2 max-w-[70ch] text-ink-2">
-        Random incidents injected at the busiest times. Each method gets two attempts, and the next hour is measured in the
-        simulator against doing nothing from the same moment. A lever counts as right only if it really works when tried alone.
+        Random incidents injected at the busiest times. Each method is asked 8 minutes after the fault starts and again
+        4 minutes later, and the next hour is measured in the simulator against doing nothing from the same moment. A lever
+        counts as right only if it really works when tried alone. The last two rows give the engine what the live control
+        room gives it: a look every 4 minutes, so it can say &ldquo;not yet&rdquo; until risk rises. The ML model proposes a
+        fix whenever asked, so its numbers do not change.
       </p>
       {boards.length > 0 && (
         <section className="mt-6" aria-label="Scoreboard">
