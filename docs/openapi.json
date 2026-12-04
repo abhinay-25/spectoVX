@@ -1075,6 +1075,54 @@
         }
       }
     },
+    "/api/v1/playground": {
+      "post": {
+        "summary": "Playground",
+        "operationId": "playground_api_v1_playground_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaygroundCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaygroundCreated"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/sessions/{sid}/truth-score": {
       "get": {
         "summary": "Truth Score",
@@ -2119,6 +2167,70 @@
         ],
         "title": "OkMessage"
       },
+      "PlaygroundCreate": {
+        "properties": {
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed",
+            "description": "Same seed, same invented system."
+          },
+          "n_vars": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 14.0,
+                "minimum": 6.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Vars",
+            "description": "Number of variables (random 6-11 if omitted)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PlaygroundCreate"
+      },
+      "PlaygroundCreated": {
+        "properties": {
+          "system_id": {
+            "type": "string",
+            "title": "System Id"
+          },
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "n_variables": {
+            "type": "integer",
+            "title": "N Variables"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "system_id",
+          "session_id",
+          "seed",
+          "n_variables"
+        ],
+        "title": "PlaygroundCreated"
+      },
       "Recommendation": {
         "properties": {
           "id": {
@@ -2577,6 +2689,39 @@
           "n_found": {
             "type": "integer",
             "title": "N Found"
+          },
+          "ancestral_precision": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ancestral Precision"
+          },
+          "missed": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Missed",
+            "description": "True links not found: [source, target]."
+          },
+          "extra": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Extra",
+            "description": "Found links that are not direct true links."
           }
         },
         "additionalProperties": false,

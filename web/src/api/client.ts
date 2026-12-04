@@ -5,7 +5,7 @@
 import type { SystemSpec } from './spec'
 import type {
   BaselineResult, CausalGraph, GraphRevision, Recommendation, ResultsBundle, ScenarioSummary, StreamEvent,
-  SystemSummary, VerifyResult, WhatIfResult, ApiErrorBody,
+  SystemSummary, VerifyResult, WhatIfResult, ApiErrorBody, PlaygroundCreated, TruthScore,
 } from './models'
 
 export const MODE: 'fixtures' | 'live' = import.meta.env.VITE_API_MODE === 'live' ? 'live' : 'fixtures'
@@ -107,6 +107,16 @@ export const api = {
   async reset(sid: string): Promise<void> {
     if (MODE === 'fixtures') { await latency(); return }
     await http('POST', `/sessions/${sid}/reset`)
+  },
+  /** Invent a random system on the server and start a live session on it (live mode only). */
+  async playground(seed?: number, nVars?: number): Promise<PlaygroundCreated> {
+    if (MODE === 'fixtures') throw new ApiError(409, { code: 'needs_live', message: 'Inventing a system needs the live server.' } as ApiErrorBody)
+    return http('POST', '/playground', { seed: seed ?? null, n_vars: nVars ?? null })
+  },
+  /** How the discovered graph compares with the hidden wiring (simulated systems only). */
+  async truthScore(sid: string): Promise<TruthScore> {
+    if (MODE === 'fixtures') throw new ApiError(409, { code: 'needs_live', message: 'Needs the live server.' } as ApiErrorBody)
+    return http('GET', `/sessions/${sid}/truth-score`)
   },
   async results(): Promise<ResultsBundle> {
     if (MODE === 'fixtures') { await latency(); return fixture('results.json') }

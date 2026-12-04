@@ -103,6 +103,10 @@ def scoreboard_result(job_id: str): _todo()
 def results(): _todo()
 
 
+@router.post("/playground", response_model=S.PlaygroundCreated, responses=_R)
+def playground(body: S.PlaygroundCreate): _todo()
+
+
 @router.get("/sessions/{sid}/truth-score", response_model=S.TruthScore, responses=_R)
 def truth_score(sid: str): _todo()
 

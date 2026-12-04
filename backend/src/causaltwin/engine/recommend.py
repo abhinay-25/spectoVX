@@ -61,7 +61,7 @@ class Recommender:
     def __init__(self, model: StructuralModel, graph: DiscoveredGraph, horizon: int | None = None,
                  n_samples: int = 200, seed: int = 0, settle: int = 2,
                  edge_reliability: dict[str, float] | None = None, robust_noise: float = ROBUST_NOISE,
-                 ensemble: list[StructuralModel] | None = None):
+                 ensemble: list[StructuralModel] | None = None, min_moves: dict[str, float] | None = None):
         self.m, self.g = model, graph
         self.spec = model.spec
         self.H = horizon or self.spec.failure.horizon_steps
@@ -69,6 +69,8 @@ class Recommender:
         self.robust_noise = robust_noise
         self.ensemble = ensemble or []
         self.reliability = edge_reliability or {}
+        self.min_moves = min_moves or {}          # learn.MoveMemory: lever -> signed size of a move that fell short
+        self.escalated: set[str] = set()
         self.current = {v.id: float(model.prep.raw[v.id].iloc[-1]) for v in self.spec.variables}
         self._cache: dict[tuple, float] = {}
         self._sev_cache: dict[tuple, float] = {}
@@ -245,7 +247,24 @@ class Recommender:
             c += v.cost_per_unit * abs(to - self.current[var]) / v.range
         return round(c, 4)
 
+    def _escalate(self, var: str, x: float) -> float:
+        """A verified move on this lever fell short: never propose a smaller move in the same direction."""
+        d = self.min_moves.get(var)
+        cur = self.current[var]
+        if not d or (x - cur) * d < 0 or abs(x - cur) >= abs(d):
+            return x
+        lo, hi = self._bounds(var)
+        self.escalated.add(var)
+        return self._snap(var, min(hi, max(lo, cur + d)))
+
     def search_single(self, var: str, target: float, r0: float) -> tuple[float, float] | None:
+        res = self._search_single(var, target, r0)
+        if res is None or var not in self.min_moves:
+            return res
+        x = self._escalate(var, res[0])
+        return (x, self.objective({var: x})) if x != res[0] else res
+
+    def _search_single(self, var: str, target: float, r0: float) -> tuple[float, float] | None:
         """Smallest change of one lever reaching target (or the best it can do). Returns (value, risk)."""
         lo, hi = self._bounds(var)
         cur = self.current[var]
@@ -350,7 +369,9 @@ class Recommender:
                 changes={v: (self.current[v], x) for v, x in ch.items()}, cost=self._cost(ch),
                 risk_before=round(r0, 3), risk_after=round(r, 3), confidence=conf, extrapolation=extrap,
                 path_edge_ids=[e.id for e in path],
-                explanation="; ".join(self.explain(paths[v]) for v in ch),
+                explanation="; ".join(self.explain(paths[v]) for v in ch) + "".join(
+                    f". The last change to {self.spec.var(v).label.lower()} fell short of its forecast, so this "
+                    "moves it at least as far again" for v in ch if v in self.escalated),
             ))
         if self.mode == "severity":
             sev = {o.id: self.severity_of({v: to for v, (_, to) in o.changes.items()}) for o in options}
@@ -395,6 +416,7 @@ class Recommender:
             "risk_now": r0, "target_risk": target_risk, "mode": self.mode, "incident_active": active,
             "root": self.root, "current": {v.id: self.current[v.id] for v in self.spec.controllables},
             "rejected_candidates": rejected, "evaluations": self.n_evals,
+            "escalated_after_shortfall": sorted(self.escalated),
             "fit_quality": self.m.fit_quality, "time_taken_s": round(time.perf_counter() - t0, 2),
         }
         return Recommendation(rec_id, target_risk, round(1.0 if self.mode == "severity" else r0, 3), options,

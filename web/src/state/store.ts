@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import type { BaselineResult, CausalGraph, Recommendation, RiskEvent, TickEvent, VerifyResult } from '../api/models'
 
 const MAX_TICKS = 360
+/** Scenario id used while the session runs on an invented system (the server created the session already). */
+export const PLAYGROUND_SCENARIO = 'invented-incident'
 
 interface AppState {
   systemId: string
@@ -24,6 +26,7 @@ interface AppState {
   story: number | null                     // story-mode step, null when off
   heldRisk: number | null                  // recorded mode only: risk after a verified fix (the recording cannot react)
   job: { status: string; message: string; progress: number } | null   // what the engine is doing right now
+  playground: { seed: number; nVariables: number } | null   // set when the session runs on an invented system
   setView: (v: AppState['view']) => void
   setStory: (s: number | null) => void
   holdRisk: (r: number | null) => void
@@ -40,6 +43,8 @@ interface AppState {
   select: (node: string | null, edge?: string | null) => void
   setPending: (v: string, x: number | null) => void
   resetLive: () => void
+  enterPlayground: (systemId: string, sessionId: string, seed: number, nVariables: number) => void
+  leavePlayground: (systemId: string, scenarioId: string) => void
 }
 
 export const useApp = create<AppState>((set) => ({
@@ -63,6 +68,7 @@ export const useApp = create<AppState>((set) => ({
   story: null,
   heldRisk: null,
   job: null,
+  playground: null,
   setView: (v) => set({ view: v }),
   setStory: (st) => set({ story: st }),
   holdRisk: (r) => set({ heldRisk: r }),
@@ -89,4 +95,13 @@ export const useApp = create<AppState>((set) => ({
     return { pending: next }
   }),
   resetLive: () => set({ ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null }),
+  enterPlayground: (systemId, sessionId, seed, nVariables) => set({
+    systemId, scenarioId: PLAYGROUND_SCENARIO, sessionId, graph: null, job: null, playground: { seed, nVariables },
+    ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
+    selectedNode: null, selectedEdge: null, view: 'room',
+  }),
+  leavePlayground: (systemId, scenarioId) => set({
+    systemId, scenarioId, playground: null, graph: null, job: null,
+    ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
+  }),
 }))

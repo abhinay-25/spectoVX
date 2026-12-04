@@ -93,3 +93,39 @@ def test_demo_flow_end_to_end(client):
                                                            "params": {"fault": "cache_flush_storm", "delay": 2}})
     assert br.json()["ok"]
     assert client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {}}).status_code == 501
+
+
+def _wait_graph(client, sid: str, timeout: float = 240) -> dict:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        r = client.get(f"/api/v1/sessions/{sid}/graph")
+        if r.status_code == 200:
+            return r.json()
+        assert r.status_code == 409
+        time.sleep(1)
+    raise AssertionError("graph never became ready")
+
+
+def test_playground_rejects_bad_sizes(client):
+    r = client.post("/api/v1/playground", json={"n_vars": 99})
+    assert r.status_code == 422
+
+
+@pytest.mark.slow
+def test_playground_invents_a_system_and_runs_the_loop(client):
+    """A system nobody designed: same seed gives the same system; the engine finds its graph and acts on it."""
+    a = client.post("/api/v1/playground", json={"seed": 2024, "n_vars": 7}).json()
+    assert a["system_id"] == "random_2024" and a["n_variables"] == 7
+    spec = client.get(f"/api/v1/systems/{a['system_id']}").json()
+    assert any(v["role"] == "controllable" for v in spec["variables"])
+    assert any(s["id"] == "random_2024" and s["has_simulator"] for s in client.get("/api/v1/systems").json())
+    g = _wait_graph(client, a["session_id"])
+    assert any(e["kind"] == "causal" for e in g["edges"])
+    ts = client.get(f"/api/v1/sessions/{a['session_id']}/truth-score").json()
+    assert ts["n_true"] > 0 and 0 <= ts["ancestral_precision"] <= 1 and isinstance(ts["missed"], list)
+    while client.post(f"/api/v1/sessions/{a['session_id']}/whatif", json={"interventions": {}}).status_code == 409:
+        time.sleep(1)
+    rec = client.get(f"/api/v1/sessions/{a['session_id']}/recommend").json()
+    assert "options" in rec and "abstain" in rec
+    b = client.post("/api/v1/playground", json={"seed": 2024, "n_vars": 7}).json()
+    assert client.get(f"/api/v1/systems/{b['system_id']}").json() == spec

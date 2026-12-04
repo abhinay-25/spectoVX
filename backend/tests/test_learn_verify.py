@@ -40,3 +40,14 @@ def test_effective_levers_found_empirically():
     sim.run_until(now)
     good, base = effective_levers(sim, now)
     assert base > 0 and good == {"payment_replicas"}
+
+
+def test_move_memory_remembers_shortfalls_and_forgets_successes():
+    from causaltwin.engine.learn import MoveMemory
+    m = MoveMemory()
+    assert m.record({"pool": (50, 86)}, predicted_risk=0.0, observed_failed=True, observed_failure_share=0.8) == {"pool": 36.0}
+    # the follow-up worked: no constraint any more
+    assert m.record({"pool": (86, 122)}, predicted_risk=0.1, observed_failed=False, observed_failure_share=0.0) == {}
+    # a small miss within the forecast counts as success; a move of zero is not a lesson
+    assert m.record({"ttl": (300, 400)}, 0.3, True, 0.2) == {}
+    assert m.record({"ttl": (300, 300)}, 0.0, True, 1.0) == {}

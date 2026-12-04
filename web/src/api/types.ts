@@ -348,6 +348,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/playground": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Playground */
+        post: operations["playground_api_v1_playground_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{sid}/truth-score": {
         parameters: {
             query?: never;
@@ -726,6 +743,30 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** PlaygroundCreate */
+        PlaygroundCreate: {
+            /**
+             * Seed
+             * @description Same seed, same invented system.
+             */
+            seed?: number | null;
+            /**
+             * N Vars
+             * @description Number of variables (random 6-11 if omitted).
+             */
+            n_vars?: number | null;
+        };
+        /** PlaygroundCreated */
+        PlaygroundCreated: {
+            /** System Id */
+            system_id: string;
+            /** Session Id */
+            session_id: string;
+            /** Seed */
+            seed: number;
+            /** N Variables */
+            n_variables: number;
+        };
         /** Recommendation */
         Recommendation: {
             /** Id */
@@ -893,6 +934,18 @@ export interface components {
             n_true: number;
             /** N Found */
             n_found: number;
+            /** Ancestral Precision */
+            ancestral_precision?: number | null;
+            /**
+             * Missed
+             * @description True links not found: [source, target].
+             */
+            missed?: string[][];
+            /**
+             * Extra
+             * @description Found links that are not direct true links.
+             */
+            extra?: string[][];
         };
         /** UploadResult */
         UploadResult: {
@@ -1817,6 +1870,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultsBundle"];
+                };
+            };
+        };
+    };
+    playground_api_v1_playground_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaygroundCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaygroundCreated"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

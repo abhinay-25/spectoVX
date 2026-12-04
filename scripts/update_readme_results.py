@@ -16,22 +16,33 @@ def pct(x) -> str:
     return "–" if x is None else f"{(0.0 if abs(x) < 0.005 else x):.0%}"
 
 
+def vs(c, b, lower_is_better: bool = False) -> str:
+    """'c vs b' with the better of the two in bold (no bold on a tie): the table must not flatter either side."""
+    if c is None or b is None or round(c, 2) == round(b, 2):
+        return f"{pct(c)} vs {pct(b)}"
+    c_wins = (c < b) if lower_is_better else (c > b)
+    return f"**{pct(c)}** vs {pct(b)}" if c_wins else f"{pct(c)} vs **{pct(b)}**"
+
+
 def scoreboard_table() -> str:
-    rows = []
-    for d in sorted(RES.glob("*/seed*/scoreboard.json")) + sorted(RES.glob("seed*/scoreboard.json")):
+    rows, commits = [], set()
+    for d in sorted(RES.glob("*/seed*/scoreboard.json")):
         r = json.loads(d.read_text())
         s, p = r["summary"], r["params"]
         c, b = s["causal"], s["baseline"]
+        mark = d.parent / "COMMIT"
+        commits.add(mark.read_text().strip() if mark.exists() else "unknown")
         rows.append(f"| {p.get('domain', 'cloud_checkout')} | {p['seed']} | {s['n_incidents']} | "
-                    f"**{pct(c['prevented_rate'])}** vs {pct(b['prevented_rate'])} | "
-                    f"**{pct(c['mean_failure_reduction'])}** vs {pct(b['mean_failure_reduction'])} | "
-                    f"**{pct(c['wrong_lever_rate'])}** vs {pct(b['wrong_lever_rate'])} |")
+                    f"{vs(c['prevented_rate'], b['prevented_rate'])} | "
+                    f"{vs(c['mean_failure_reduction'], b['mean_failure_reduction'])} | "
+                    f"{vs(c['wrong_lever_rate'], b['wrong_lever_rate'], lower_is_better=True)} |")
     if not rows:
         return "_No scoreboard results yet._"
     head = ("| Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | "
             "Wrong lever |\n|---|---|---|---|---|---|")
-    commit = (RES / "COMMIT").read_text().strip() if (RES / "COMMIT").exists() else "see git log"
-    return head + "\n" + "\n".join(rows) + f"\n\nAll runs on the same code (commit `{commit}`). " \
+    same = (f"All runs on the same code (commit `{commits.pop()}`)." if len(commits) == 1
+            else f"Runs come from different commits ({', '.join(sorted(commits))}); rerun scripts/run_final_results.sh.")
+    return head + "\n" + "\n".join(rows) + f"\n\n{same} Better value in bold. " \
         "Each method gets two attempts; outcomes measured in the simulator over the next hour, against doing nothing."
 
 
@@ -42,15 +53,22 @@ def generalization_block() -> str:
     r = json.loads(f.read_text())
     s = r["summary"]
     d, fx, ux = s["discovery"], s["fixable"], s["unfixable_by_one_lever"]
-    return (f"{s['n_systems']} systems invented at random (seeds {r['params']['seed']}+, never used during development), "
-            f"no tiers and no knowledge links. Engine crashes: **{s.get('engine_errors', 0)}**.\n\n"
-            f"| Measure | Causal engine | ML baseline |\n|---|---|---|\n"
-            f"| Discovery vs exact truth (precision / recall / ancestral precision) | "
-            f"{d['precision']:.2f} / {d['recall']:.2f} / {d['ancestral_precision']:.2f} | – |\n"
-            f"| Fixable incidents (n = {fx['n']}): picked an effective lever | **{pct(fx['causal_right_lever'])}** | {pct(fx['ml_right_lever'])} |\n"
-            f"| Fixable incidents: avoided at least half the failing minutes | **{pct(fx['causal_prevented_half'])}** | {pct(fx['ml_prevented_half'])} |\n"
-            f"| Fixable incidents: mean failing minutes avoided | **{pct(fx['causal_mean_reduction'])}** | {pct(fx['ml_mean_reduction'])} |\n"
-            f"| Not fixable by one lever (n = {ux['n']}): abstained | {ux['causal_abstained']} | – |\n")
+    out = (f"{s['n_systems']} systems invented at random (seeds {r['params']['seed']}+, never used during development), "
+           f"no tiers and no knowledge links. Engine crashes: **{s.get('engine_errors', 0)}**.\n\n"
+           f"| Measure | Causal engine vs ML baseline |\n|---|---|\n"
+           f"| Discovery vs exact truth (precision / recall / ancestral precision) | "
+           f"{d['precision']:.2f} / {d['recall']:.2f} / {d['ancestral_precision']:.2f} (ML has no graph) |\n"
+           f"| One shot, fixable incidents (n = {fx['n']}): picked an effective lever | {vs(fx['causal_right_lever'], fx['ml_right_lever'])} |\n"
+           f"| One shot, fixable: avoided at least half the failing minutes | {vs(fx['causal_prevented_half'], fx['ml_prevented_half'])} |\n"
+           f"| One shot, fixable: mean failing minutes avoided | {vs(fx['causal_mean_reduction'], fx['ml_mean_reduction'])} |\n")
+    cl = s.get("closed_loop")
+    if cl and cl["fixable"]["causal"]:
+        for name, k in (("fixable", "fixable"), ("all incidents", "all")):
+            c, m = cl[k]["causal"], cl[k]["ml"]
+            out += (f"| Closed loop (2 attempts), {name}: prevented | {vs(c['prevented'], m['prevented'])} |\n"
+                    f"| Closed loop (2 attempts), {name}: mean failing minutes avoided | "
+                    f"{vs(c['mean_reduction'], m['mean_reduction'])} |\n")
+    return out + f"| Not fixable by one lever (n = {ux['n']}): engine abstained | {ux['causal_abstained']} |\n"
 
 
 def main() -> None:

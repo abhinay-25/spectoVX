@@ -10,7 +10,8 @@ import { RiskGauge } from './components/rail/RiskGauge'
 import { WhatIf } from './components/rail/WhatIf'
 import { Results } from './components/Results'
 import { Story } from './components/Story'
-import { useApp } from './state/store'
+import { AnswerKey } from './components/rail/AnswerKey'
+import { PLAYGROUND_SCENARIO, useApp } from './state/store'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } })
 
@@ -18,6 +19,7 @@ function useSession() {
   const { systemId, scenarioId, setSession, sessionId, setGraph, addTick, setRisk, setStreamStatus, graph: current } = useApp()
   const qc = useQueryClient()
   useEffect(() => {
+    if (scenarioId === PLAYGROUND_SCENARIO) return   // the playground call already created the session
     let cancelled = false
     api.startSession(systemId, scenarioId).then((id) => { if (!cancelled) setSession(id) })
     return () => { cancelled = true }
@@ -64,6 +66,7 @@ function Shell() {
         <Story />
         <aside aria-label="Instruments" className="mx-4 mt-4 flex min-h-0 flex-col overflow-y-auto pr-1">
           <RiskGauge />
+          <AnswerKey />
           <FixPanel />
           <Compare />
           <WhatIf />

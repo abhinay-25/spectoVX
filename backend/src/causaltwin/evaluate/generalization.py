@@ -2,6 +2,8 @@
 
 For each random system: discovery is scored against the exact ground truth, then an incident is injected and both
 the causal engine and the ML baseline get one recommendation, verified in the true system over the next hour.
+Then the same incident is replayed as a closed loop (the scoreboard's rules: act, observe 4 minutes, learn, act
+again), so the learning step is also tested on systems it was never tuned on.
 A lever counts as effective if, tried alone, it avoids at least half the failing minutes. When no lever is
 effective, the right answer is to abstain or to mitigate, and we score that separately.
 
@@ -23,6 +25,7 @@ from causaltwin.engine.discovery import discover
 from causaltwin.engine.ingest import prepare
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel
+from causaltwin.evaluate.scoreboard import _causal_loop, _ml_loop
 from causaltwin.evaluate.truth_score import score
 from causaltwin.evaluate.verify import effective_levers, outcome
 from causaltwin.sim.domains.random_system import random_system
@@ -44,6 +47,8 @@ class SystemResult:
     causal_abstained: bool
     ml_lever: list[str]
     ml_reduction: float
+    causal_loop_failing: int     # closed loop, 2 attempts: failing minutes in the hour (no action: failing_no_action)
+    ml_loop_failing: int
     seconds: float
 
 
@@ -71,9 +76,11 @@ def one(seed: int) -> SystemResult | None:
             m_red = outcome(sim, now, {b.naive_fix.var: b.naive_fix.to_value}).reduction
     except ValueError:
         pass
+    k_c = _causal_loop(sim, now, g)[0]
+    k_m = _ml_loop(sim, now)[0]
     return SystemResult(seed, len(sim.spec.variables), s.precision, s.recall, s.ancestral_precision, base,
                         sorted(good), c_lever, round(c_red, 3), bool(rec.abstain and not rec.options),
-                        m_lever, round(m_red, 3), round(time.perf_counter() - t0, 1))
+                        m_lever, round(m_red, 3), k_c, k_m, round(time.perf_counter() - t0, 1))
 
 
 def summarise(rows: list[SystemResult]) -> dict:
@@ -82,6 +89,14 @@ def summarise(rows: list[SystemResult]) -> dict:
 
     def hit(levers, r):
         return bool(levers) and bool(set(levers) & set(r.effective))
+
+    def loop(rs: list[SystemResult], which: str) -> dict | None:
+        if not rs:
+            return None
+        k = [getattr(r, f"{which}_loop_failing") for r in rs]
+        red = [max(0.0, 1 - ki / r.failing_no_action) for ki, r in zip(k, rs, strict=True)]
+        prevented = [ki <= max(2, 0.1 * r.failing_no_action) for ki, r in zip(k, rs, strict=True)]
+        return {"mean_reduction": round(float(np.mean(red)), 3), "prevented": round(float(np.mean(prevented)), 3)}
 
     return {
         "n_systems": len(rows),
@@ -97,6 +112,8 @@ def summarise(rows: list[SystemResult]) -> dict:
             "causal_prevented_half": round(float(np.mean([r.causal_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
             "ml_prevented_half": round(float(np.mean([r.ml_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
         },
+        "closed_loop": {"fixable": {"causal": loop(fixable, "causal"), "ml": loop(fixable, "ml")},
+                        "all": {"causal": loop(rows, "causal"), "ml": loop(rows, "ml")}},
         "unfixable_by_one_lever": {
             "n": len(unfixable),
             "causal_abstained": int(sum(r.causal_abstained for r in unfixable)),
@@ -109,7 +126,7 @@ def summarise(rows: list[SystemResult]) -> dict:
 
 def to_markdown(res: dict) -> str:
     s = res["summary"]
-    d, f, u = s["discovery"], s["fixable"], s["unfixable_by_one_lever"]
+    d, f, u, cl = s["discovery"], s["fixable"], s["unfixable_by_one_lever"], s["closed_loop"]
     pc = lambda x: "–" if x is None else f"{x:.0%}"
     return "\n".join([
         f"# Generalisation: {s['n_systems']} random systems (seeds {res['params']['seed']}..)",
@@ -125,6 +142,15 @@ def to_markdown(res: dict) -> str:
         f"| Picked an effective lever | {pc(f['causal_right_lever'])} | {pc(f['ml_right_lever'])} |",
         f"| Avoided at least half the failing minutes | {pc(f['causal_prevented_half'])} | {pc(f['ml_prevented_half'])} |",
         f"| Mean share of failing minutes avoided | {pc(f['causal_mean_reduction'])} | {pc(f['ml_mean_reduction'])} |",
+        "",
+        "Closed loop (act, observe 4 minutes, learn, act again; scoreboard rules):",
+        "",
+        "| Incidents | Causal: prevented | ML: prevented | Causal: mean minutes avoided | ML: mean minutes avoided |",
+        "|---|---|---|---|---|",
+        *[f"| {name} (n = {n_}) | {pc(cl[k_]['causal']['prevented'])} | {pc(cl[k_]['ml']['prevented'])} | "
+          f"{pc(cl[k_]['causal']['mean_reduction'])} | {pc(cl[k_]['ml']['mean_reduction'])} |"
+          for name, k_, n_ in (("Fixable by one lever", "fixable", f['n']), ("All", "all", s['n_systems']))
+          if cl[k_]['causal'] is not None],
         "",
         (f"Incidents no single lever can fix (n = {u['n']}): the engine abstained on {u['causal_abstained']}; "
         f"mean failing minutes avoided: causal {pc(u['causal_mean_reduction'])}, ML {pc(u['ml_mean_reduction'])}."),

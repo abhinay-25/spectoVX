@@ -105,3 +105,19 @@ def test_demo_recommends_payment_replicas_and_learns_from_outcome():
     if rec2.options:  # if the first fix was not enough, the engine asks for more of the same lever
         assert list(rec2.options[0].changes) == ["payment_replicas"]
         assert rec2.options[0].changes["payment_replicas"][1] > first.changes["payment_replicas"][1]
+
+
+def test_a_move_that_fell_short_is_never_repeated_smaller():
+    """Closed loop: after a verified shortfall the next move on that lever is at least as large again."""
+    spec, df = _spec(), _data()
+    first, _ = _rec(spec, df)
+    to = first.options[0].changes["k"][1]
+    assert to < 9   # the unconstrained fix is a modest raise, so escalation has room to show
+    rec, _ = _rec(spec, df, min_moves={"k": 4.0})
+    o = next(o for o in rec.options if "k" in o.changes)
+    assert o.changes["k"][1] >= 9 and "fell short" in o.explanation
+    assert rec.audit["escalated_after_shortfall"] == ["k"]
+    # a shortfall recorded in the other direction never forces the lever the wrong way
+    rec, _ = _rec(spec, df, min_moves={"k": -3.0})
+    assert next(o for o in rec.options if "k" in o.changes).changes["k"][1] > 5
+    assert rec.audit["escalated_after_shortfall"] == []

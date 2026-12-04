@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Produce every published result on the current commit. Resumable: a result already produced by this commit is
+# skipped (each output folder records the commit that made it), so a restarted machine picks up where it stopped.
+set -u
+cd "$(dirname "$0")/../backend"
+HEAD=$(git rev-parse --short HEAD)
+OUT=../docs/results
+done_by_head() { [ -f "$1/COMMIT" ] && [ "$(cat "$1/COMMIT")" = "$HEAD" ]; }
+
+if [ "$(cat "$OUT/generalization.COMMIT" 2>/dev/null)" != "$HEAD" ]; then
+  uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000 --out "$OUT" \
+    && echo "$HEAD" > "$OUT/generalization.COMMIT"
+fi
+for run in cloud_checkout:1 cloud_checkout:2 cloud_checkout:3 factory_cell:1 factory_cell:2; do
+  d=${run%%:*}; s=${run##*:}; dir="$OUT/$d/seed$s"
+  done_by_head "$dir" && continue
+  uv run python -m causaltwin.evaluate.scoreboard --domain "$d" --n 24 --seed "$s" --n-boot 10 --out "$dir" \
+    && echo "$HEAD" > "$dir/COMMIT"
+done
+echo "all results on $HEAD"

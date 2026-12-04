@@ -22,7 +22,7 @@ from causaltwin.engine.baseline import fit_baseline
 from causaltwin.engine.confidence import bootstrap_stability
 from causaltwin.engine.discovery import DiscoveredGraph, discover
 from causaltwin.engine.ingest import prepare
-from causaltwin.engine.learn import EdgeReliability
+from causaltwin.engine.learn import EdgeReliability, MoveMemory
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel
 from causaltwin.evaluate.verify import OBSERVE_MINUTES, SETTLE, effective_levers
@@ -63,7 +63,7 @@ def _failing_after(sim, now: int) -> int:
 
 def _causal_loop(sim, now, graph: DiscoveredGraph) -> tuple[int, list[str], list[dict], bool, float]:
     snap = sim.snapshot()
-    rel = EdgeReliability()
+    rel, mem = EdgeReliability(), MoveMemory()
     levers, changes_log, abstained, t_first = [], [], False, 0.0
     for a in range(ATTEMPTS):
         t = now + a * OBSERVE
@@ -71,7 +71,7 @@ def _causal_loop(sim, now, graph: DiscoveredGraph) -> tuple[int, list[str], list
         t0 = time.perf_counter()
         prep = prepare(sim.spec, sim.history(0, t))
         model = StructuralModel(sim.spec, prep, graph).fit()
-        rec = Recommender(model, graph, edge_reliability=rel.as_dict()).recommend(TARGET)
+        rec = Recommender(model, graph, edge_reliability=rel.as_dict(), min_moves=mem.shortfalls).recommend(TARGET)
         if a == 0:
             t_first = time.perf_counter() - t0
         if not rec.options:
@@ -89,6 +89,7 @@ def _causal_loop(sim, now, graph: DiscoveredGraph) -> tuple[int, list[str], list
         sim.run_until(t + OBSERVE)
         window = sim.failing(t + SETTLE, t + OBSERVE)
         rel.update(best.path_edge_ids, best.risk_after, bool(window.any()), float(window.mean()))
+        mem.record(best.changes, best.risk_after, bool(window.any()), float(window.mean()))
     sim.run_until(now + OBSERVE_MINUTES)
     k = _failing_after(sim, now)
     sim.restore(snap)

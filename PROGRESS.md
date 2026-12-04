@@ -13,23 +13,23 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T01 | System spec schema + cloud spec | must | done | 22 spec tests incl. property test + PCMCI link-assumption run |
 | T02 | Simulator engine + cloud checkout domain | must | done | 24 sim tests; 3 scenarios fail cleanly; traps verified |
 | T03 | API contract + fixtures (unblocks web) | must | done | 17 routes; TS types generated; 16 contract tests |
-| T04 | Causal discovery + confidence + ground-truth scoring | must | done | strict F1 0.60 (target 0.75 NOT met), ancestral precision 0.91; demo lever found |
-| T05 | Structural model + what-if (do) simulation | must | done | payment what-if ≈ truth; DB-saturation faults under-predicted |
+| T04 | Causal discovery + confidence + ground-truth scoring | must | done | strict P 0.55 / R 0.67 (F1 target 0.75 not met), ancestral precision 0.91; random systems P 0.92 / R 0.79 |
+| T05 | Structural model + what-if (do) simulation | must | done | multistep-selected per-node models; payment what-if matches truth |
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | done | AUC 0.86 (payment); SHAP blames web_replicas; its fix fails in true sim |
-| T07 | Minimum-cost fix recommender + abstain | must | done | right lever on payment; first fix undersized (7), learns to 8 after 4 min |
-| T08 | Apply-and-verify loop + impact scoreboard | must | done (results mixed) | seed 1: causal 41% prevented vs ML 0%; seed 2: causal 6% vs ML 31% — investigate |
-| T09 | FastAPI server, DuckDB, SSE, jobs | must | mostly done | all routes + SSE + jobs; DuckDB persistence NOT done (in-memory + joblib graph cache); slow e2e test not yet run |
+| T07 | Minimum-cost fix recommender + abstain | must | done | robust risk + safety margin; active-incident root-cause mode |
+| T08 | Apply-and-verify loop + impact scoreboard | must | done | domain-generic scoreboard; final runs on frozen code in docs/results/ |
+| T09 | FastAPI server, SSE, jobs | must | done | DuckDB persistence cut (in-memory sessions + joblib graph cache); slow e2e passes |
 | T10 | Web foundation + design system | must | done | tokens, fonts, fixtures/live client, store, shell |
 | T11 | Causal graph view | must | done | ELK routes, P&ID bubbles, title block, legend, focus path |
 | T12 | Control-room panels | must | done | gauge, fix panel, ML vs causal, what-if sliders + band, timeline |
-| T13 | Signature moment: apply fix pulse | must | done | lag-timed pulse; ML pulse stops halfway; fixture-mode risk does not drop after fix yet |
-| T14 | Story mode, scoreboard view, states, accessibility | should | todo | |
-| T15 | Second domain, Break-it mode, CSV upload | should/stretch | todo | |
-| T16 | Credibility and scale: refuters, hidden confounder, benchmark | should/stretch | todo | |
-| T17 | Deploy, README, demo script, final QA | must | todo | |
+| T13 | Signature moment: apply fix pulse | must | done | lag-timed pulse; ML pulse stops halfway |
+| T14 | Story mode, results view, states, accessibility | should | done | Walk me through it; Results page (domains, seeds, generalisation); incident banner |
+| T15 | Second domain, Break-it mode, CSV upload | should/stretch | partly done | factory domain done (engine unchanged); Break-it cut; CSV upload moved to T22 |
+| T16 | Credibility and scale: refuters, hidden confounder, benchmark | should/stretch | partly done | 40-system generalisation test replaces it; refuters cut; LPCMCI and scale chart moved to T24/T25 |
+| T17 | README, demo script, final QA | must | in progress | README auto-filled from docs/results; deploy not required by the form |
 | T18 | Submission pack: deck (PDF on Drive), form text, AI checklist numbers, video ≤ 5 min | must | todo | |
 | T19 | "Explain to me" button (LLM rephrases audit trace, grounded) | optional | todo | only if T08/T13/T17/T18 safe |
-| T20 | Extras plan + robustness gate (tasks/T20-extras-plan.md) | gate | in progress | random-system generalisation test built |
+| T20 | Extras plan + robustness gate (tasks/T20-extras-plan.md) | gate | in progress | waiting on final scoreboards (frozen code) |
 | T21 | Random-system playground in the UI | extra | todo | after gate |
 | T22 | Bring your own data (CSV + spec builder) | extra | todo | after gate |
 | T23 | Incident report export | extra | todo | after gate |

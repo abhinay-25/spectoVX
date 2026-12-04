@@ -2,6 +2,7 @@ import * as Select from '@radix-ui/react-select'
 import { useQuery } from '@tanstack/react-query'
 import { api, MODE } from '../api/client'
 import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useApp } from '../state/store'
 
 function Picker({ label, value, items, onChange }: {
@@ -32,11 +33,25 @@ function Picker({ label, value, items, onChange }: {
 }
 
 export function TopBar() {
-  const { systemId, scenarioId, live, setLive, streamStatus, view, setView, setStory, sessionId, resetLive } = useApp()
+  const { systemId, scenarioId, live, setLive, streamStatus, view, setView, setStory, sessionId, resetLive, playground,
+    enterPlayground, leavePlayground } = useApp()
+  const [inventing, setInventing] = useState<string | null>(null)
   const pickSystem = async (id: string) => {
     const sc = await api.scenarios(id)
+    if (playground) { leavePlayground(id, sc[0]?.id ?? ''); return }
     resetLive()
     useApp.setState({ systemId: id, scenarioId: sc[0]?.id ?? '', graph: null })
+  }
+  const invent = async () => {
+    setInventing('Inventing a system and running its history')
+    try {
+      const p = await api.playground()
+      enterPlayground(p.system_id, p.session_id, p.seed, p.n_variables)
+      qc.invalidateQueries({ queryKey: ['systems'] })
+      setInventing(null)
+    } catch (e) {
+      setInventing(`Could not invent a system: ${(e as Error).message}`)
+    }
   }
   const pickScenario = (id: string) => { resetLive(); useApp.setState({ scenarioId: id, graph: null }) }
   const qc = useQueryClient()
@@ -46,12 +61,23 @@ export function TopBar() {
     qc.invalidateQueries()
   }
   const systems = useQuery({ queryKey: ['systems'], queryFn: api.systems })
-  const scenarios = useQuery({ queryKey: ['scenarios', systemId], queryFn: () => api.scenarios(systemId) })
+  // invented systems stay out of the picker unless one is running now
+  const systemItems = (systems.data ?? []).filter((s) => !s.id.startsWith('random_') || s.id === systemId)
+  const scenarios = useQuery({ queryKey: ['scenarios', systemId], queryFn: () => api.scenarios(systemId), enabled: !playground })
   return (
     <header className="flex items-center gap-4 border-b border-rule px-5 py-2.5">
       <h1 className="text-lg font-semibold tracking-tight">CausalTwin</h1>
-      <Picker label="System" value={systemId} items={systems.data ?? []} onChange={pickSystem} />
-      <Picker label="Scenario" value={scenarioId} items={scenarios.data ?? []} onChange={pickScenario} />
+      <Picker label="System" value={systemId} items={systemItems} onChange={pickSystem} />
+      {playground
+        ? <span className="text-sm text-ink-2">Invented incident, seed <span className="num text-ink">{playground.seed}</span></span>
+        : <Picker label="Scenario" value={scenarioId} items={scenarios.data ?? []} onChange={pickScenario} />}
+      {MODE === 'live' && view === 'room' && (
+        <button type="button" onClick={invent} disabled={inventing !== null && !inventing.startsWith('Could')}
+          className="border border-rule bg-sheet px-3 py-1 text-sm rounded-[var(--radius-ctl)] hover:border-ink-2 disabled:text-ink-2">
+          {playground ? 'Invent another system' : 'Invent a system'}
+        </button>
+      )}
+      {inventing && <span className="text-sm text-ink-2" role="status">{inventing}</span>}
       <nav aria-label="Views" className="ml-2 flex text-sm">
         {(['room', 'results'] as const).map((v) => (
           <button key={v} type="button" aria-current={view === v ? 'page' : undefined} onClick={() => setView(v)}

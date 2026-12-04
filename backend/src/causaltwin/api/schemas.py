@@ -56,6 +56,18 @@ class SessionCreated(_M):
     session_id: str
 
 
+class PlaygroundCreate(_M):
+    seed: int | None = Field(None, ge=0, le=1_000_000, description="Same seed, same invented system.")
+    n_vars: int | None = Field(None, ge=6, le=14, description="Number of variables (random 6-11 if omitted).")
+
+
+class PlaygroundCreated(_M):
+    system_id: str
+    session_id: str
+    seed: int
+    n_variables: int
+
+
 class UploadResult(_M):
     session_id: str
     rows: int
@@ -280,6 +292,9 @@ class TruthScore(_M):
     shd: int
     n_true: int
     n_found: int
+    ancestral_precision: float | None = None
+    missed: list[list[str]] = Field(default_factory=list, description="True links not found: [source, target].")
+    extra: list[list[str]] = Field(default_factory=list, description="Found links that are not direct true links.")
 
 
 class OkMessage(_M):

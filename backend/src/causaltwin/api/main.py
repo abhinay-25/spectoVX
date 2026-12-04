@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import secrets
 import uuid
 from contextlib import asynccontextmanager
 
@@ -23,11 +24,14 @@ from causaltwin.engine.spec import SpecError, SystemSpec, load_spec
 from causaltwin.engine.whatif import what_if
 from causaltwin.evaluate import verify as V
 from causaltwin.sim.domains import cloud_checkout, factory_cell
+from causaltwin.sim.domains import random_system as random_domain
 
 log = structlog.get_logger()
 
 # ---- registry ----------------------------------------------------------------------------------------
 SIMULATORS = {"cloud_checkout": cloud_checkout, "factory_cell": factory_cell}
+PLAYGROUND: list[str] = []   # ids of invented systems, oldest first (kept in memory only)
+MAX_PLAYGROUND = 6
 SYSTEMS: dict[str, SystemSpec] = {}
 SESSIONS: dict[str, Session] = {}
 
@@ -62,6 +66,27 @@ def _new_sim_session(spec: SystemSpec, scenario_id: str, seed: int | None) -> Se
                 fault_start=fault_start, live_start=sc.history_steps)
     s.snapshot_live_start()
     return s
+
+
+def _new_playground_session(seed: int, n_vars: int | None) -> Session:
+    """Invent a system nobody designed, run its history and schedule an incident right after it."""
+    sim, sc, fault_start = random_domain.random_system(seed, n_vars)
+    sim.run_until(sc.history_steps)
+    s = Session(id="ses-" + uuid.uuid4().hex[:8], spec=sim.spec, sim=sim, scenario_id=sc.id,
+                fault_start=fault_start, live_start=sc.history_steps)
+    s.snapshot_live_start()
+    return s
+
+
+def _register_playground(spec: SystemSpec) -> None:
+    SYSTEMS[spec.id] = spec
+    if spec.id in PLAYGROUND:
+        PLAYGROUND.remove(spec.id)
+    PLAYGROUND.append(spec.id)
+    while len(PLAYGROUND) > MAX_PLAYGROUND:
+        old = PLAYGROUND.pop(0)
+        if not any(x.spec.id == old for x in SESSIONS.values()):
+            SYSTEMS.pop(old, None)
 
 
 def _evict() -> None:
@@ -131,7 +156,7 @@ r = APIRouter(prefix="/api/v1")
 @r.get("/systems", response_model=list[S.SystemSummary])
 def list_systems():
     return [S.SystemSummary(id=s.id, name=s.name, description=s.description, domain=s.id,
-                            n_variables=len(s.variables), has_simulator=s.id in SIMULATORS) for s in SYSTEMS.values()]
+                            n_variables=len(s.variables), has_simulator=s.id in SIMULATORS or s.id in PLAYGROUND) for s in SYSTEMS.values()]
 
 
 @r.post("/systems", response_model=S.CreatedId)
@@ -174,6 +199,19 @@ async def create_session(system_id: str, body: S.SessionCreate):
     start_job(s, "discover", s.build_first_graph)
     s._task = asyncio.create_task(s.run_live())
     return S.SessionCreated(session_id=s.id)
+
+
+@r.post("/playground", response_model=S.PlaygroundCreated)
+async def playground(body: S.PlaygroundCreate):
+    """Start a live session on a randomly invented system (same seed, same system)."""
+    seed = body.seed if body.seed is not None else secrets.randbelow(1_000_000)
+    _evict()
+    s = await _in_pool(_new_playground_session, seed, body.n_vars)
+    _register_playground(s.spec)
+    SESSIONS[s.id] = s
+    start_job(s, "discover", s.build_first_graph)
+    s._task = asyncio.create_task(s.run_live())
+    return S.PlaygroundCreated(system_id=s.spec.id, session_id=s.id, seed=seed, n_variables=len(s.spec.variables))
 
 
 @r.post("/systems/{system_id}/data", response_model=S.UploadResult)
@@ -319,6 +357,7 @@ async def post_verify(sid: str, body: S.VerifyRequest):
     def run():
         with s.lock:
             now = s.sim.t
+            before = s.sim.history(now - 1, now).iloc[-1]
             o = V.outcome(s.sim, now, body.changes)
             s.sim.apply_intervention(body.changes, at=now)
         updates = []
@@ -328,6 +367,8 @@ async def post_verify(sid: str, body: S.VerifyRequest):
             first = o.failing_trace[: s.spec.failure.horizon_steps]
             updates = s.reliability.update(opt.path_edge_ids, opt.risk_after, any(first),
                                            sum(first) / max(len(first), 1))
+            s.moves.record({k: (float(before[k]), float(v)) for k, v in body.changes.items()}, opt.risk_after,
+                           any(first), sum(first) / max(len(first), 1))
             for a in s.audit:
                 if a["recommendation_id"] == rec.id:
                     a["outcome"] = {"prevented": o.prevented, "reduction": o.reduction}
@@ -368,10 +409,12 @@ def job_status(job_id: str):
 @r.post("/systems/{system_id}/scoreboard", response_model=S.JobCreated)
 def post_scoreboard(system_id: str, body: S.ScoreboardRequest):
     _system(system_id)
-    if system_id != "cloud_checkout":
-        raise ApiError(409, "no_simulator", "The scoreboard needs a simulator.")
     from causaltwin.evaluate import scoreboard as sb
-    job = start_job(None, "scoreboard", lambda job: sb.run(body.n_faults, body.seed, settings.n_boot, n_jobs=1))
+    if system_id not in sb.DOMAINS:
+        raise ApiError(409, "no_simulator", "The scoreboard needs a simulator with known faults.",
+                       hint=f"Available: {sorted(sb.DOMAINS)}")
+    job = start_job(None, "scoreboard", lambda job: sb.run(body.n_faults, body.seed, settings.n_boot, n_jobs=1,
+                                                            domain=system_id))
     return S.JobCreated(job_id=job.id)
 
 
@@ -390,8 +433,10 @@ def scoreboard_result(job_id: str):
 @r.get("/systems/{system_id}/scoreboard/latest", response_model=S.Scoreboard)
 def scoreboard_latest(system_id: str):
     _system(system_id)
-    path = settings.results_dir / "scoreboard.json"
-    if not path.exists():
+    runs = sorted((settings.results_dir / system_id).glob("seed*/scoreboard.json"), key=lambda p: p.stat().st_mtime)
+    legacy = settings.results_dir / "scoreboard.json"
+    path = runs[-1] if runs else legacy
+    if not runs and (system_id != "cloud_checkout" or not legacy.exists()):
         raise ApiError(404, "no_results", "No scoreboard has been run yet.",
                        hint="Run: uv run python -m causaltwin.evaluate.scoreboard")
     res = json.loads(path.read_text())
@@ -426,7 +471,8 @@ def truth_score(sid: str):
     from causaltwin.evaluate.truth_score import score
     sc = score(s.graph, s.sim.truth())
     return S.TruthScore(precision=sc.precision, recall=sc.recall, f1=sc.f1, shd=sc.shd, n_true=sc.n_true,
-                        n_found=sc.n_found)
+                        n_found=sc.n_found, ancestral_precision=sc.ancestral_precision,
+                        missed=[list(e) for e in sc.missed], extra=[list(e) for e in sc.extra])
 
 
 @r.post("/sessions/{sid}/break", response_model=S.BreakResult)

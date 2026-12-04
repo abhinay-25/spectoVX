@@ -25,7 +25,7 @@ from causaltwin.engine.baseline import fit_baseline
 from causaltwin.engine.confidence import bootstrap_stability
 from causaltwin.engine.discovery import DiscoveredGraph, discover
 from causaltwin.engine.ingest import Prepared, prepare, prepare_like
-from causaltwin.engine.learn import EdgeReliability
+from causaltwin.engine.learn import EdgeReliability, MoveMemory
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel, risk
 from causaltwin.engine.spec import SystemSpec
@@ -99,6 +99,7 @@ class Session:
     model: StructuralModel | None = None
     ensemble: list[StructuralModel] = field(default_factory=list)
     reliability: EdgeReliability = field(default_factory=EdgeReliability)
+    moves: MoveMemory = field(default_factory=MoveMemory)
     recommendations: dict[str, object] = field(default_factory=dict)
     audit: list[dict] = field(default_factory=list)
     subscribers: list[asyncio.Queue] = field(default_factory=list)
@@ -182,7 +183,8 @@ class Session:
 
     def recommend(self, target_risk: float) -> object:
         m, ens = self.live_model()
-        rec = Recommender(m, self.graph, edge_reliability=self.reliability.as_dict(), ensemble=ens).recommend(target_risk)
+        rec = Recommender(m, self.graph, edge_reliability=self.reliability.as_dict(), ensemble=ens,
+                          min_moves=self.moves.shortfalls).recommend(target_risk)
         with self.lock:
             self.recommendations[rec.id] = rec
             self.audit.append({"recommendation_id": rec.id, "created_at": convert.now_iso(),
@@ -248,6 +250,7 @@ class Session:
         with self.lock:
             self.sim.restore(self._snapshot)
             self.reliability = EdgeReliability()
+            self.moves = MoveMemory()
         if self.prep is not None:
             self.refit_on_latest()
 
