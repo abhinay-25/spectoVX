@@ -95,8 +95,9 @@ def _register_playground(spec: SystemSpec) -> None:
 
 
 def _evict() -> None:
+    """Make room for one more session: close the one nobody has looked at for longest (not simply the oldest)."""
     while len(SESSIONS) >= settings.max_sessions:
-        oldest = next(iter(SESSIONS))
+        oldest = min(SESSIONS, key=lambda k: SESSIONS[k].last_seen)
         s = SESSIONS.pop(oldest)
         if s._task:
             s._task.cancel()
@@ -514,7 +515,19 @@ def load_results(results_dir) -> S.ResultsBundle:
     if b.exists():
         raw = json.loads(b.read_text())
         bench = {"params": raw["params"], "by_size": raw["by_size"]}
-    return S.ResultsBundle(scoreboards=boards, generalization=gen, benchmark=bench)
+    h = results_dir / "generalization_hard.json"
+    hard = None
+    if h.exists():
+        raw = json.loads(h.read_text())
+        hard = {"blocks": raw["blocks"], "ci95": raw["ci95"], "engine_errors": raw["pooled"].get("engine_errors", 0),
+                "n_systems": raw["pooled"]["n_systems"], "discovery": raw["pooled"]["discovery"],
+                "closed_loop": raw["pooled"]["closed_loop"], "by_trait": raw["pooled"].get("by_trait", {})}
+    dr = results_dir / "drift.json"
+    drift = None
+    if dr.exists():
+        raw = json.loads(dr.read_text())
+        drift = {"window_steps": raw["window_steps"], "random": raw["random"], "domains": raw["domains"]}
+    return S.ResultsBundle(scoreboards=boards, generalization=gen, benchmark=bench, hard=hard, drift=drift)
 
 
 @r.get("/results", response_model=S.ResultsBundle)

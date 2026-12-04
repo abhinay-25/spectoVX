@@ -1,0 +1,134 @@
+{
+  "upload": {
+    "rows": 20000,
+    "columns": 40,
+    "csv_mb": 15.0,
+    "seconds_to_first_graph": 105.1,
+    "graph_wait_s": 101.5,
+    "recommend_status": 200,
+    "server_rss_mb": [
+      411.1,
+      411.1
+    ],
+    "runtime_s": 160.4
+  },
+  "concurrent": {
+    "sessions": 4,
+    "status_codes": [
+      200
+    ],
+    "wall_s": 26.5,
+    "whatif_s": {
+      "p50": 1.255,
+      "max": 1.47
+    },
+    "recommend_s": {
+      "p50": 9.825,
+      "max": 22.4
+    },
+    "one_more_session": {
+      "created": true,
+      "oldest_now": 404,
+      "error_code": "unknown_session"
+    },
+    "server_rss_mb": [
+      317.9,
+      317.9
+    ],
+    "runtime_s": 80.9
+  },
+  "soak": {
+    "seconds": 300,
+    "graph_revisions": 4,
+    "rss_first_mb": 313.6,
+    "rss_last_mb": 359.0,
+    "rss_max_mb": 359.0,
+    "samples": [
+      {
+        "t": 0,
+        "rss_mb": 313.6
+      },
+      {
+        "t": 15,
+        "rss_mb": 316.4
+      },
+      {
+        "t": 30,
+        "rss_mb": 323.5
+      },
+      {
+        "t": 45,
+        "rss_mb": 330.4
+      },
+      {
+        "t": 60,
+        "rss_mb": 332.3
+      },
+      {
+        "t": 75,
+        "rss_mb": 334.2
+      },
+      {
+        "t": 90,
+        "rss_mb": 336.1
+      },
+      {
+        "t": 105,
+        "rss_mb": 338.5
+      },
+      {
+        "t": 120,
+        "rss_mb": 341.6
+      },
+      {
+        "t": 135,
+        "rss_mb": 352.1
+      },
+      {
+        "t": 150,
+        "rss_mb": 352.6
+      },
+      {
+        "t": 165,
+        "rss_mb": 352.6
+      },
+      {
+        "t": 180,
+        "rss_mb": 352.7
+      },
+      {
+        "t": 195,
+        "rss_mb": 352.7
+      },
+      {
+        "t": 210,
+        "rss_mb": 357.9
+      },
+      {
+        "t": 225,
+        "rss_mb": 358.3
+      },
+      {
+        "t": 240,
+        "rss_mb": 358.4
+      },
+      {
+        "t": 255,
+        "rss_mb": 358.4
+      },
+      {
+        "t": 270,
+        "rss_mb": 358.5
+      },
+      {
+        "t": 285,
+        "rss_mb": 359.0
+      }
+    ],
+    "server_rss_mb": [
+      359.1,
+      359.1
+    ],
+    "runtime_s": 315.6
+  }
+}

@@ -1008,6 +1008,20 @@ export interface components {
             benchmark?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Hard
+             * @description Second generator: per seed block, pooled summary, 95% intervals.
+             */
+            hard?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Drift
+             * @description Changed-system detection: rewired vs unchanged runs.
+             */
+            drift?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** RiskEvent */
         RiskEvent: {

@@ -352,6 +352,8 @@ class ResultsBundle(_M):
     scoreboards: list[Scoreboard]
     generalization: dict | None = None
     benchmark: dict | None = Field(None, description="Scalability benchmark: by_size means and params.")
+    hard: dict | None = Field(None, description="Second generator: per seed block, pooled summary, 95% intervals.")
+    drift: dict | None = Field(None, description="Changed-system detection: rewired vs unchanged runs.")
 
 
 class TruthScore(_M):

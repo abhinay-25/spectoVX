@@ -36,6 +36,11 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const latency = () => wait(150 + Math.random() * 450)
 
 // ---- live --------------------------------------------------------------------------------------------------
+/** The server closed this session (it keeps a few at once and closes the least recently used). */
+function sessionLost() {
+  window.dispatchEvent(new CustomEvent('causaltwin:session-lost'))
+}
+
 async function http<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(BASE + path, {
     method,
@@ -45,6 +50,7 @@ async function http<T>(method: string, path: string, body?: unknown): Promise<T>
   const json = await res.json().catch(() => ({}))
   if (!res.ok) {
     const err = (json as { error?: ApiErrorBody }).error ?? { code: 'http_' + res.status, message: res.statusText }
+    if (err.code === 'unknown_session') sessionLost()
     throw new ApiError(res.status, err as ApiErrorBody)
   }
   return json as T
@@ -183,7 +189,12 @@ export function subscribe(sid: string, onEvent: (e: StreamEvent) => void, onStat
       es?.close()
       if (closed) return
       onStatus?.('retrying')
-      setTimeout(open, delay)
+      // a stream cannot report its status code: ask once whether the session still exists before retrying
+      fetch(`${BASE}/sessions/${sid}/faults`).then(async (r) => {
+        const code = r.status === 404 ? ((await r.json().catch(() => ({}))) as { error?: { code?: string } }).error?.code : null
+        if (code === 'unknown_session') { closed = true; sessionLost() }
+        else if (!closed) setTimeout(open, delay)
+      }).catch(() => { if (!closed) setTimeout(open, delay) })
       delay = Math.min(delay * 2, 8000)
     }
   }

@@ -19,12 +19,31 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWind
 function useSession() {
   const { systemId, scenarioId, setSession, sessionId, setGraph, addTick, setRisk, setStreamStatus, graph: current } = useApp()
   const qc = useQueryClient()
+  const epoch = useApp((s) => s.sessionEpoch)
   useEffect(() => {
     if (scenarioId === PLAYGROUND_SCENARIO || scenarioId === UPLOAD_SCENARIO) return   // created by the playground or upload call
     let cancelled = false
     api.startSession(systemId, scenarioId).then((id) => { if (!cancelled) setSession(id) })
     return () => { cancelled = true }
-  }, [systemId, scenarioId, setSession])
+  }, [systemId, scenarioId, setSession, epoch])
+  useEffect(() => {
+    // the server keeps a few sessions and closes the least recently used: start a fresh one instead of a dead screen
+    const lost = () => {
+      const s = useApp.getState()
+      const custom = s.scenarioId === PLAYGROUND_SCENARIO || s.scenarioId === UPLOAD_SCENARIO
+      s.resetLive()
+      useApp.setState({
+        graph: null, job: null, sessionId: null, sessionEpoch: s.sessionEpoch + 1,
+        ...(custom ? { scenarioId: 'payment_slowdown_dinner', systemId: 'cloud_checkout', playground: null, uploaded: null } : {}),
+        lostNote: custom
+          ? 'The server closed your invented or uploaded system to make room for other visitors. Back to the demo.'
+          : 'The server closed this session to make room for other visitors, so a fresh one has started.',
+      })
+      setTimeout(() => useApp.setState({ lostNote: null }), 12000)
+    }
+    window.addEventListener('causaltwin:session-lost', lost)
+    return () => window.removeEventListener('causaltwin:session-lost', lost)
+  }, [])
   useEffect(() => {
     if (!sessionId) return
     return subscribe(sessionId, (e) => {
@@ -48,6 +67,16 @@ function useSession() {
   useEffect(() => { if (graph.data) setGraph(graph.data) }, [graph.data, setGraph])
 }
 
+function LostNote() {
+  const note = useApp((s) => s.lostNote)
+  if (!note) return null
+  return (
+    <p role="status" className="absolute top-2 left-1/2 z-20 -translate-x-1/2 border border-ink bg-sheet px-3 py-1.5 text-sm">
+      {note}
+    </p>
+  )
+}
+
 function Shell() {
   useSession()
   const view = useApp((s) => s.view)
@@ -65,6 +94,7 @@ function Shell() {
       <a href="#graph" className="skip-link">Skip to the causal graph</a>
       <TopBar />
       <main className="relative grid min-h-0 grid-cols-[1fr_380px]">
+        <LostNote />
         <GraphSheet />
         <Story />
         <aside aria-label="Instruments" className="mx-4 mt-4 flex min-h-0 flex-col overflow-y-auto pr-1">

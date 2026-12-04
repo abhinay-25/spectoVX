@@ -31,6 +31,8 @@ interface AppState {
   job: { status: string; message: string; progress: number } | null   // what the engine is doing right now
   playground: { seed: number; nVariables: number } | null   // set when the session runs on an invented system
   uploaded: { name: string; rows: number; warnings: string[] } | null   // set when the session runs on uploaded data
+  sessionEpoch: number                     // bumped to start a fresh demo session (the old one was closed)
+  lostNote: string | null                  // why the view was reset, shown once
   setView: (v: AppState['view']) => void
   setStory: (s: number | null) => void
   holdRisk: (r: number | null) => void
@@ -77,6 +79,8 @@ export const useApp = create<AppState>((set) => ({
   job: null,
   playground: null,
   uploaded: null,
+  sessionEpoch: 0,
+  lostNote: null,
   setView: (v) => set({ view: v }),
   setStory: (st) => set({ story: st }),
   holdRisk: (r) => set({ heldRisk: r }),

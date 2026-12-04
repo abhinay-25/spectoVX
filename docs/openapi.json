@@ -2782,6 +2782,32 @@
             ],
             "title": "Benchmark",
             "description": "Scalability benchmark: by_size means and params."
+          },
+          "hard": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hard",
+            "description": "Second generator: per seed block, pooled summary, 95% intervals."
+          },
+          "drift": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drift",
+            "description": "Changed-system detection: rewired vs unchanged runs."
           }
         },
         "additionalProperties": false,

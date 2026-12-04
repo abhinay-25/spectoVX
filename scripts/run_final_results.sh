@@ -21,4 +21,13 @@ if [ "$(cat "$OUT/benchmark.COMMIT" 2>/dev/null)" != "$HEAD" ]; then
   uv run python -m causaltwin.evaluate.benchmark --sizes 10 20 30 40 --seeds 3 --out "$OUT" \
     && echo "$HEAD" > "$OUT/benchmark.COMMIT"
 fi
+for s in 5000 6000 7000; do   # second, independent generator: three seed blocks
+  [ "$(cat "$OUT/generalization_hard_$s.COMMIT" 2>/dev/null)" = "$HEAD" ] && continue
+  uv run python -m causaltwin.evaluate.generalization --generator hard --n 20 --seed "$s" --out "$OUT" \
+    && echo "$HEAD" > "$OUT/generalization_hard_$s.COMMIT"
+done
+uv run python ../scripts/combine_hard.py > /dev/null
+if [ "$(cat "$OUT/drift.COMMIT" 2>/dev/null)" != "$HEAD" ]; then
+  uv run python ../scripts/measure_drift.py --n 30 && echo "$HEAD" > "$OUT/drift.COMMIT"
+fi
 echo "all results on $HEAD"

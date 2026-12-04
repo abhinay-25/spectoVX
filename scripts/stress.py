@@ -115,25 +115,28 @@ def upload(c: httpx.Client, pid: int) -> dict:
 
 
 def concurrent(c: httpx.Client, pid: int, n: int) -> dict:
-    sids = []
+    sids, systems = [], {}
     for k in range(n):
         r = c.post(f"{BASE}/playground", json={"seed": 300 + k, "n_vars": 8}, timeout=600)
         r.raise_for_status()
         sids.append(r.json()["session_id"])
+        systems[sids[-1]] = r.json()["system_id"]
     for sid in sids:
         wait_graph(c, sid)
     levers = {}
     for sid in sids:
-        g = c.get(f"{BASE}/sessions/{sid}/graph").json()
-        nodes = {nd["id"]: nd for nd in g["nodes"]}
-        levers[sid] = next(i for i, nd in nodes.items() if nd["role"] == "controllable")
+        spec = c.get(f"{BASE}/systems/{systems[sid]}").json()
+        v = next(x for x in spec["variables"] if x["role"] == "controllable")
+        lo, hi = v["bounds"]
+        levers[sid] = (v["id"], [lo + (hi - lo) * q for q in (0.25, 0.5, 0.75)])
 
     def user(sid: str) -> list[float]:
         out = []
+        lever, values = levers[sid]
         with httpx.Client(timeout=900) as cc:
-            for v in (1.0, 2.0, 3.0):
+            for v in values:
                 t = time.time()
-                r = cc.post(f"{BASE}/sessions/{sid}/whatif", json={"interventions": {levers[sid]: v}})
+                r = cc.post(f"{BASE}/sessions/{sid}/whatif", json={"interventions": {lever: v}})
                 out.append(("whatif", r.status_code, time.time() - t))
             t = time.time()
             r = cc.get(f"{BASE}/sessions/{sid}/recommend")

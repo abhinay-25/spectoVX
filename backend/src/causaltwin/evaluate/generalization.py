@@ -26,7 +26,7 @@ from causaltwin.engine.hidden import unexplained_links
 from causaltwin.engine.ingest import prepare
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel
-from causaltwin.evaluate.scoreboard import _causal_loop, _ml_loop
+from causaltwin.evaluate.scoreboard import _causal_loop, _granger_loop, _ml_loop
 from causaltwin.evaluate.truth_score import score
 from causaltwin.evaluate.verify import effective_levers, outcome
 from causaltwin.sim.domains.hard_system import hard_system
@@ -57,6 +57,7 @@ class SystemResult:
     unexplained_flags: int = 0             # engine/hidden.py flags in this system
     unexplained_truly_related: int = 0     # ...of which the pair is related in the true wiring (path or shared cause)
     traits: list[str] | None = None        # hard systems: which complications this one has
+    granger_loop_failing: int | None = None   # second baseline (Granger root cause), same closed loop
 
 
 def _truly_related(truth, a: str, b: str) -> bool:
@@ -107,10 +108,11 @@ def one(seed: int, generator: str = "random") -> SystemResult | None:
         pass
     k_c = _causal_loop(sim, now, g)[0]
     k_m = _ml_loop(sim, now)[0]
+    k_g = _granger_loop(sim, now)[0]
     return SystemResult(seed, len(sim.spec.variables), s.precision, s.recall, s.ancestral_precision, base,
                         sorted(good), c_lever, round(c_red, 3), bool(rec.abstain and not rec.options),
                         m_lever, round(m_red, 3), k_c, k_m, round(time.perf_counter() - t0, 1), len(flags), related,
-                        sorted(getattr(sim, "traits", [])) or None)
+                        sorted(getattr(sim, "traits", [])) or None, k_g)
 
 
 def summarise(rows: list[SystemResult]) -> dict:
@@ -142,8 +144,10 @@ def summarise(rows: list[SystemResult]) -> dict:
             "causal_prevented_half": round(float(np.mean([r.causal_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
             "ml_prevented_half": round(float(np.mean([r.ml_reduction >= 0.5 for r in fixable])), 3) if fixable else None,
         },
-        "closed_loop": {"fixable": {"causal": loop(fixable, "causal"), "ml": loop(fixable, "ml")},
-                        "all": {"causal": loop(rows, "causal"), "ml": loop(rows, "ml")}},
+        "closed_loop": {"fixable": {"causal": loop(fixable, "causal"), "ml": loop(fixable, "ml"),
+                                    "granger": _maybe(loop, fixable, "granger")},
+                        "all": {"causal": loop(rows, "causal"), "ml": loop(rows, "ml"),
+                                "granger": _maybe(loop, rows, "granger")}},
         "unfixable_by_one_lever": {
             "n": len(unfixable),
             "causal_abstained": int(sum(r.causal_abstained for r in unfixable)),
@@ -156,6 +160,10 @@ def summarise(rows: list[SystemResult]) -> dict:
         "mean_seconds_per_system": round(float(np.mean([r.seconds for r in rows])), 1),
         "ci95": _ci(rows),
     }
+
+
+def _maybe(loop, rs, which):
+    return loop(rs, which) if rs and all(getattr(r, f"{which}_loop_failing") is not None for r in rs) else None
 
 
 def _ci(rows: list[SystemResult], n_boot: int = 2000) -> dict:
@@ -186,10 +194,13 @@ def by_trait(rows: list[SystemResult]) -> dict:
                 continue
             prevented_c = [r.causal_loop_failing <= max(2, 0.1 * r.failing_no_action) for r in rs]
             prevented_m = [r.ml_loop_failing <= max(2, 0.1 * r.failing_no_action) for r in rs]
+            prevented_g = [r.granger_loop_failing <= max(2, 0.1 * r.failing_no_action) for r in rs
+                           if r.granger_loop_failing is not None]
             out[t][k] = {"n": len(rs), "ancestral_precision": round(float(np.mean([r.ancestral_precision for r in rs])), 3),
                          "recall": round(float(np.mean([r.recall for r in rs])), 3),
                          "causal_prevented": round(float(np.mean(prevented_c)), 3),
-                         "ml_prevented": round(float(np.mean(prevented_m)), 3)}
+                         "ml_prevented": round(float(np.mean(prevented_m)), 3),
+                         "granger_prevented": round(float(np.mean(prevented_g)), 3) if prevented_g else None}
     return out
 
 
@@ -218,10 +229,13 @@ def to_markdown(res: dict) -> str:
         "",
         "Closed loop (act, observe 4 minutes, learn, act again; scoreboard rules):",
         "",
-        "| Incidents | Causal: prevented | ML: prevented | Causal: mean minutes avoided | ML: mean minutes avoided |",
-        "|---|---|---|---|---|",
+        ("| Incidents | Causal: prevented | ML: prevented | Granger: prevented | Causal: mean minutes avoided | "
+        "ML: mean minutes avoided | Granger: mean minutes avoided |"),
+        "|---|---|---|---|---|---|---|",
         *[f"| {name} (n = {n_}) | {pc(cl[k_]['causal']['prevented'])} | {pc(cl[k_]['ml']['prevented'])} | "
-          f"{pc(cl[k_]['causal']['mean_reduction'])} | {pc(cl[k_]['ml']['mean_reduction'])} |"
+          f"{pc((cl[k_].get('granger') or {}).get('prevented'))} | "
+          f"{pc(cl[k_]['causal']['mean_reduction'])} | {pc(cl[k_]['ml']['mean_reduction'])} | "
+          f"{pc((cl[k_].get('granger') or {}).get('mean_reduction'))} |"
           for name, k_, n_ in (("Fixable by one lever", "fixable", f['n']), ("All", "all", s['n_systems']))
           if cl[k_]['causal'] is not None],
         "",

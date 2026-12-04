@@ -16,20 +16,27 @@ const NAMES: Record<string, string> = {
   ambient_heatwave: 'Heatwave',
   dull_tool: 'Dull tool',
 }
+const TRAITS: Record<string, string> = {
+  feedback: 'Feedback loop', heavy_tails: 'Heavy-tailed noise', interactions: 'Interactions and thresholds',
+  long_delays: 'Delays up to 5 steps', missing: 'Missing data and outages', regime_change: 'Behaviour changes mid-history',
+  scales: 'Extreme scales', time_step: '30-second or hourly steps',
+}
 const name = (id: string) => NAMES[id] ?? (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('_', ' ')
 const p0 = (x: number | null | undefined) => pct(x === null || x === undefined ? x : Math.abs(x) < 0.005 ? 0 : x)
 
 function Board({ sb }: { sb: Scoreboard }) {
   const c = sb.summary.causal, b = sb.summary.baseline, w = sb.summary.causal_monitoring
-  const rows: [string, string, string][] = [
-    ['Incidents prevented (90% of failing minutes avoided)', p0(c.prevented_rate), p0(b.prevented_rate)],
-    ['Failing minutes avoided, on average', p0(c.mean_failure_reduction), p0(b.mean_failure_reduction)],
-    ['Picked a lever that cannot fix it', p0(c.wrong_lever_rate), p0(b.wrong_lever_rate)],
-    ['Handed back to humans', p0(c.abstain_rate ?? 0), '–'],
+  const gr = (sb.summary as { granger?: typeof b }).granger
+  const g3 = (x: number | null | undefined) => (gr ? p0(x) : '–')
+  const rows: [string, string, string, string][] = [
+    ['Incidents prevented (90% of failing minutes avoided)', p0(c.prevented_rate), p0(b.prevented_rate), g3(gr?.prevented_rate)],
+    ['Failing minutes avoided, on average', p0(c.mean_failure_reduction), p0(b.mean_failure_reduction), g3(gr?.mean_failure_reduction)],
+    ['Picked a lever that cannot fix it', p0(c.wrong_lever_rate), p0(b.wrong_lever_rate), g3(gr?.wrong_lever_rate)],
+    ['Handed back to humans', p0(c.abstain_rate ?? 0), '–', '–'],
     ...(w ? [
-      ['Watching every 4 minutes instead: incidents prevented', p0(w.prevented_rate), p0(b.prevented_rate)],
-      ['Watching every 4 minutes instead: failing minutes avoided', p0(w.mean_failure_reduction), p0(b.mean_failure_reduction)],
-    ] as [string, string, string][] : []),
+      ['Watching every 4 minutes instead: incidents prevented', p0(w.prevented_rate), p0(b.prevented_rate), g3(gr?.prevented_rate)],
+      ['Watching every 4 minutes instead: failing minutes avoided', p0(w.mean_failure_reduction), p0(b.mean_failure_reduction), g3(gr?.mean_failure_reduction)],
+    ] as [string, string, string, string][] : []),
   ]
   return (
     <>
@@ -38,9 +45,11 @@ function Board({ sb }: { sb: Scoreboard }) {
           <th className="py-2 font-medium">Measure ({sb.summary.n_incidents} incidents that hurt)</th>
           <th className="py-2 font-medium text-cause">Causal engine</th>
           <th className="py-2 font-medium text-ink-2">ML model (LightGBM + SHAP)</th>
+          {gr && <th className="py-2 font-medium text-ink-2">Granger root cause</th>}
         </tr></thead>
-        <tbody>{rows.map(([k, x, y]) => (
-          <tr key={k} className="border-b border-rule"><td className="py-2 font-sans">{k}</td><td className="py-2 text-lg">{x}</td><td className="py-2 text-lg text-ink-2">{y}</td></tr>
+        <tbody>{rows.map(([k, x, y, z]) => (
+          <tr key={k} className="border-b border-rule"><td className="py-2 font-sans">{k}</td><td className="py-2 text-lg">{x}</td><td className="py-2 text-lg text-ink-2">{y}</td>
+            {gr && <td className="py-2 text-lg text-ink-2">{z}</td>}</tr>
         ))}</tbody>
       </table>
       <table className="num mt-4 w-full border-collapse text-left text-sm">
@@ -77,7 +86,7 @@ export function Results() {
     n_systems: number; engine_errors?: number; params: { seed: number }
     discovery: { precision: number; recall: number; ancestral_precision: number }
     fixable: Record<string, number | null>; unfixable_by_one_lever: Record<string, number | null>
-    closed_loop?: Record<'fixable' | 'all', { causal: Loop; ml: Loop }>
+    closed_loop?: Record<'fixable' | 'all', { causal: Loop; ml: Loop; granger?: Loop }>
     unexplained_links?: { flags: number; truly_related: number; systems_with_a_flag: number }
   }
   const genRows: [string, string, string][] = !g ? [] : [
@@ -93,6 +102,19 @@ export function Results() {
       `${g.unexplained_links.truly_related} truly related`, '–'] as [string, string, string]] : []),
     [`No single lever can fix it (${g.unfixable_by_one_lever.n}): said so instead of guessing`, String(g.unfixable_by_one_lever.causal_abstained), '–'],
   ]
+  const hard = q.data.hard as null | {
+    n_systems: number; engine_errors: number
+    blocks: { seed: number; n: number; errors: number; ancestral_precision: number; recall: number; causal_prevented: number; ml_prevented: number; causal_minutes_avoided: number; ml_minutes_avoided: number }[]
+    ci95: { causal_prevented: number[]; ml_prevented: number[]; difference: number[]; ancestral_precision: number[] }
+    discovery: { ancestral_precision: number; recall: number }
+    closed_loop: Record<'all', { causal: Loop; ml: Loop; granger?: Loop }>
+    by_trait: Record<string, { with?: { n: number; causal_prevented: number; ml_prevented: number; ancestral_precision: number }; without?: { n: number; causal_prevented: number; ml_prevented: number; ancestral_precision: number } }>
+  }
+  const drift = q.data.drift as null | {
+    window_steps: number
+    random: { rewired_runs: number; detected: number; control_runs: number; control_runs_with_false_alarm: number }
+    domains: { rewired_runs: number; detected: number; control_runs: number; control_runs_with_false_alarm: number; real_links_the_graph_had_missed?: number }
+  }
   const bench = q.data.benchmark as null | {
     params: { seeds_per_size: number; machine: string }
     by_size: Record<string, { discovery_s: number; fit_s: number; recommend_s: number; precision: number; recall: number; ancestral_precision: number }>
@@ -138,6 +160,64 @@ export function Results() {
             </tbody>
           </table>
           <p className="mt-2 text-sm text-ink-2">Reproduce: <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.generalization --n {g.n_systems} --seed {g.params.seed}</code></p>
+        </section>
+      )}
+      {hard && (
+        <section className="mt-10" aria-label="Harder data">
+          <h2 className="text-2xl">Harder data, from a second generator</h2>
+          <p className="mt-2 max-w-[70ch] text-ink-2">
+            {hard.n_systems} systems from a generator written separately from the first one and from the engine. Each has a
+            random mix of heavy-tailed noise, effects that only act together or above a level, delays up to 5 steps,
+            feedback loops, a change of behaviour half-way through history, values from thousandths to millions, missing
+            data and outages, and 30-second or hourly steps. Three blocks of seeds, so the spread shows. Engine crashes: {hard.engine_errors}.
+          </p>
+          <table className="num mt-4 w-full border-collapse text-left">
+            <thead><tr className="border-b border-ink text-sm">
+              <th className="py-2 font-medium">Seeds</th><th className="py-2 font-medium">Systems</th>
+              <th className="py-2 font-medium">Links found that are real</th><th className="py-2 font-medium">True links found</th>
+              <th className="py-2 font-medium text-cause">Causal engine: prevented</th><th className="py-2 font-medium text-ink-2">ML model: prevented</th>
+            </tr></thead>
+            <tbody>{hard.blocks.map((b) => (
+              <tr key={b.seed} className="border-b border-rule"><td className="py-2">{b.seed}</td><td className="py-2">{b.n}</td>
+                <td className="py-2">{p0(b.ancestral_precision)}</td><td className="py-2">{p0(b.recall)}</td>
+                <td className="py-2 text-lg">{p0(b.causal_prevented)}</td><td className="py-2 text-lg text-ink-2">{p0(b.ml_prevented)}</td></tr>
+            ))}
+              <tr className="border-b border-ink"><td className="py-2 font-sans font-medium">All</td><td className="py-2">{hard.n_systems}</td>
+                <td className="py-2">{p0(hard.discovery.ancestral_precision)}</td><td className="py-2">{p0(hard.discovery.recall)}</td>
+                <td className="py-2 text-lg">{p0(hard.closed_loop.all.causal?.prevented)}</td><td className="py-2 text-lg text-ink-2">{p0(hard.closed_loop.all.ml?.prevented)}</td></tr>
+            </tbody>
+          </table>
+          <p className="mt-2 max-w-[70ch] text-sm">
+            With 95% confidence, the engine prevents {p0(hard.ci95.causal_prevented[0])} to {p0(hard.ci95.causal_prevented[1])} of
+            these incidents and the ML model {p0(hard.ci95.ml_prevented[0])} to {p0(hard.ci95.ml_prevented[1])}; the engine&rsquo;s
+            lead is {p0(hard.ci95.difference[0])} to {p0(hard.ci95.difference[1])} points. Prevented means the closed loop
+            (two attempts, learning in between) on every incident, including those no single lever can fix.
+          </p>
+          <table className="num mt-4 w-full border-collapse text-left text-sm">
+            <thead><tr className="border-b border-ink"><th className="py-2 font-medium">Complication</th><th className="py-2 font-medium">Systems with it</th>
+              <th className="py-2 font-medium text-cause">Causal prevented, with / without</th><th className="py-2 font-medium text-ink-2">ML prevented, with / without</th></tr></thead>
+            <tbody>{Object.entries(hard.by_trait).filter(([, v]) => v.with && v.without).map(([t, v]) => (
+              <tr key={t} className="border-b border-rule"><td className="py-2 font-sans">{TRAITS[t] ?? t}</td><td className="py-2">{v.with!.n}</td>
+                <td className="py-2">{p0(v.with!.causal_prevented)} / {p0(v.without!.causal_prevented)}</td>
+                <td className="py-2 text-ink-2">{p0(v.with!.ml_prevented)} / {p0(v.without!.ml_prevented)}</td></tr>
+            ))}</tbody>
+          </table>
+          <p className="mt-2 text-sm text-ink-2">Reproduce: <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.generalization --generator hard --n 20 --seed 5000</code> (and 6000, 7000)</p>
+        </section>
+      )}
+      {drift && (
+        <section className="mt-10" aria-label="Noticing a changed system">
+          <h2 className="text-2xl">Noticing when the system changes</h2>
+          <p className="mt-2 max-w-[70ch]">
+            A new cause-and-effect link is switched on and the system runs {Math.round(drift.window_steps / 60)} more hours.
+            On invented systems the twin found the new link in {drift.random.detected} of {drift.random.rewired_runs} runs, and
+            reported a link that was not there in {drift.random.control_runs_with_false_alarm} of {drift.random.control_runs} runs
+            where nothing changed. On the demo systems: the cloud change was found in {drift.domains.detected} of
+            {' '}{drift.domains.rewired_runs} runs, and {drift.domains.control_runs_with_false_alarm} of {drift.domains.control_runs} unchanged
+            runs (cloud and factory) reported a false link.
+            {drift.domains.real_links_the_graph_had_missed ? ` It also caught ${drift.domains.real_links_the_graph_had_missed} real links the first graph had missed.` : ''}
+          </p>
+          <p className="mt-2 text-sm text-ink-2">Reproduce: <code className="bg-sheet px-1">uv run python ../scripts/measure_drift.py --n 30</code></p>
         </section>
       )}
       {bench && (
