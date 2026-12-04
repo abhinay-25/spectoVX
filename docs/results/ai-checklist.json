@@ -1,0 +1,35 @@
+{
+  "scenario": "cloud_checkout / payment_slowdown_dinner",
+  "history_rows": 10102,
+  "variables": 15,
+  "seconds": {
+    "prepare_s": 0.04,
+    "discovery_s": 27.38,
+    "retests_10_s": 138.0,
+    "model_fit_s": 13.1,
+    "ensemble_s": 1.61,
+    "recommend_s": 5.53,
+    "ml_baseline_s": 0.42,
+    "verify_in_simulator_s": 0.01
+  },
+  "time_to_first_recommendation_s": 47.7,
+  "peak_memory_mb": 307.0,
+  "machine": {
+    "cpu": "x86_64",
+    "logical_cpus": 2,
+    "os": "Linux",
+    "python": "3.11.15",
+    "gpu": "none used"
+  },
+  "llm_tokens": 0,
+  "fix": {
+    "payment_replicas": [
+      5.0,
+      7.0
+    ]
+  },
+  "verified_failing_minutes": [
+    41,
+    2
+  ]
+}
