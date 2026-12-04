@@ -21,4 +21,4 @@ Incidents no single lever can fix (n = 23): the engine abstained on 11; mean fai
 
 Engine errors (crashes): 0.
 
-Mean time per system (generate, discover, fit, recommend, verify): 25.3 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`
+Mean time per system (generate, discover, fit, recommend, verify): 22.5 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`

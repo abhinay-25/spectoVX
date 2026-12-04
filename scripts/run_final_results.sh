@@ -3,7 +3,7 @@
 # skipped (each output folder records the commit that made it), so a restarted machine picks up where it stopped.
 set -u
 cd "$(dirname "$0")/../backend"
-HEAD=$(git log -1 --format=%h -- src/causaltwin/engine src/causaltwin/sim src/causaltwin/evaluate ../specs)   # last commit that changed the engine, simulators or specs
+HEAD=$(git log -1 --format=%h -- src/causaltwin/engine src/causaltwin/sim src/causaltwin/evaluate ../specs ':!src/causaltwin/evaluate/benchmark.py')   # last commit that changed the engine, simulators or specs
 OUT=../docs/results
 done_by_head() { [ -f "$1/COMMIT" ] && [ "$(cat "$1/COMMIT")" = "$HEAD" ]; }
 
@@ -17,4 +17,8 @@ for run in cloud_checkout:1 cloud_checkout:2 cloud_checkout:3 factory_cell:1 fac
   uv run python -m causaltwin.evaluate.scoreboard --domain "$d" --n 24 --seed "$s" --n-boot 10 --out "$dir" \
     && echo "$HEAD" > "$dir/COMMIT"
 done
+if [ "$(cat "$OUT/benchmark.COMMIT" 2>/dev/null)" != "$HEAD" ]; then
+  uv run python -m causaltwin.evaluate.benchmark --sizes 10 20 30 40 --seeds 3 --out "$OUT" \
+    && echo "$HEAD" > "$OUT/benchmark.COMMIT"
+fi
 echo "all results on $HEAD"
