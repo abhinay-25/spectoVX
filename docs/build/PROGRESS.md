@@ -42,6 +42,9 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | C | Second baseline | audit | done | engine/granger.py in scoreboard and generalisation |
 | D | Fuzz, concurrency, soak, big upload | audit | done | tests/api/test_fuzz.py; scripts/stress.py; LRU eviction + UI recovery |
 | D+ | Event log + mixed sampling rates | audit | done | api/heterogeneous.py; Your data second file |
+| F1 | Uploaded systems survive restarts | night | done | backend/.store; sessions rebuilt from store or seed |
+| F2 | Mitigation while failing (engine) | night | reverted | dev seeds 7 to 10; held-out: no gain, cost 2.40 to 3.97 |
+| F3 | Real data (SMD, root cause) | night | done | 12 servers, 147 incidents: engine 46% top-1 vs most-abnormal 63% |
 | E | Final rerun, README, fixtures, republish | audit | done | all results on 74a2a52; fixtures re-recorded; recorded page republished (version 1796402353-86d3) |
 
 Status values: todo, in progress, done, blocked (say why), cut (say why).
