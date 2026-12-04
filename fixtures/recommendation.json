@@ -1,10 +1,10 @@
 {
   "_fixture": true,
-  "id": "rec-70af54f4",
+  "id": "rec-1bd678af",
   "target_risk": 0.2,
   "options": [
     {
-      "id": "opt-5e649d",
+      "id": "opt-5de9dc",
       "changes": {
         "payment_replicas": {
           "from": 5.0,
@@ -56,5 +56,5 @@
     }
   ],
   "escalated": [],
-  "time_taken_s": 5.41
+  "time_taken_s": 5.72
 }

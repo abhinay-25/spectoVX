@@ -48,6 +48,9 @@ def main_() -> None:
         sid = c.post("/api/v1/systems/cloud_checkout/sessions", json={"scenario_id": SCENARIO}).json()["session_id"]
         while c.get(f"/api/v1/sessions/{sid}/graph").status_code != 200:
             time.sleep(2)
+        # the first graph arrives before its links are re-tested; record the re-tested revision
+        while settings.n_boot and not any(e["n_boot"] for e in c.get(f"/api/v1/sessions/{sid}/graph").json()["edges"]):
+            time.sleep(2)
         while c.post(f"/api/v1/sessions/{sid}/whatif", json={"interventions": {}}).status_code == 409:
             time.sleep(1)
         s = main.SESSIONS[sid]
