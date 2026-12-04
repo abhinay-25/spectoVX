@@ -95,13 +95,13 @@ then `python scripts/update_readme_results.py` fills these tables from `docs/res
 <!-- SCOREBOARD -->
 **Paged protocol**: both methods are asked 8 minutes after the fault starts and again 4 minutes later.
 
-| Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | Wrong lever |
-|---|---|---|---|---|---|
-| cloud_checkout | 1 | 20 | **65%** vs 0% | **69%** vs 0% | **11%** vs 100% |
-| cloud_checkout | 2 | 12 | 8% vs **42%** | **47%** vs 45% | **0%** vs 46% |
-| cloud_checkout | 3 | 17 | **29%** vs 6% | **39%** vs 1% | **0%** vs 88% |
-| factory_cell | 1 | 12 | 42% vs **92%** | 49% vs **92%** | 0% vs 0% |
-| factory_cell | 2 | 24 | 96% vs **100%** | 95% vs **100%** | 0% vs 0% |
+| Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | Wrong lever | Mean cost of the changes |
+|---|---|---|---|---|---|---|
+| cloud_checkout | 1 | 20 | **65%** vs 0% | **69%** vs 0% | **11%** vs 100% | – |
+| cloud_checkout | 2 | 12 | 8% vs **42%** | **47%** vs 45% | **0%** vs 46% | – |
+| cloud_checkout | 3 | 17 | **29%** vs 6% | **39%** vs 1% | **0%** vs 88% | – |
+| factory_cell | 1 | 12 | 42% vs **92%** | 49% vs **92%** | 0% vs 0% | – |
+| factory_cell | 2 | 24 | 96% vs **100%** | 95% vs **100%** | 0% vs 0% | – |
 
 **Monitoring protocol**: each method is consulted every 4 minutes for 40 minutes after the page and may make at most two changes. The engine may answer "not yet" until its risk forecast crosses the target (this is how the live control room works). The ML baseline proposes a fix whenever it is asked, so its numbers are the same as above.
 

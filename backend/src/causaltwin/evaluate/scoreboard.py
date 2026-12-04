@@ -67,6 +67,17 @@ def _base(seed: int, domain: str = "cloud_checkout"):
     return DOMAINS[domain].scoreboard_base(seed)
 
 
+def _cost(sim, t: int, ch: dict[str, float]) -> float:
+    """Cost of moving levers from their current setting (spec cost per unit, per unit of each lever's range)."""
+    cur = sim.history(t - 1, t).iloc[-1]
+    return round(sum(sim.spec.var(v).cost_per_unit * abs(to - float(cur[v])) / sim.spec.var(v).range
+                     for v, to in ch.items()), 4)
+
+
+def total_cost(log: list[dict]) -> float:
+    return round(sum(x.get("cost", 0.0) for x in log), 4)
+
+
 def _failing_after(sim, now: int) -> int:
     return int(sim.failing(now + SETTLE, now + OBSERVE_MINUTES).sum())
 
@@ -100,10 +111,11 @@ def _causal_loop(sim, now, graph: DiscoveredGraph, monitor: bool = False
             abstained = True  # nothing credible to try: hand back to humans
             break
         ch = {v: to for v, (_, to) in best.changes.items()}
+        cost = _cost(sim, t, ch)
         sim.apply_intervention(ch, at=t)
         levers += list(ch)
         changes_log.append({"attempt": acts + 1, "changes": ch, "predicted_risk": best.risk_after,
-                            "abstain_flag": rec.abstain, "minutes_after_page": t - now})
+                            "abstain_flag": rec.abstain, "minutes_after_page": t - now, "cost": cost})
         sim.run_until(t + OBSERVE)
         window = sim.failing(t + SETTLE, t + OBSERVE)
         rel.update(best.path_edge_ids, best.risk_after, bool(window.any()), float(window.mean()))
@@ -130,9 +142,10 @@ def _ml_loop(sim, now) -> tuple[int, list[str], list[dict]]:
         f = b.naive_fix
         if f is None or f.to_value == f.from_value:
             break
+        cost = _cost(sim, t, {f.var: f.to_value})
         sim.apply_intervention({f.var: f.to_value}, at=t)
         levers.append(f.var)
-        log.append({"attempt": a + 1, "changes": {f.var: f.to_value}, "method": f.method})
+        log.append({"attempt": a + 1, "changes": {f.var: f.to_value}, "method": f.method, "cost": cost})
         sim.run_until(t + OBSERVE)
     sim.run_until(now + OBSERVE_MINUTES)
     k = _failing_after(sim, now)
@@ -152,9 +165,10 @@ def _granger_loop(sim, now) -> tuple[int, list[str], list[dict]]:
         f = granger_fix(sim.spec, prep, hist.iloc[-1].to_dict())
         if f is None or f.to_value == f.from_value:
             break
+        cost = _cost(sim, t, {f.var: f.to_value})
         sim.apply_intervention({f.var: f.to_value}, at=t)
         levers.append(f.var)
-        log.append({"attempt": a + 1, "changes": {f.var: f.to_value}, "method": f.method})
+        log.append({"attempt": a + 1, "changes": {f.var: f.to_value}, "method": f.method, "cost": cost})
         sim.run_until(t + OBSERVE)
     sim.run_until(now + OBSERVE_MINUTES)
     k = _failing_after(sim, now)
@@ -194,6 +208,8 @@ def _prevented(failing: int, base: int) -> bool:
 
 def summarise(rows: list[IncidentResult]) -> dict:
     def stats(fail_key, lever_key, abst_key=None, time_key=None):
+        log_key = lever_key.replace("_levers", "_changes")
+        costs = [total_cost(getattr(r, log_key)) for r in rows]
         prevented = [_prevented(getattr(r, fail_key), r.failing_no_action) for r in rows]
         reduction = [1 - getattr(r, fail_key) / r.failing_no_action for r in rows]
         fixable = [r for r in rows if r.effective_levers]
@@ -205,6 +221,8 @@ def summarise(rows: list[IncidentResult]) -> dict:
             "mean_failure_reduction": round(float(np.mean(reduction)), 3),
             "wrong_lever_rate": round(float(np.sum(wrong) / max(len(acted), 1)), 3),
             "acted_rate": round(len([r for r in rows if getattr(r, lever_key)]) / len(rows), 3),
+            "mean_cost": round(float(np.mean(costs)), 3),
+            "cost_per_prevented": round(float(np.sum(costs)) / max(int(np.sum(prevented)), 1), 3),
         }
         if abst_key:
             out["abstain_rate"] = round(float(np.mean([getattr(r, abst_key) for r in rows])), 3)

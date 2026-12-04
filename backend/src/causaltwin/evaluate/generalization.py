@@ -26,7 +26,7 @@ from causaltwin.engine.hidden import unexplained_links
 from causaltwin.engine.ingest import prepare
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel
-from causaltwin.evaluate.scoreboard import _causal_loop, _granger_loop, _ml_loop
+from causaltwin.evaluate.scoreboard import _causal_loop, _granger_loop, _ml_loop, total_cost
 from causaltwin.evaluate.truth_score import score
 from causaltwin.evaluate.verify import effective_levers, outcome
 from causaltwin.sim.domains.hard_system import hard_system
@@ -58,6 +58,9 @@ class SystemResult:
     unexplained_truly_related: int = 0     # ...of which the pair is related in the true wiring (path or shared cause)
     traits: list[str] | None = None        # hard systems: which complications this one has
     granger_loop_failing: int | None = None   # second baseline (Granger root cause), same closed loop
+    causal_loop_cost: float | None = None     # total cost of the changes each method made in the closed loop
+    ml_loop_cost: float | None = None
+    granger_loop_cost: float | None = None
 
 
 def _truly_related(truth, a: str, b: str) -> bool:
@@ -106,13 +109,14 @@ def one(seed: int, generator: str = "random") -> SystemResult | None:
             m_red = outcome(sim, now, {b.naive_fix.var: b.naive_fix.to_value}).reduction
     except ValueError:
         pass
-    k_c = _causal_loop(sim, now, g)[0]
-    k_m = _ml_loop(sim, now)[0]
-    k_g = _granger_loop(sim, now)[0]
+    k_c, _, log_c, *_ = _causal_loop(sim, now, g)
+    k_m, _, log_m = _ml_loop(sim, now)
+    k_g, _, log_g = _granger_loop(sim, now)
     return SystemResult(seed, len(sim.spec.variables), s.precision, s.recall, s.ancestral_precision, base,
                         sorted(good), c_lever, round(c_red, 3), bool(rec.abstain and not rec.options),
                         m_lever, round(m_red, 3), k_c, k_m, round(time.perf_counter() - t0, 1), len(flags), related,
-                        sorted(getattr(sim, "traits", [])) or None, k_g)
+                        sorted(getattr(sim, "traits", [])) or None, k_g, total_cost(log_c), total_cost(log_m),
+                        total_cost(log_g))
 
 
 def summarise(rows: list[SystemResult]) -> dict:
@@ -128,7 +132,12 @@ def summarise(rows: list[SystemResult]) -> dict:
         k = [getattr(r, f"{which}_loop_failing") for r in rs]
         red = [max(0.0, 1 - ki / r.failing_no_action) for ki, r in zip(k, rs, strict=True)]
         prevented = [ki <= max(2, 0.1 * r.failing_no_action) for ki, r in zip(k, rs, strict=True)]
-        return {"mean_reduction": round(float(np.mean(red)), 3), "prevented": round(float(np.mean(prevented)), 3)}
+        costs = [getattr(r, f"{which}_loop_cost") for r in rs]
+        out = {"mean_reduction": round(float(np.mean(red)), 3), "prevented": round(float(np.mean(prevented)), 3)}
+        if all(c is not None for c in costs):
+            out["mean_cost"] = round(float(np.mean(costs)), 3)
+            out["cost_per_prevented"] = round(float(np.sum(costs)) / max(int(np.sum(prevented)), 1), 3)
+        return out
 
     return {
         "n_systems": len(rows),

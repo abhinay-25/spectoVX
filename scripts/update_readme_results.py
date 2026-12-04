@@ -24,6 +24,15 @@ def vs(c, b, lower_is_better: bool = False) -> str:
     return f"**{pct(c)}** vs {pct(b)}" if c_wins else f"{pct(c)} vs **{pct(b)}**"
 
 
+def num_vs(c, b) -> str:
+    """Costs: lower is better, shown as numbers (cost units: spec cost per unit of each lever's range)."""
+    if c is None or b is None:
+        return "–"
+    if round(c, 2) == round(b, 2):
+        return f"{c:.2f} vs {b:.2f}"
+    return f"**{c:.2f}** vs {b:.2f}" if c < b else f"{c:.2f} vs **{b:.2f}**"
+
+
 def scoreboard_table() -> str:
     rows, commits = [], set()
     for d in sorted(RES.glob("*/seed*/scoreboard.json")):
@@ -35,11 +44,12 @@ def scoreboard_table() -> str:
         rows.append(f"| {p.get('domain', 'cloud_checkout')} | {p['seed']} | {s['n_incidents']} | "
                     f"{vs(c['prevented_rate'], b['prevented_rate'])} | "
                     f"{vs(c['mean_failure_reduction'], b['mean_failure_reduction'])} | "
-                    f"{vs(c['wrong_lever_rate'], b['wrong_lever_rate'], lower_is_better=True)} |")
+                    f"{vs(c['wrong_lever_rate'], b['wrong_lever_rate'], lower_is_better=True)} | "
+                    f"{num_vs(c.get('mean_cost'), b.get('mean_cost'))} |")
     if not rows:
         return "_No scoreboard results yet._"
     head = ("| Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | "
-            "Wrong lever |\n|---|---|---|---|---|---|")
+            "Wrong lever | Mean cost of the changes |\n|---|---|---|---|---|---|---|")
     mon = []
     for d in sorted(RES.glob("*/seed*/scoreboard.json")):
         r = json.loads(d.read_text())
@@ -65,12 +75,13 @@ def scoreboard_table() -> str:
         if g:
             gr.append(f"| {p.get('domain', 'cloud_checkout')} | {p['seed']} | {vs(c['prevented_rate'], g['prevented_rate'])} | "
                       f"{vs(c['mean_failure_reduction'], g['mean_failure_reduction'])} | "
-                      f"{vs(c['wrong_lever_rate'], g['wrong_lever_rate'], lower_is_better=True)} |")
+                      f"{vs(c['wrong_lever_rate'], g['wrong_lever_rate'], lower_is_better=True)} | "
+                      f"{num_vs(c.get('mean_cost'), g.get('mean_cost'))} |")
     gr_txt = "" if not gr else (
         "\n\n**Second baseline: Granger root cause** (the lever with the strongest Granger evidence on the failure "
         "metric, moved its full allowed step the way its coefficients say; paged protocol, same two attempts).\n\n"
-        "| Domain | History (seed) | Prevented: causal vs Granger | Failing minutes avoided | Wrong lever |\n"
-        "|---|---|---|---|---|\n" + "\n".join(gr))
+        "| Domain | History (seed) | Prevented: causal vs Granger | Failing minutes avoided | Wrong lever | "
+        "Mean cost of the changes |\n|---|---|---|---|---|---|\n" + "\n".join(gr))
     same = (f"All runs on the same code (commit `{commits.pop()}`)." if len(commits) == 1
             else f"Runs come from different commits ({', '.join(sorted(commits))}); rerun scripts/run_final_results.sh.")
     return ("**Paged protocol**: both methods are asked 8 minutes after the fault starts and again 4 minutes later.\n\n"
@@ -97,9 +108,14 @@ def generalization_block() -> str:
     if cl and cl["fixable"]["causal"]:
         for name, k in (("fixable", "fixable"), ("all incidents", "all")):
             c, m = cl[k]["causal"], cl[k]["ml"]
-            out += (f"| Closed loop (2 attempts), {name}: prevented | {vs(c['prevented'], m['prevented'])} |\n"
+            g = cl[k].get("granger")
+            gtxt = lambda key, f=pct, g=g: f" (Granger {f(g[key])})" if g and key in g else ""
+            out += (f"| Closed loop (2 attempts), {name}: prevented | {vs(c['prevented'], m['prevented'])}{gtxt('prevented')} |\n"
                     f"| Closed loop (2 attempts), {name}: mean failing minutes avoided | "
-                    f"{vs(c['mean_reduction'], m['mean_reduction'])} |\n")
+                    f"{vs(c['mean_reduction'], m['mean_reduction'])}{gtxt('mean_reduction')} |\n")
+            if "mean_cost" in c and "mean_cost" in m:
+                out += (f"| Closed loop (2 attempts), {name}: mean cost of the changes | "
+                        f"{num_vs(c['mean_cost'], m['mean_cost'])}{gtxt('mean_cost', lambda x: f'{x:.2f}')} |\n")
     ul = s.get("unexplained_links")
     if ul:
         out += (f"| Unexplained links flagged (hidden cause or missed link) | {ul['flags']} in {ul['systems_with_a_flag']} "
@@ -151,6 +167,9 @@ def hard_block() -> str:
             f"lead {ci['difference'][0]:+.0%} to {ci['difference'][1]:+.0%}."
             + (f" Granger root cause, same loop: prevented {pct(g['prevented'])}, minutes avoided "
                f"{pct(g['mean_reduction'])}." if g else "")
+            + (f" Mean cost of the changes: causal {cl['causal']['mean_cost']:.2f}, ML {cl['ml']['mean_cost']:.2f}"
+               + (f", Granger {g['mean_cost']:.2f}" if g and "mean_cost" in g else "") + "."
+               if "mean_cost" in cl["causal"] and "mean_cost" in cl["ml"] else "")
             + " All incidents count, including those no single lever can fix (the engine is expected to abstain).\n\n"
             "| Complication | Systems with it | Ancestral precision with / without | Causal prevented with / without | "
             "ML prevented with / without |\n|---|---|---|---|---|\n" + traits)

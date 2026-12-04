@@ -22,6 +22,7 @@ const TRAITS: Record<string, string> = {
   scales: 'Extreme scales', time_step: '30-second or hourly steps',
 }
 const name = (id: string) => NAMES[id] ?? (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('_', ' ')
+const cost = (x: number | undefined) => (x === undefined ? '–' : x.toFixed(2))
 const p0 = (x: number | null | undefined) => pct(x === null || x === undefined ? x : Math.abs(x) < 0.005 ? 0 : x)
 
 function Board({ sb }: { sb: Scoreboard }) {
@@ -33,6 +34,10 @@ function Board({ sb }: { sb: Scoreboard }) {
     ['Failing minutes avoided, on average', p0(c.mean_failure_reduction), p0(b.mean_failure_reduction), g3(gr?.mean_failure_reduction)],
     ['Picked a lever that cannot fix it', p0(c.wrong_lever_rate), p0(b.wrong_lever_rate), g3(gr?.wrong_lever_rate)],
     ['Handed back to humans', p0(c.abstain_rate ?? 0), '–', '–'],
+    ...((c as { mean_cost?: number }).mean_cost !== undefined ? [[
+      'Cost of the changes made, on average (lower is better)',
+      cost((c as { mean_cost?: number }).mean_cost), cost((b as { mean_cost?: number }).mean_cost), gr ? cost((gr as { mean_cost?: number }).mean_cost) : '–',
+    ] as [string, string, string, string]] : []),
     ...(w ? [
       ['Watching every 4 minutes instead: incidents prevented', p0(w.prevented_rate), p0(b.prevented_rate), g3(gr?.prevented_rate)],
       ['Watching every 4 minutes instead: failing minutes avoided', p0(w.mean_failure_reduction), p0(b.mean_failure_reduction), g3(gr?.mean_failure_reduction)],
