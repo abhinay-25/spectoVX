@@ -217,20 +217,52 @@ async def playground(body: S.PlaygroundCreate):
     return S.PlaygroundCreated(system_id=s.spec.id, session_id=s.id, seed=seed, n_variables=len(s.spec.variables))
 
 
+TIME_NAMES = ("time", "timestamp", "date", "datetime", "ts", "time_stamp")
+
+
+def read_table(raw: bytes, max_rows: int, max_mb: float) -> tuple[pd.DataFrame, list[str]]:
+    """CSV (comma, semicolon or tab) to a frame indexed by its time column when it has one; newest rows kept."""
+    if len(raw) > max_mb * 1e6:
+        raise ApiError(413, "file_too_large", f"The file is {len(raw) / 1e6:.0f} MB; the limit is {max_mb:.0f} MB.",
+                       hint="Upload the most recent part of the history.")
+    if not raw.strip():
+        raise ApiError(422, "invalid_csv", "The file is empty.")
+    try:
+        head = raw[:8192].decode("utf-8", errors="replace")
+        counts = {d: head.splitlines()[0].count(d) for d in (",", ";", "\t")} if head.splitlines() else {",": 1}
+        df = pd.read_csv(io.BytesIO(raw), sep=max(counts, key=counts.get), encoding_errors="replace")
+    except Exception as exc:
+        raise ApiError(422, "invalid_csv", f"Could not read the CSV: {exc}",
+                       hint="Use a header row and comma, semicolon or tab separators.") from exc
+    df.columns = [str(c).strip() for c in df.columns]
+    notes: list[str] = []
+    tcol = next((c for c in df.columns if c.lower() in TIME_NAMES), None)
+    if tcol is None and len(df.columns) and df[df.columns[0]].dtype == object:
+        parsed = pd.to_datetime(df[df.columns[0]], errors="coerce")
+        if parsed.notna().mean() > 0.95:
+            tcol = df.columns[0]
+    if tcol is not None:
+        t = pd.to_datetime(df[tcol], errors="coerce")
+        if t.isna().mean() > 0.05:
+            raise ApiError(422, "invalid_time", f"Column '{tcol}' does not hold readable timestamps.",
+                           field=tcol, hint="Use ISO times such as 2026-12-04 20:00:00.")
+        df = df.drop(columns=[tcol]).set_index(t)[t.notna().to_numpy()]
+    else:
+        notes.append("no time column found: rows are taken as consecutive time steps")
+    if len(df) > max_rows:
+        notes.append(f"kept the latest {max_rows} of {len(df)} rows")
+        df = df.sort_index().iloc[-max_rows:] if tcol else df.iloc[-max_rows:]
+    return df, notes
+
+
 @r.post("/systems/{system_id}/data", response_model=S.UploadResult)
 async def upload_data(system_id: str, file: UploadFile = File(...)):
     spec = _system(system_id)
     raw = await file.read()
-    try:
-        df = pd.read_csv(io.BytesIO(raw))
-    except Exception as exc:
-        raise ApiError(422, "invalid_csv", f"Could not read the CSV: {exc}") from exc
-    tcol = next((c for c in df.columns if c.lower() in ("time", "timestamp", "date")), None)
-    if tcol:
-        df[tcol] = pd.to_datetime(df[tcol])
-        df = df.set_index(tcol).sort_index()
+    df, notes = read_table(raw, settings.max_upload_rows, settings.max_upload_mb)
     from causaltwin.engine.ingest import prepare
     prep = prepare(spec, df)  # validates columns and length early
+    prep.warnings[:0] = notes
     _evict()
     s = Session(id="ses-" + uuid.uuid4().hex[:8], spec=spec, data=df, live_start=len(df))
     SESSIONS[s.id] = s

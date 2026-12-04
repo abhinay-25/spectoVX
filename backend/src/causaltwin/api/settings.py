@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     n_boot: int = 10                   # bootstrap resamples for the first graph of a session (cached on disk)
     rediscover_every: int = 240        # simulated minutes between automatic re-discovery
     risk_every: int = 2                # emit a risk estimate every N simulated minutes
+    max_upload_rows: int = 20000       # discovery cost grows with history; keep the latest rows
+    max_upload_mb: float = 50.0
     idle_pause_s: float = 30.0         # pause a session's live loop when nobody has looked at it for this long
     preload_demo: bool = True          # warm the demo scenario's graph at startup
     allowed_origins: str = "*"

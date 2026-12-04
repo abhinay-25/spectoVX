@@ -135,3 +135,44 @@ def test_playground_invents_a_system_and_runs_the_loop(client):
     assert "options" in rec and "abstain" in rec
     b = client.post("/api/v1/playground", json={"seed": 2024, "n_vars": 7}).json()
     assert client.get(f"/api/v1/systems/{b['system_id']}").json() == spec
+
+
+def _factory_csv(rows: int = 4000, sep: str = ",", time_name: str = "time") -> bytes:
+    from causaltwin.sim.domains import factory_cell
+    sim, _, _ = factory_cell.build_scenario("pump_failure_afternoon", seed=3)
+    sim.run_until(rows)
+    df = sim.history(0, rows)
+    df.index.name = time_name
+    return df.reset_index().to_csv(sep=sep, index=False).encode()
+
+
+def test_upload_rejects_empty_and_unreadable_files(client):
+    r = client.post("/api/v1/systems/factory_cell/data", files={"file": ("x.csv", b"", "text/csv")})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_csv"
+    bad = b"time,spindle_speed_rpm\nnot-a-time,1\nalso-not,2\n" * 10
+    r = client.post("/api/v1/systems/factory_cell/data", files={"file": ("x.csv", bad, "text/csv")})
+    assert r.status_code == 422 and r.json()["error"]["field"] == "time"
+
+
+def test_upload_names_missing_columns(client):
+    csv = b"time,spindle_speed_rpm\n" + b"".join(f"2026-01-01 00:{i // 60:02d}:{i % 60:02d},1\n".encode() for i in range(600))
+    r = client.post("/api/v1/systems/factory_cell/data", files={"file": ("x.csv", csv, "text/csv")})
+    assert r.status_code == 422 and "missing spec variables" in r.json()["error"]["message"]
+
+
+@pytest.mark.slow
+def test_bring_your_own_csv_semicolons_and_any_time_name(client):
+    """T22 acceptance: a history exported from the factory simulator, uploaded as a CSV, gives a graph and a fix."""
+    r = client.post("/api/v1/systems/factory_cell/data",
+                    files={"file": ("factory.csv", _factory_csv(sep=";", time_name="Timestamp"), "text/csv")})
+    assert r.status_code == 200, r.text
+    up = r.json()
+    assert up["rows"] == 4000 and "spindle_temp_c" in up["columns"]
+    g = _wait_graph(client, up["session_id"])
+    assert any(e["kind"] == "causal" for e in g["edges"])
+    _wait_model(client, up["session_id"])
+    rec = client.get(f"/api/v1/sessions/{up['session_id']}/recommend").json()
+    assert "options" in rec and "abstain" in rec
+    # no simulator behind uploaded data: verifying a fix needs a controlled test, and the API says so
+    v = client.post(f"/api/v1/sessions/{up['session_id']}/verify", json={"option": "causal", "changes": {}})
+    assert v.status_code == 409

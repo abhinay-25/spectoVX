@@ -64,13 +64,16 @@ def prepare(spec: SystemSpec, df: pd.DataFrame, tau_max: int | None = None) -> P
             df[ev] = 0
             warnings.append(f"event '{ev}' not in data; assumed it never happened")
     df = df[var_ids + event_ids]
-
-    # align to a regular grid if we have timestamps
+    df = _to_numbers(df, var_ids, event_ids, warnings)
     if isinstance(df.index, pd.DatetimeIndex):
-        step = pd.Timedelta(spec.time_step)
-        full = pd.date_range(df.index.min(), df.index.max(), freq=step)
-        if len(full) != len(df) or not df.index.equals(full):
-            df = df[~df.index.duplicated()].reindex(full)
+        df = _align(df, spec.time_step, var_ids, event_ids, warnings)
+    for c in var_ids:
+        share = float(df[c].isna().mean())
+        if share >= 0.999:
+            raise SpecError(f"column '{c}' has no usable values. Fill it in or remove '{c}' from the spec.")
+        if share > 0.5:
+            warnings.append(f"'{c}' is missing in {share:.0%} of rows; what is learned about it is less reliable")
+
     gap = df[var_ids].isna()
     df[var_ids] = df[var_ids].ffill(limit=MAX_FFILL)
     df[event_ids] = df[event_ids].fillna(0).clip(0, 1)
@@ -118,13 +121,81 @@ def prepare(spec: SystemSpec, df: pd.DataFrame, tau_max: int | None = None) -> P
                     stds=stds, index=df.index, raw=raw, warnings=warnings)
 
 
+_TRUE = {"true": 1.0, "yes": 1.0, "y": 1.0, "on": 1.0, "false": 0.0, "no": 0.0, "n": 0.0, "off": 0.0, "": np.nan}
+
+
+def _to_numbers(df: pd.DataFrame, var_ids: list[str], event_ids: list[str], warnings: list[str]) -> pd.DataFrame:
+    """Text, thousands separators, yes/no and infinities become numbers or missing values, never a crash."""
+    out = pd.DataFrame(index=df.index)
+    for c in var_ids + event_ids:
+        col = df[c]
+        given = col.notna()
+        if col.dtype == object or pd.api.types.is_string_dtype(col) or pd.api.types.is_bool_dtype(col):
+            txt = col.astype(str).str.strip().str.replace(",", "", regex=False).str.replace("_", "", regex=False)
+            low = txt.str.lower()
+            num = pd.to_numeric(txt, errors="coerce")
+            num = num.where(num.notna(), low.map(_TRUE))
+            num = num.where(given)
+        else:
+            num = pd.to_numeric(col, errors="coerce").astype(float)
+        bad = given & num.isna()
+        if given.sum() and bad.sum() > 0.5 * given.sum():
+            example = col[bad].astype(str).iloc[0][:30]
+            raise SpecError(f"column '{c}' is mostly not numbers (for example '{example}'). Give numbers in '{c}' "
+                            "or remove it from the spec.")
+        if bad.any():
+            warnings.append(f"'{c}': {int(bad.sum())} values were not numbers and are treated as missing")
+        num = num.astype(float)
+        inf = np.isinf(num)
+        if inf.any():
+            warnings.append(f"'{c}': {int(inf.sum())} infinite values are treated as missing")
+            num = num.mask(inf)
+        if c in event_ids:
+            num = (num > 0).astype(float).where(num.notna())
+        out[c] = num
+    return out
+
+
+def _align(df: pd.DataFrame, time_step: str, var_ids: list[str], event_ids: list[str],
+           warnings: list[str]) -> pd.DataFrame:
+    """Sort, de-duplicate and put timestamps on the spec's grid: finer data is averaged, jitter is snapped,
+    coarser data is refused (it cannot show delays shorter than its own spacing)."""
+    step = pd.Timedelta(time_step)
+    if not df.index.is_monotonic_increasing:
+        df = df.sort_index()
+    dup = df.index.duplicated()
+    if dup.any():
+        warnings.append(f"{int(dup.sum())} duplicate timestamps; kept the first of each")
+        df = df[~dup]
+    spacing = pd.Series(df.index).diff().dropna()
+    if spacing.empty:
+        return df
+    median = spacing.median()
+    if median > step * 1.5:
+        raise SpecError(f"data is sampled every {median} but the spec's time_step is {time_step}. "
+                        f"Set time_step to {pd.tseries.frequencies.to_offset(median).freqstr} or give finer data.")
+    if median < step * 0.75:
+        agg = {c: "mean" for c in var_ids} | {e: "max" for e in event_ids}
+        n_before = len(df)
+        df = df.resample(step).agg(agg)
+        warnings.append(f"resampled {n_before} rows sampled every {median} to the spec's time step ({time_step})")
+    elif not (df.index == df.index.round(step)).all():
+        snapped = df.index.round(step)
+        df = df.set_axis(snapped)
+        df = df[~df.index.duplicated()]
+    full = pd.date_range(df.index.min(), df.index.max(), freq=step)
+    if len(full) != len(df) or not df.index.equals(full):
+        df = df.reindex(full)
+    return df
+
+
 def prepare_like(ref: Prepared, df: pd.DataFrame) -> Prepared:
     """Prepare new data with the SAME transforms and scaling as `ref` (so fitted equations still apply).
 
     Used for live updates: equations are refitted occasionally, but risk and what-ifs must use the latest minute.
     """
     df = df[ref.names].copy()
-    raw = df.astype(float)
+    raw = df.astype(float).replace([np.inf, -np.inf], np.nan)
     vals = raw.copy()
     for c, tr in ref.transforms.items():
         if tr == "log":
