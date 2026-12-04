@@ -15,6 +15,21 @@ failure (recorded session, real engine output).
 
 ![The fix travelling along the causal path](docs/img/fix_pulse.gif)
 
+## The problem statement, point by point
+
+| SNH-AI-01 asks for | Where it is |
+|---|---|
+| Ingest heterogeneous time-series and event data | readings at any separator and timestamp format, gaps, duplicates and irregular steps; event columns or a separate event log at any moments; sensors read less often than the time step held between readings (`engine/ingest.py`, `api/heterogeneous.py`, **Your data** page) |
+| Discover potential causal relationships | PCMCI+ with lags and your known links as priors; every link re-tested on resampled history; an unexplained-link check for hidden causes (`engine/discovery.py`, `engine/confidence.py`, `engine/hidden.py`) |
+| Separate correlation from intervention-based causality | correlations drawn as dashed look-alikes; past lever changes treated as experiments, and every verified fix as one more, so links **confirmed by intervention** carry a ✓; the top fix is refuted with a placebo and a half-data check before it is shown (`engine/interventions.py`, `engine/recommend.py`) |
+| Continuously construct and update the causal representation | the graph is re-learned on a schedule; a targeted check notices links that appeared lately (a rewired system) and redraws the graph with what changed; equations refit after every applied fix (`engine/drift.py`, `api/session.py`; **Break something → the system starts working differently**) |
+| Simulate what-if interventions | do() on the structural model with forecast bands for every lever (**What if** sliders) |
+| Predict the downstream effect of an intervention | each node on the graph shows its forecast under the what-if or the fix, or "no change" when the lever cannot reach it (`engine/whatif.py`) |
+| Recommend the smallest intervention that prevents or mitigates the failure | minimum-cost search, robust to model error, abstains when unsure, mitigation mode during an active incident (`engine/recommend.py`) |
+| The example sentence | the fix panel writes it from the engine's numbers: *"Raising payment replicas by 40% (5 to 7) is predicted to cut failure risk from 100% to 0% in 15 min, while changing web replicas, DB pool size or cache TTL produces negligible improvement (risk stays at 100%)."* |
+| Confidence / explanation layer | causal path with delays, re-test counts, links confirmed by intervention, refutation result, extrapolation warning; the engine says when it is not sure and why |
+| Demonstration on simulated or real data | two simulated domains with hidden ground truth, two generators of systems nobody designed, and your own CSV |
+
 ## Run it in 2 minutes
 
 Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node 20+ with pnpm.
@@ -37,7 +52,10 @@ Or everything at once: `docker compose up --build`.
 
 ## What you will see
 1. Checkout is failing at the dinner rush. The graph shows what causes what, with delays and confidence.
-2. **Find the fix.** The engine: *payment replicas 5 to 7*, with the causal path and how sure it is (78%).
+2. **Find the fix.** The engine: *payment replicas 5 to 7*, in the problem statement's own sentence ("Raising payment
+   replicas by 40% (5 to 7) is predicted to cut failure risk from 100% to 0% in 15 min, while changing web replicas,
+   DB pool size or cache TTL produces negligible improvement"), with the causal path and how sure it is. Every node
+   on the graph shows its forecast under the fix, or "no change" where the fix cannot reach.
 3. The ML model, which predicts failure well (AUC 0.86), blames *web replicas* and suggests 23 to 13.
    Web replicas only rise and fall with failures (the autoscaler reacts to load).
 4. **Apply fix**: an orange pulse travels along the real causes with their real delays; the simulator confirms it:
@@ -52,7 +70,10 @@ Or everything at once: `docker compose up --build`.
    system counts as failing, and the engine learns your system. Text values, gaps, duplicates, irregular timestamps
    and any separator are handled; anything it cannot use is named with the fix.
 8. **Break something** (live mode): inject a fault into the running system and watch the risk climb and the engine
-   respond. **Download incident report** turns a session into a postmortem.
+   respond, or **change how the system works** (the payment service moves onto the web servers): the twin notices the
+   new link, draws it as new and says what changed. **Download incident report** turns a session into a postmortem.
+9. Links marked ✓ are **confirmed by intervention**: past changes to the lever moved the effect the way the link
+   says, and every fix you apply is counted as one more test.
 
 These numbers come from the session recorded from the real engine in `fixtures/` (`scripts/record_session.py`).
 
@@ -114,17 +135,65 @@ All runs on the same code (commit `8a4f3c9`). Better value in bold. Outcomes mea
 
 <!-- /GENERALIZATION -->
 
+### Harder data: a second, independent generator
+<!-- HARD -->
+59 systems from a second generator written separately from the first one and from the engine (`sim/domains/hard_system.py`): each draws a random mix of heavy-tailed noise, interactions and thresholds, delays up to 5 steps, feedback loops, a mid-history regime change, extreme scales, missing data with an outage, and 30 s or hourly steps. Engine crashes: **0**.
+
+| Seed block | Systems | Crashes | Ancestral precision | Recall | Closed loop prevented: causal vs ML | Failing minutes avoided |
+|---|---|---|---|---|---|---|
+| 5000 | 20 | 0 | 0.91 | 0.75 | **25%** vs 10% | **42%** vs 22% |
+| 6000 | 19 | 0 | 0.94 | 0.85 | **32%** vs 16% | **34%** vs 18% |
+| 7000 | 20 | 0 | 0.94 | 0.81 | **20%** vs 15% | **34%** vs 30% |
+| **All** | 59 | 0 | 0.93 | 0.81 | **25%** vs 14% | **37%** vs 24% |
+
+95% bootstrap intervals over systems: causal prevented 15%–37%, ML 5%–22%, lead +5% to +20%. All incidents count, including those no single lever can fix (the engine is expected to abstain).
+
+| Complication | Systems with it | Ancestral precision with / without | Causal prevented with / without | ML prevented with / without |
+|---|---|---|---|---|
+| feedback | 33 | 0.96 / 0.90 | 18% / 35% | 9% / 19% |
+| heavy tails | 28 | 0.90 / 0.96 | 25% / 26% | 18% / 10% |
+| interactions | 24 | 0.92 / 0.94 | 21% / 29% | 8% / 17% |
+| long delays | 31 | 0.93 / 0.93 | 32% / 18% | 16% / 11% |
+| missing | 25 | 0.93 / 0.93 | 36% / 18% | 16% / 12% |
+| regime change | 36 | 0.92 / 0.95 | 28% / 22% | 14% / 13% |
+| scales | 29 | 0.91 / 0.95 | 24% / 27% | 14% / 13% |
+| time step | 30 | 0.90 / 0.96 | 23% / 28% | 13% / 14% |
+<!-- /HARD -->
+
+### Noticing when the system changes
+<!-- DRIFT -->
+A new cause-and-effect link is switched on and the system runs 6 more hours (`scripts/measure_drift.py`).
+
+| Systems | New link found | Unchanged runs that raised a false link |
+|---|---|---|
+| Invented (random generator) | 28 of 30 | 2 of 30 |
+| Demo systems (cloud rewire; cloud and factory unchanged runs) | 3 of 3 | 0 of 6 |
+
+On the unchanged demo runs the same check also caught 3 real links that the first graph had missed.
+<!-- /DRIFT -->
+
 ### How it scales
 <!-- BENCHMARK -->
 | Variables | Discovery (s) | Model fit (s) | Recommendation (s) | Precision | Recall | Ancestral precision |
 |---|---|---|---|---|---|---|
-| 10 | 1.71 | 4.93 | 1.35 | 0.85 | 0.90 | 0.85 |
-| 20 | 21.627 | 11.567 | 2.433 | 0.83 | 0.78 | 0.86 |
-| 30 | 42.753 | 18.627 | 6.62 | 0.77 | 0.86 | 0.83 |
-| 40 | 83.31 | 23.267 | 15.953 | 0.85 | 0.89 | 0.88 |
+| 10 | 1.7 | 4.9 | 1.4 | 0.85 | 0.90 | 0.85 |
+| 20 | 21.6 | 11.6 | 2.4 | 0.83 | 0.78 | 0.86 |
+| 30 | 42.8 | 18.6 | 6.6 | 0.77 | 0.86 | 0.83 |
+| 40 | 83.3 | 23.3 | 16.0 | 0.85 | 0.89 | 0.88 |
 
 Random systems, 3 per size, same history length; machine: x86_64, Linux.
 <!-- /BENCHMARK -->
+
+### Under load
+<!-- STRESS -->
+| Test | Result |
+|---|---|
+| Upload 20,000 rows x 40 columns (15.0 MB CSV) | first graph after 105 s, recommendation returned, peak memory 411 MB |
+| 4 sessions at once (what-ifs and a recommendation each) | all answered OK; what-if median 1.3 s, recommendation median 10 s (max 22 s) |
+| One session past the limit | the least recently used session is closed; its next request gets a clean `unknown_session` and the web app starts a fresh one |
+| 300 s soak at 30x speed | memory 314 to 359 MB, 4 graph revisions |
+| Hostile input on every route (`tests/api/test_fuzz.py`) | no 500s; errors in the contract's shape |
+<!-- /STRESS -->
 
 **Honest limits.** Discovery uses a linear independence test: when an effect runs through a nonlinear mediator it
 can also draw a shortcut link (8 of the 9 extra links on the cloud history are such real indirect effects; strict
@@ -168,11 +237,11 @@ Plain-language walkthrough with file pointers: **[docs/HOW_IT_WORKS.md](docs/HOW
 ## Judging criteria
 | Criterion | Where to look |
 |---|---|
-| Technical implementation (25%) | causal discovery with priors and bootstrap confidence, structural model selected on multi-step accuracy, robust minimum-cost search, root-cause localisation, refutation checks on every fix (placebo, half-data), unexplained-link check, messy-data hardening, typed API with SSE, CI, 140+ tests |
+| Technical implementation (25%) | causal discovery with priors and bootstrap confidence, structural model selected on multi-step accuracy, robust minimum-cost search, root-cause localisation, refutation checks on every fix (placebo, half-data), links confirmed by intervention, detection of a system that changed how it works, unexplained-link check, event logs and mixed sampling rates, typed API with SSE, fuzzed and stress-tested, CI, 150+ tests |
 | Innovation & originality (20%) | ML-vs-causal side by side; closed loop that learns both which links to trust and how far to move a lever when a fix falls short; honest abstain; active-incident mode; pulse along real causal delays; invent-a-system playground with an answer key |
-| Problem solving & impact (20%) | the scoreboards (two domains, several histories) and the generalisation test on random systems: prevented incidents, minutes avoided and wrong-lever rate against a strong ML baseline, judged by ground truth, including where ML wins |
+| Problem solving & impact (20%) | the scoreboards (two domains, several histories) against two baselines (ML + SHAP, Granger root cause), the generalisation test on random systems and on a second, harder generator with 95% intervals: prevented incidents, minutes avoided and wrong-lever rate, judged by ground truth, including where the baselines win |
 | User experience (15%) | control-room UI, story mode, what-if sliders with forecast bands, bring-your-own-data builder, break-it mode, incident report, colour = meaning, keyboard + reduced motion |
-| Scalability & feasibility (10%) | domain = YAML spec; the unchanged engine runs a factory cell and systems nobody designed; API-first; honest limits |
+| Scalability & feasibility (10%) | domain = YAML spec; the unchanged engine runs a factory cell and systems nobody designed (two generators, 30 s to hourly steps, scales from thousandths to millions, missing data); 20,000 x 40 uploads; several users at once; API-first; honest limits |
 | Presentation (10%) | `docs/HOW_IT_WORKS.md`, this README, demo video |
 
 ## Third-party technology and AI assistance (disclosure)

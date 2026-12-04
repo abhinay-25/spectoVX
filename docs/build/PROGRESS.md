@@ -34,6 +34,15 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T22 | Bring your own data (CSV + spec builder) | extra | done | Your data page: example CSV, guessed roles, failure-rule readout; verified in a browser (coolant flow 18 to 29 on the pump example) |
 | T23 | Incident report export | extra | done | markdown postmortem from session data; Recommendation API now carries mode, root, rejected levers, escalations, time |
 | T24 | Scalability benchmark | extra | done | 10-40 variables: discovery 1.7-77 s, accuracy steady (docs/results/benchmark.md) |
+| A1 | Problem statement's example sentence | audit | done | lever_report: every lever probed; fix panel sentence with negligible levers |
+| A2 | Downstream effects of an intervention | audit | done | what-if `downstream`; node tags on the graph; "not affected" list |
+| A3 | Visibly dynamic graph | audit | done | engine/drift.py; Break-it rewire; diff + change note; 28/30 detected, 2/30 false (random) |
+| A4 | Links confirmed by intervention | audit | done | engine/interventions.py; ✓ badge; verified fixes add tests |
+| B | Second, independent generator + CIs | audit | done | sim/domains/hard_system.py; 59 systems, 3 seed blocks, 0 crashes; found the raw-space NaN bug |
+| C | Second baseline | audit | done | engine/granger.py in scoreboard and generalisation |
+| D | Fuzz, concurrency, soak, big upload | audit | done | tests/api/test_fuzz.py; scripts/stress.py; LRU eviction + UI recovery |
+| D+ | Event log + mixed sampling rates | audit | done | api/heterogeneous.py; Your data second file |
+| E | Final rerun, README, fixtures, republish | audit | in progress | scripts/run_final_results.sh on engine 658b0f2 |
 
 Status values: todo, in progress, done, blocked (say why), cut (say why).
 
@@ -53,6 +62,15 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
+- Date/time: 2026-12-04 20:00 IST
+- Problem-statement audit (plan A to E, approved by the human) implemented: A1-A4, B, C, D, plus event-log ingest.
+  Final rerun of every result on engine 658b0f2 running (scripts/run_final_results.sh); then
+  `python scripts/update_readme_results.py`, re-record fixtures (CAUSALTWIN_N_BOOT=20 record_session.py), republish
+  the recorded page (artifact 74ca5ac8-12bf-4eb9-8620-33fcd331e92c, patch mode), update the project doc.
+- Then (the human's order): deploy (needs Render/Railway + Vercel account), deck (Slides artifact; needs name and IDs),
+  video.
+
+## Previous session
 - Date/time: 2026-12-04 17:00 IST
 - Done: final QA (fresh clone, WCAG contrast fixes, no unnamed controls, 0 console errors live, determinism, links),
   Docker images built and API checked in CI (found and fixed missing libgomp1), README GIF of the fix, demo script,

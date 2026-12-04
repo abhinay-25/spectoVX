@@ -101,6 +101,38 @@ your data, so the fix is not "applied": the engine tells you to test it in a con
 One click turns the session into a postmortem: what failed, the causal path, what the ML model would have done,
 the fix, the verified outcome, what was learned, and the audit trail. Every number comes from the session.
 
+### 15. Saying it like the problem statement — `engine/recommend.py` (`lever_report`)
+Every lever is tried at its best allowed setting, so the fix panel can say what each would do: "Raising payment
+replicas by 40% is predicted to cut failure risk from 100% to 0%, while changing web replicas, DB pool size or cache
+TTL produces negligible improvement." Negligible means it lowers the risk by less than 5 points.
+
+### 16. What else moves — `engine/whatif.py` (`downstream`)
+A what-if forecasts every variable twice, with and without the change, on the same random numbers. A variable the
+lever cannot reach comes out exactly unchanged, so the graph can tag each node with its forecast or "no change":
+the difference between a downstream effect and something that merely moves with the lever in the data.
+
+### 17. Links confirmed by intervention — `engine/interventions.py`
+Discovery reads cause and effect from patterns. A change somebody made to a lever is different in kind: it is an
+experiment. For each lever link, clean past changes (no other lever touched nearby, nothing going wrong beforehand)
+are checked: did the effect move the way the link says? A link with enough agreeing changes gets a ✓. Each fix you
+apply and verify counts as one more experiment on the links it moved.
+
+### 18. Noticing that the system changed — `engine/drift.py`
+Systems change how they work (a deploy adds a dependency). Re-learning on all history hides that for days; learning
+on only the last hours forgets every link whose cause did not move lately. So the engine keeps its equations and asks
+each one: is what you cannot explain lately predicted by something you do not use? A clear, new, time-ordered link
+is added to the graph (drawn as "new lately") and to the equation. Try it: **Break something → the system starts
+working differently**.
+
+### 19. Two rivals and harder data — `engine/granger.py`, `sim/domains/hard_system.py`
+Besides the ML model, a Granger root-cause baseline (the time-series analyst's answer) runs on every scoreboard. A
+second generator, written separately, makes systems with heavy-tailed noise, interactions, long delays, feedback
+loops, a change of behaviour mid-history, extreme scales, missing data and 30-second or hourly steps.
+
+### 20. Mixed inputs — `api/heterogeneous.py`
+An event log (time, event, at any moments) can be uploaded beside the readings and is placed on their time grid; a
+sensor read every few steps is held at its last reading until the next.
+
 ### The simulator (where ground truth comes from) — `sim/`
 A small, realistic model of a food-delivery checkout: daily traffic, an autoscaler, on-call engineers who react,
 5 fault types, and a hidden factor (noisy-neighbour host contention) that is never exported. The engine never
@@ -126,8 +158,12 @@ yet (factory history 1). Both are in the published tables, next to the monitorin
 the UI and excluded from the accuracy scores. We tried five methods to discover them first; rarely-changed knobs
 cannot be identified reliably from observational data. That is an honest limitation of causal discovery.
 
+**"Is the graph really dynamic?"** It is re-learned on a schedule, refit after every fix, and a targeted check
+notices new links: on 30 invented systems it found 28 of 30 links switched on mid-run, with false links in 2 of 30
+unchanged runs. A slowly drifting new cause is not caught by that check (stated in DECISIONS.md).
+
 **"Does it scale?"** Discovery cost grows with the number of variables and the lag window; see the README's honest
-limits.
+limits. A 20,000-row, 40-column upload reaches its first graph in under two minutes on two cores.
 For thousands of metrics: discover per service, then across services.
 
 **"What did you build vs use?"** Libraries: Tigramite (PCMCI+), scikit-learn, LightGBM, SHAP, FastAPI,
