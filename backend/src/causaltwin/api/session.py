@@ -108,6 +108,8 @@ class Session:
     last_risk: float | None = None
     _snapshot: dict | None = None
     _risk_busy: bool = False
+    _discover_busy: bool = False
+    last_seen: float = field(default_factory=time.monotonic)   # last request or open stream for this session
     _task: asyncio.Task | None = None
     _loop: asyncio.AbstractEventLoop | None = None
 
@@ -220,6 +222,10 @@ class Session:
             await asyncio.sleep(1.0 / max(settings.speed, 0.1))
             if self.paused or self.sim is None or self.model is None:
                 continue
+            if self.subscribers:
+                self.last_seen = time.monotonic()
+            elif time.monotonic() - self.last_seen > settings.idle_pause_s:
+                continue   # nobody is watching: do not spend the shared engine workers on this session
             with self.lock:
                 self.sim.step(1)
                 t = self.sim.t - 1
@@ -227,8 +233,16 @@ class Session:
             if t % settings.risk_every == 0 and not self._risk_busy:
                 self._risk_busy = True
                 self._loop.run_in_executor(POOL, self._risk_job, t)
-            if (t - self.live_start) > 0 and (t - self.live_start) % settings.rediscover_every == 0:
-                start_job(self, "discover", lambda job: self.rediscover("schedule"))
+            if ((t - self.live_start) > 0 and (t - self.live_start) % settings.rediscover_every == 0
+                    and not self._discover_busy):
+                self._discover_busy = True
+                start_job(self, "discover", self._scheduled_rediscover)
+
+    def _scheduled_rediscover(self, job) -> None:
+        try:
+            self.rediscover("schedule")
+        finally:
+            self._discover_busy = False
 
     def _risk_job(self, t: int) -> None:
         try:

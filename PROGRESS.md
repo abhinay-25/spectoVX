@@ -58,7 +58,8 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
   seeds 1-3, factory seeds 1-2, 40 random systems, benchmark, all on engine c1a22d9 (scripts/run_final_results.sh);
   playground (T21), incident report (T23), benchmark (T24); README tables auto-filled with the better side in bold;
   unused deps removed (dowhy, duckdb, psutil, visx, motion); fixtures re-recorded; CI green.
-- Next: slow suite rerun; T25 (LPCMCI / Explain button) only if time; then T18 submission pack (deck, video, form).
+- Slow suite: 6 passed in 253 s after the idle-pause fix.
+- Next: T25 (LPCMCI / Explain button) only if time; then T18 submission pack (deck, video, form).
 - Test output summary: fast suite 113 passed; contract tests pass on re-recorded fixtures; web typecheck/lint/build clean.
 
 ## Known issues / open questions

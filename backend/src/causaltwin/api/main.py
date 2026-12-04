@@ -5,6 +5,7 @@ import asyncio
 import io
 import json
 import secrets
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -51,7 +52,9 @@ def _system(system_id: str) -> SystemSpec:
 def _session(sid: str) -> Session:
     if sid not in SESSIONS:
         raise ApiError(404, "unknown_session", f"No session '{sid}'.", hint="Start a scenario first.")
-    return SESSIONS[sid]
+    s = SESSIONS[sid]
+    s.last_seen = time.monotonic()
+    return s
 
 
 async def _in_pool(fn, *args):
