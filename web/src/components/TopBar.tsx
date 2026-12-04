@@ -137,7 +137,7 @@ export function TopBar() {
           <>
             <span className="flex items-center gap-1.5 text-ink-2" aria-live="polite">
               <span className={`inline-block size-2 rounded-full ${streamStatus === 'open' && live ? 'bg-ok' : 'bg-corr'}`} />
-              {streamStatus === 'retrying' ? 'Reconnecting' : live ? 'Live' : 'Paused'}
+              {streamStatus === 'retrying' ? 'Reconnecting' : !live ? 'Paused' : MODE === 'fixtures' ? 'Replaying' : 'Live'}
             </span>
             <button type="button" onClick={() => setLive(!live)}
               className="border border-rule bg-sheet px-3 py-1 rounded-[var(--radius-ctl)] hover:border-ink-2">

@@ -19,6 +19,8 @@ Closed loop (act, observe 4 minutes, learn, act again; scoreboard rules):
 
 Incidents no single lever can fix (n = 23): the engine abstained on 11; mean failing minutes avoided: causal 4%, ML 2%.
 
+Unexplained links flagged: 8 in 6 systems; 8 of them are related in the true wiring.
+
 Engine errors (crashes): 0.
 
-Mean time per system (generate, discover, fit, recommend, verify): 22.5 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`
+Mean time per system (generate, discover, fit, recommend, verify): 24.6 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`

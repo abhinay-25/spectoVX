@@ -22,7 +22,7 @@ function TitleBlock({ g, timeStep }: { g: CausalGraph; timeStep?: string }) {
     ['Last change', g.trigger],
   ]
   return (
-    <dl className="absolute right-3 bottom-3 z-10 grid grid-cols-[auto_auto] border border-ink bg-sheet text-xs" aria-label="Graph details">
+    <dl className="absolute right-3 bottom-3 z-10 hidden grid-cols-[auto_auto] border border-ink bg-sheet text-xs min-[1200px]:grid" aria-label="Graph details">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="border-b border-r border-rule px-2 py-0.5 text-ink-2">{k}</dt>
