@@ -7,13 +7,15 @@
 | Wrong lever (when it acted on a fixable incident) | 0% | 88% |
 | Acted at all | 53% | 100% |
 | Abstained (handed back to humans) | 24% | — |
-| Time to first recommendation | 13.74 s | — |
+| Time to first recommendation | 13.46 s | — |
 
-| Fault | Incidents | Fixable by one lever | Causal prevented | ML prevented |
-|---|---|---|---|---|
-| bad_deploy_query | 2 | 2 | 1 | 0 |
-| cache_flush_storm | 4 | 4 | 1 | 1 |
-| payment_provider_slowdown | 9 | 9 | 3 | 0 |
-| traffic_surge | 2 | 2 | 0 | 0 |
+Monitoring protocol (each method consulted every 4 min for 40 min, at most 2 changes; the ML baseline proposes a fix whenever asked, so its row is the same as above): causal engine prevented 35%, avoided 58% of failing minutes, wrong lever 0%.
 
-Runtime: 287.4 s. Command: `uv run python -m causaltwin.evaluate.scoreboard --n 24 --seed 3`
+| Fault | Incidents | Fixable by one lever | Causal prevented | ML prevented | Causal prevented, monitoring |
+|---|---|---|---|---|---|
+| bad_deploy_query | 2 | 2 | 1 | 0 | 1 |
+| cache_flush_storm | 4 | 4 | 1 | 1 | 1 |
+| payment_provider_slowdown | 9 | 9 | 3 | 0 | 4 |
+| traffic_surge | 2 | 2 | 0 | 0 | 0 |
+
+Runtime: 724.0 s. Command: `uv run python -m causaltwin.evaluate.scoreboard --n 24 --seed 3`

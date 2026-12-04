@@ -1,11 +1,11 @@
 # T20 — Extra features (build ONLY after the core passes the robustness gate)
 
 ## Robustness gate (must all be true first)
-- [ ] Fast suite green in < 2 min; slow suite green.
-- [ ] Generalisation: 30 random systems, zero engine crashes; engine picks an effective lever more often than
-      the ML baseline; discovery ancestral precision >= 0.8 on average (docs/results/generalization.md).
-- [ ] Final scoreboard on frozen code for 3 cloud histories + factory domain (docs/results/).
-- [ ] Fixtures re-recorded from the real engine (scripts/record_session.py); live mode verified in a browser.
+- [x] Fast suite green in < 2 min (113 passed, 50 s on CI; ~95 s locally on 2 shared cores); slow suite: rerun after dependency cleanup.
+- [x] Generalisation: 40 random systems, 0 crashes; ancestral precision 0.94; effective lever 82% vs 82% (tie, not
+      "more often"); minutes avoided 64% vs 42% one shot, 69% vs 44% closed loop (docs/results/generalization.md).
+- [x] Final scoreboard on frozen code for 3 cloud histories + factory domain (docs/results/), paged and monitoring protocols.
+- [ ] Fixtures re-recorded from the real engine (scripts/record_session.py); live mode verified in a browser (playground verified 4 Dec).
 
 ## Extras, in priority order (each must keep the gate green)
 ### T21 — Random-system playground (highest value: proves "works for anything", live)

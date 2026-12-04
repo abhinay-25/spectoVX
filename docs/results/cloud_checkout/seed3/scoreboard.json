@@ -8,7 +8,11 @@
     "observe_min": 4,
     "page_delay_min": 8,
     "target_risk": 0.2,
-    "harmless_skipped": 7
+    "harmless_skipped": 7,
+    "monitoring": {
+      "check_every_min": 4,
+      "window_min": 40
+    }
   },
   "summary": {
     "n_incidents": 17,
@@ -18,7 +22,7 @@
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.529,
       "abstain_rate": 0.235,
-      "mean_time_to_recommendation_s": 13.74
+      "mean_time_to_recommendation_s": 13.46
     },
     "baseline": {
       "prevented_rate": 0.059,
@@ -31,26 +35,37 @@
         "n": 2,
         "causal_prevented": 1,
         "ml_prevented": 0,
+        "causal_monitor_prevented": 1,
         "fixable_by_a_lever": 2
       },
       "cache_flush_storm": {
         "n": 4,
         "causal_prevented": 1,
         "ml_prevented": 1,
+        "causal_monitor_prevented": 1,
         "fixable_by_a_lever": 4
       },
       "payment_provider_slowdown": {
         "n": 9,
         "causal_prevented": 3,
         "ml_prevented": 0,
+        "causal_monitor_prevented": 4,
         "fixable_by_a_lever": 9
       },
       "traffic_surge": {
         "n": 2,
         "causal_prevented": 0,
         "ml_prevented": 0,
+        "causal_monitor_prevented": 0,
         "fixable_by_a_lever": 2
       }
+    },
+    "causal_monitoring": {
+      "prevented_rate": 0.353,
+      "mean_failure_reduction": 0.576,
+      "wrong_lever_rate": 0.0,
+      "acted_rate": 0.765,
+      "abstain_rate": 0.235
     }
   },
   "incidents": [
@@ -73,11 +88,12 @@
             "db_pool_size": 96.0
           },
           "predicted_risk": 0.005,
-          "abstain_flag": true
+          "abstain_flag": true,
+          "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.31,
+      "causal_time_s": 14.07,
       "ml_failing": 35,
       "ml_levers": [
         "web_replicas"
@@ -97,7 +113,23 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 0,
+      "causal_monitor_levers": [
+        "db_pool_size"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 96.0
+          },
+          "predicted_risk": 0.005,
+          "abstain_flag": true,
+          "minutes_after_page": 0
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "payment_provider_slowdown",
@@ -121,7 +153,8 @@
             "payment_replicas": 10.0
           },
           "predicted_risk": 0.175,
-          "abstain_flag": true
+          "abstain_flag": true,
+          "minutes_after_page": 0
         },
         {
           "attempt": 2,
@@ -130,11 +163,12 @@
             "db_pool_size": 100.0
           },
           "predicted_risk": 0.33,
-          "abstain_flag": true
+          "abstain_flag": true,
+          "minutes_after_page": 4
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.4,
+      "causal_time_s": 16.57,
       "ml_failing": 45,
       "ml_levers": [
         "web_replicas"
@@ -154,7 +188,36 @@
           },
           "method": "shap_direction"
         }
-      ]
+      ],
+      "causal_monitor_failing": 4,
+      "causal_monitor_levers": [
+        "cache_ttl_s",
+        "db_pool_size",
+        "payment_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "cache_ttl_s": 30.0,
+            "payment_replicas": 10.0
+          },
+          "predicted_risk": 0.175,
+          "abstain_flag": true,
+          "minutes_after_page": 0
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "cache_ttl_s": 630.0,
+            "db_pool_size": 100.0
+          },
+          "predicted_risk": 0.33,
+          "abstain_flag": true,
+          "minutes_after_page": 4
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "payment_provider_slowdown",
@@ -168,7 +231,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.5,
+      "causal_time_s": 11.27,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size",
@@ -189,7 +252,23 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 3,
+      "causal_monitor_levers": [
+        "payment_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "payment_replicas": 10.0
+          },
+          "predicted_risk": 0.28,
+          "abstain_flag": true,
+          "minutes_after_page": 4
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "payment_provider_slowdown",
@@ -210,11 +289,12 @@
             "payment_replicas": 6.0
           },
           "predicted_risk": 0.0,
-          "abstain_flag": false
+          "abstain_flag": false,
+          "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.61,
+      "causal_time_s": 16.1,
       "ml_failing": 45,
       "ml_levers": [
         "web_replicas"
@@ -234,7 +314,23 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 32,
+      "causal_monitor_levers": [
+        "payment_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "payment_replicas": 6.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": false,
+          "minutes_after_page": 0
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "payment_provider_slowdown",
@@ -255,7 +351,8 @@
             "payment_replicas": 6.0
           },
           "predicted_risk": 0.0,
-          "abstain_flag": false
+          "abstain_flag": false,
+          "minutes_after_page": 0
         },
         {
           "attempt": 2,
@@ -263,11 +360,12 @@
             "payment_replicas": 11.0
           },
           "predicted_risk": 0.13,
-          "abstain_flag": false
+          "abstain_flag": false,
+          "minutes_after_page": 4
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.99,
+      "causal_time_s": 16.39,
       "ml_failing": 27,
       "ml_levers": [
         "web_replicas"
@@ -287,7 +385,32 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 3,
+      "causal_monitor_levers": [
+        "payment_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "payment_replicas": 6.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": false,
+          "minutes_after_page": 0
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "payment_replicas": 11.0
+          },
+          "predicted_risk": 0.13,
+          "abstain_flag": false,
+          "minutes_after_page": 4
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "cache_flush_storm",
@@ -301,7 +424,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.6,
+      "causal_time_s": 11.48,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size",
@@ -322,7 +445,33 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 8,
+      "causal_monitor_levers": [
+        "cache_ttl_s",
+        "db_pool_size"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 56.0
+          },
+          "predicted_risk": 0.03,
+          "abstain_flag": false,
+          "minutes_after_page": 4
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "cache_ttl_s": 448.0
+          },
+          "predicted_risk": 0.1,
+          "abstain_flag": false,
+          "minutes_after_page": 12
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "payment_provider_slowdown",
@@ -343,11 +492,12 @@
             "payment_replicas": 10.0
           },
           "predicted_risk": 0.035,
-          "abstain_flag": true
+          "abstain_flag": true,
+          "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 12.76,
+      "causal_time_s": 12.84,
       "ml_failing": 7,
       "ml_levers": [
         "db_pool_size",
@@ -368,7 +518,33 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 0,
+      "causal_monitor_levers": [
+        "payment_replicas",
+        "web_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "payment_replicas": 10.0
+          },
+          "predicted_risk": 0.035,
+          "abstain_flag": true,
+          "minutes_after_page": 0
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 30.0
+          },
+          "predicted_risk": 0.23,
+          "abstain_flag": true,
+          "minutes_after_page": 12
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "payment_provider_slowdown",
@@ -389,11 +565,12 @@
             "payment_replicas": 10.0
           },
           "predicted_risk": 0.145,
-          "abstain_flag": false
+          "abstain_flag": false,
+          "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 13.52,
+      "causal_time_s": 13.02,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -413,7 +590,23 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 0,
+      "causal_monitor_levers": [
+        "payment_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "payment_replicas": 10.0
+          },
+          "predicted_risk": 0.145,
+          "abstain_flag": false,
+          "minutes_after_page": 0
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "payment_provider_slowdown",
@@ -427,7 +620,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 13.75,
+      "causal_time_s": 13.67,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -447,7 +640,11 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 38,
+      "causal_monitor_levers": [],
+      "causal_monitor_changes": [],
+      "causal_monitor_abstained": true
     },
     {
       "fault": "payment_provider_slowdown",
@@ -469,7 +666,8 @@
             "payment_replicas": 6.0
           },
           "predicted_risk": 0.0,
-          "abstain_flag": false
+          "abstain_flag": false,
+          "minutes_after_page": 0
         },
         {
           "attempt": 2,
@@ -477,11 +675,12 @@
             "db_pool_size": 25.0
           },
           "predicted_risk": 0.14,
-          "abstain_flag": true
+          "abstain_flag": true,
+          "minutes_after_page": 4
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.89,
+      "causal_time_s": 14.51,
       "ml_failing": 33,
       "ml_levers": [
         "web_replicas"
@@ -501,7 +700,33 @@
           },
           "method": "shap_direction"
         }
-      ]
+      ],
+      "causal_monitor_failing": 20,
+      "causal_monitor_levers": [
+        "db_pool_size",
+        "payment_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "payment_replicas": 6.0
+          },
+          "predicted_risk": 0.0,
+          "abstain_flag": false,
+          "minutes_after_page": 0
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 25.0
+          },
+          "predicted_risk": 0.14,
+          "abstain_flag": true,
+          "minutes_after_page": 4
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "traffic_surge",
@@ -515,7 +740,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 12.78,
+      "causal_time_s": 13.02,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -535,7 +760,11 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 58,
+      "causal_monitor_levers": [],
+      "causal_monitor_changes": [],
+      "causal_monitor_abstained": true
     },
     {
       "fault": "bad_deploy_query",
@@ -557,11 +786,12 @@
             "db_pool_size": 95.0
           },
           "predicted_risk": 0.06,
-          "abstain_flag": true
+          "abstain_flag": true,
+          "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.84,
+      "causal_time_s": 14.75,
       "ml_failing": 33,
       "ml_levers": [
         "web_replicas"
@@ -581,7 +811,23 @@
           },
           "method": "shap_direction"
         }
-      ]
+      ],
+      "causal_monitor_failing": 0,
+      "causal_monitor_levers": [
+        "db_pool_size"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 95.0
+          },
+          "predicted_risk": 0.06,
+          "abstain_flag": true,
+          "minutes_after_page": 0
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "cache_flush_storm",
@@ -615,7 +861,23 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 4,
+      "causal_monitor_levers": [
+        "db_pool_size"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "predicted_risk": 0.14,
+          "abstain_flag": false,
+          "minutes_after_page": 4
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "cache_flush_storm",
@@ -629,7 +891,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 13.0,
+      "causal_time_s": 11.55,
       "ml_failing": 15,
       "ml_levers": [
         "db_pool_size",
@@ -650,7 +912,33 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 8,
+      "causal_monitor_levers": [
+        "cache_ttl_s",
+        "db_pool_size"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 66.0
+          },
+          "predicted_risk": 0.085,
+          "abstain_flag": false,
+          "minutes_after_page": 4
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "cache_ttl_s": 450.0
+          },
+          "predicted_risk": 0.015,
+          "abstain_flag": true,
+          "minutes_after_page": 12
+        }
+      ],
+      "causal_monitor_abstained": false
     },
     {
       "fault": "traffic_surge",
@@ -664,7 +952,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 13.22,
+      "causal_time_s": 11.85,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size",
@@ -685,7 +973,11 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 56,
+      "causal_monitor_levers": [],
+      "causal_monitor_changes": [],
+      "causal_monitor_abstained": true
     },
     {
       "fault": "bad_deploy_query",
@@ -700,7 +992,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 11.91,
+      "causal_time_s": 12.31,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -720,7 +1012,11 @@
           },
           "method": "model_search"
         }
-      ]
+      ],
+      "causal_monitor_failing": 58,
+      "causal_monitor_levers": [],
+      "causal_monitor_changes": [],
+      "causal_monitor_abstained": true
     },
     {
       "fault": "payment_provider_slowdown",
@@ -741,11 +1037,12 @@
             "payment_replicas": 6.0
           },
           "predicted_risk": 0.085,
-          "abstain_flag": false
+          "abstain_flag": false,
+          "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.17,
+      "causal_time_s": 14.19,
       "ml_failing": 21,
       "ml_levers": [
         "web_replicas"
@@ -758,11 +1055,27 @@
           },
           "method": "shap_direction"
         }
-      ]
+      ],
+      "causal_monitor_failing": 20,
+      "causal_monitor_levers": [
+        "payment_replicas"
+      ],
+      "causal_monitor_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "payment_replicas": 6.0
+          },
+          "predicted_risk": 0.085,
+          "abstain_flag": false,
+          "minutes_after_page": 0
+        }
+      ],
+      "causal_monitor_abstained": false
     }
   ],
   "runtime_s": {
-    "graph": 19.9,
-    "total": 287.4
+    "graph": 20.1,
+    "total": 724.0
   }
 }
