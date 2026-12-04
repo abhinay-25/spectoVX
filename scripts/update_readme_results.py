@@ -93,7 +93,7 @@ def main() -> None:
     p = ROOT / "README.md"
     s = p.read_text()
     for tag, body in (("SCOREBOARD", scoreboard_table()), ("GENERALIZATION", generalization_block())):
-        s = re.sub(rf"<!-- {tag} -->.*?<!-- /{tag} -->", f"<!-- {tag} -->\n{body}\n<!-- /{tag} -->", s, flags=re.S)
+        s = re.sub(rf"<!-- {tag} -->.*?<!-- /{tag} -->", f"<!-- {tag} -->\n{body}\n<!-- /{tag} -->", s, flags=re.DOTALL)
     p.write_text(s)
     print("README results updated")
 
