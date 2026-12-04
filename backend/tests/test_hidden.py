@@ -46,7 +46,7 @@ def _links(df):
 
 
 def test_weak_hidden_common_cause_is_flagged_between_the_right_pair():
-    g, links = _links(_data(hidden=0.08))
+    _, links = _links(_data(hidden=0.08))
     assert [frozenset((e.source, e.target)) for e in links] == [frozenset(("a", "b"))]
     assert links[0].kind == "hidden_confounder" and links[0].lag == 0 and links[0].id.endswith("__hidden")
 
