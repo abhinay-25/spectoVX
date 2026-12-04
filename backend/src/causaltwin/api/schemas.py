@@ -180,6 +180,11 @@ class InterventionOption(_M):
     explanation: str
 
 
+class RejectedLever(_M):
+    var: str
+    reason: str
+
+
 class Recommendation(_M):
     id: str
     target_risk: float = Field(ge=0, le=1)
@@ -187,6 +192,13 @@ class Recommendation(_M):
     abstain: bool
     abstain_reason: str | None = None
     next_step: str | None = None
+    mode: Literal["risk", "severity"] = Field("risk", description="severity: active incident the model expects to "
+                                              "end by itself; options ranked by how far they push failure metrics down")
+    root: str | None = Field(None, description="Most upstream abnormal variable (severity mode only).")
+    rejected: list[RejectedLever] = Field(default_factory=list, description="Levers considered and why not chosen.")
+    escalated: list[str] = Field(default_factory=list, description="Levers moved further because their last "
+                                 "verified change fell short of its forecast.")
+    time_taken_s: float | None = None
 
 
 class ShapItem(_M):

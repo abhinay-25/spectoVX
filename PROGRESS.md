@@ -32,7 +32,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T20 | Extras plan + robustness gate (tasks/T20-extras-plan.md) | gate | in progress | waiting on final scoreboards (frozen code) |
 | T21 | Random-system playground in the UI | extra | done (pending gate) | POST /playground + answer key; verified in a browser: seed 961847, 11/11 true links, mitigation 94% to 49% |
 | T22 | Bring your own data (CSV + spec builder) | extra | todo | after gate |
-| T23 | Incident report export | extra | todo | after gate |
+| T23 | Incident report export | extra | done | markdown postmortem from session data; Recommendation API now carries mode, root, rejected levers, escalations, time |
 | T24 | Scalability benchmark | extra | todo | after gate |
 
 Status values: todo, in progress, done, blocked (say why), cut (say why).

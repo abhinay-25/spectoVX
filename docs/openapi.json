@@ -2275,6 +2275,55 @@
               }
             ],
             "title": "Next Step"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "risk",
+              "severity"
+            ],
+            "title": "Mode",
+            "description": "severity: active incident the model expects to end by itself; options ranked by how far they push failure metrics down",
+            "default": "risk"
+          },
+          "root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root",
+            "description": "Most upstream abnormal variable (severity mode only)."
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/RejectedLever"
+            },
+            "type": "array",
+            "title": "Rejected",
+            "description": "Levers considered and why not chosen."
+          },
+          "escalated": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Escalated",
+            "description": "Levers moved further because their last verified change fell short of its forecast."
+          },
+          "time_taken_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Taken S"
           }
         },
         "additionalProperties": false,
@@ -2286,6 +2335,25 @@
           "abstain"
         ],
         "title": "Recommendation"
+      },
+      "RejectedLever": {
+        "properties": {
+          "var": {
+            "type": "string",
+            "title": "Var"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "var",
+          "reason"
+        ],
+        "title": "RejectedLever"
       },
       "ResultsBundle": {
         "properties": {

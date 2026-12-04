@@ -63,7 +63,9 @@ interface InterventionOption { id: string; changes: Record<string, { from: numbe
   cost: number; risk_before: number; risk_after: number; confidence: number;
   extrapolation: boolean; path_edge_ids: string[]; explanation: string; }
 interface Recommendation { id: string; target_risk: number; options: InterventionOption[];
-  abstain: boolean; abstain_reason: string | null; next_step: string | null; }
+  abstain: boolean; abstain_reason: string | null; next_step: string | null;
+  mode: "risk" | "severity"; root: string | null; /* severity: active incident; root = most upstream abnormal variable */
+  rejected: { var: string; reason: string }[]; escalated: string[]; time_taken_s: number | null; }
 // Risk after an intervention is P(failure in steps [t+settle, t+horizon]); settle defaults to 2 minutes.
 interface BaselineResult { shap_ranking: { var: string; importance: number; controllable: boolean }[];
   naive_fix: InterventionOption; model_auc: number; }

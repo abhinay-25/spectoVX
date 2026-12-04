@@ -45,5 +45,9 @@ def option(o) -> S.InterventionOption:
 
 
 def recommendation(r: Recommendation) -> S.Recommendation:
+    a = r.audit or {}
     return S.Recommendation(id=r.id, target_risk=r.target_risk, options=[option(o) for o in r.options],
-                            abstain=r.abstain, abstain_reason=r.abstain_reason, next_step=r.next_step)
+                            abstain=r.abstain, abstain_reason=r.abstain_reason, next_step=r.next_step,
+                            mode=r.mode, root=a.get("root"),
+                            rejected=[S.RejectedLever(**x) for x in a.get("rejected_candidates", [])],
+                            escalated=list(a.get("escalated_after_shortfall", [])), time_taken_s=a.get("time_taken_s"))

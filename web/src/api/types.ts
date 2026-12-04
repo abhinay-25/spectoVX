@@ -781,6 +781,37 @@ export interface components {
             abstain_reason?: string | null;
             /** Next Step */
             next_step?: string | null;
+            /**
+             * Mode
+             * @description severity: active incident the model expects to end by itself; options ranked by how far they push failure metrics down
+             * @default risk
+             * @enum {string}
+             */
+            mode: "risk" | "severity";
+            /**
+             * Root
+             * @description Most upstream abnormal variable (severity mode only).
+             */
+            root?: string | null;
+            /**
+             * Rejected
+             * @description Levers considered and why not chosen.
+             */
+            rejected?: components["schemas"]["RejectedLever"][];
+            /**
+             * Escalated
+             * @description Levers moved further because their last verified change fell short of its forecast.
+             */
+            escalated?: string[];
+            /** Time Taken S */
+            time_taken_s?: number | null;
+        };
+        /** RejectedLever */
+        RejectedLever: {
+            /** Var */
+            var: string;
+            /** Reason */
+            reason: string;
         };
         /** ResultsBundle */
         ResultsBundle: {

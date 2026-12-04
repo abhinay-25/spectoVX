@@ -1,9 +1,10 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { api } from '../../api/client'
+import { api, MODE } from '../../api/client'
 import { applyFix } from '../../state/actions'
 import type { InterventionOption } from '../../api/models'
 import { fmt, pct } from '../../lib/format'
+import { buildReport, downloadText } from '../../lib/report'
 import { useApp } from '../../state/store'
 
 function labelOf(id: string) {
@@ -32,7 +33,16 @@ function Sure({ o }: { o: InterventionOption }) {
 
 /** The recommended fix, the ML model's fix, and what happened when each was applied. */
 export function FixPanel() {
-  const { sessionId, rec, setRec, baseline, setBaseline, verify, playing, graph, risk, job } = useApp()
+  const { sessionId, rec, setRec, baseline, setBaseline, verify, playing, graph, risk, job, systemId } = useApp()
+  const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
+  const report = () => {
+    const s = useApp.getState()
+    if (!spec.data) return
+    downloadText(`incident-report-${s.sessionId ?? 'session'}.md`, buildReport({
+      spec: spec.data, graph: s.graph, ticks: s.ticks, rec: s.rec, baseline: s.baseline, verify: s.verify,
+      sessionId: s.sessionId, recorded: MODE === 'fixtures', playgroundSeed: s.playground?.seed ?? null,
+    }))
+  }
   const ready = !!graph && risk !== null   // risk is only estimated once the equations are fitted
   const [showMore, setShowMore] = useState(false)
   const find = useMutation({
@@ -102,6 +112,11 @@ export function FixPanel() {
           {' '}{verify[k]!.failure_steps_before} failing minutes in the next hour without action, {verify[k]!.failure_steps_after} with it.
         </p>
       ))}
+      {(verify.causal || verify.baseline) && !playing && spec.data && (
+        <button type="button" onClick={report} className="mt-2 text-sm underline underline-offset-2">
+          Download incident report
+        </button>
+      )}
       {rec.options.length > 1 && (
         <div className="mt-2 text-sm">
           <button type="button" className="text-ink-2 underline underline-offset-2" onClick={() => setShowMore(!showMore)}
