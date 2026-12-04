@@ -53,14 +53,15 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-04 11:30 IST
-- Done: closed-loop move-size learning (MoveMemory); scoreboard paged + monitoring protocols; final results for cloud
-  seeds 1-3, factory seeds 1-2, 40 random systems, benchmark, all on engine c1a22d9 (scripts/run_final_results.sh);
-  playground (T21), incident report (T23), benchmark (T24); README tables auto-filled with the better side in bold;
-  unused deps removed (dowhy, duckdb, psutil, visx, motion); fixtures re-recorded; CI green.
-- Slow suite: 6 passed in 253 s after the idle-pause fix.
-- Next: T25 (LPCMCI / Explain button) only if time; then T18 submission pack (deck, video, form).
-- Test output summary: fast suite 113 passed; contract tests pass on re-recorded fixtures; web typecheck/lint/build clean.
+- Date/time: 2026-12-04 14:30 IST
+- Done today (afternoon): messy-data hardening (23 tests); robust CSV upload; T22 Your data (spec builder, example
+  CSV); Break-it mode; refutation checks on the top fix (placebo, half-data); unexplained-link check (hidden cause or
+  missed link, validated on truth); computed ML-vs-causal text (causal forecast of the ML fix); live-mode graph bug
+  fixed (React Flow measurements); durations follow the spec time step; engine wording domain-free.
+- All results on engine 7cd7929 (scripts/run_final_results.sh): identical decisions to c1a22d9 on every scoreboard
+  and random system; random systems: 8 unexplained-link flags, all 8 truly related; benchmark refreshed.
+- Tests: 141 fast pass (CI green), 7 slow pass. Fixtures re-recorded. Recorded page republished.
+- Next: repo clean-up (plan in the reply to the human), deploy (needs an account), submission deck PDF + video.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
