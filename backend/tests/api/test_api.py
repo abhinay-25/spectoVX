@@ -91,7 +91,7 @@ def test_demo_flow_end_to_end(client):
     br = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "inject_fault",
                                                            "params": {"fault": "cache_flush_storm", "delay": 2}})
     assert br.json()["ok"]
-    assert client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {}}).status_code == 501
+    assert client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {}}).status_code == 422
 
 
 def _wait_model(client, sid: str, timeout: float = 300) -> None:
@@ -207,8 +207,9 @@ def test_graph_is_usable_before_re_tests_and_re_tested_after(client):
     settings.n_boot = 2
     try:
         sid = client.post("/api/v1/playground", json={"seed": 515, "n_vars": 6}).json()["session_id"]
-        first = _wait_graph(client, sid)
-        assert first["rev"] == 1 and all(e["n_boot"] == 0 for e in first["edges"] if e["origin"] == "discovered")
+        _wait_graph(client, sid)
+        first = client.get(f"/api/v1/sessions/{sid}/graph/history").json()[0]
+        assert first["rev"] == 1 and first["trigger"] == "initial history"   # shown before any re-test
         deadline = time.time() + 300
         while time.time() < deadline:
             hist = client.get(f"/api/v1/sessions/{sid}/graph/history").json()

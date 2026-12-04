@@ -412,6 +412,31 @@ class Recommender:
                 out.append(best)
         return out
 
+    def _levers(self, target_risk: float, r0: float, rejected: list[dict]
+                ) -> tuple[dict[str, tuple[float, float]], dict[str, list[GraphEdge]]]:
+        """Each lever's smallest useful setting (or why it was rejected)."""
+        singles: dict[str, tuple[float, float]] = {}
+        paths: dict[str, list[GraphEdge]] = {}
+        root_up = _ancestors(self.g, self.root) if self.mode == "severity" and self.root else None
+        for v in self.spec.controllables:
+            path = self.best_path(v.id)
+            if path is None:
+                rejected.append({"var": v.id, "reason": "no causal path to failure"})
+                self._probe(v.id)
+                continue
+            if root_up is not None and v.id not in root_up:
+                rejected.append({"var": v.id, "reason": f"does not affect {self.root}, where the problem is now"})
+                self._probe(v.id)
+                continue
+            res = self.search_single(v.id, target_risk, r0)
+            if res is None:
+                what = f"moves {self.root} by < 5%" if self.mode == "severity" and self.root else \
+                    f"lowers risk by < {MIN_EFFECT:.0%}"
+                rejected.append({"var": v.id, "reason": f"changing it within its allowed step {what}"})
+                continue
+            singles[v.id], paths[v.id] = res, path
+        return singles, paths
+
     # ---- main --------------------------------------------------------------------------------------
     def recommend(self, target_risk: float = 0.2) -> Recommendation:
         t0 = time.perf_counter()
@@ -433,26 +458,22 @@ class Recommender:
                                   {"message": f"risk {r0:.0%} is already below the {target_risk:.0%} target",
                                    "time_taken_s": round(time.perf_counter() - t0, 2)})
 
-        singles: dict[str, tuple[float, float]] = {}
-        paths: dict[str, list[GraphEdge]] = {}
-        root_up = _ancestors(self.g, self.root) if self.mode == "severity" and self.root else None
-        for v in self.spec.controllables:
-            path = self.best_path(v.id)
-            if path is None:
-                rejected.append({"var": v.id, "reason": "no causal path to failure"})
-                self._probe(v.id)
-                continue
-            if root_up is not None and v.id not in root_up:
-                rejected.append({"var": v.id, "reason": f"does not affect {self.root}, where the problem is now"})
-                self._probe(v.id)
-                continue
-            res = self.search_single(v.id, target_risk, r0)
-            if res is None:
-                what = f"moves {self.root} by < 5%" if self.mode == "severity" and self.root else \
-                    f"lowers risk by < {MIN_EFFECT:.0%}"
-                rejected.append({"var": v.id, "reason": f"changing it within its allowed step {what}"})
-                continue
-            singles[v.id], paths[v.id] = res, path
+        singles, paths = self._levers(target_risk, r0, rejected)
+        saturated = False
+        if active and self.mode == "risk" and not singles:
+            # failing now and every option still shows ~100% risk: the probability of "fails at least once" is
+            # saturated and cannot tell a lever that halves the failure from one that does nothing. Compare levers
+            # by how far they pull the failure metrics back instead (the active-incident measure).
+            saturated = True
+            self.mode = "severity"
+            self.root, report = self.localise_root()
+            if self.root:
+                z_now = next(a["z"] for a in report if a["var"] == self.root)
+                self.root_sign = 1.0 if z_now > 0 else -1.0
+            r0 = self.severity_of({})
+            self.probes.clear()
+            rejected = []
+            singles, paths = self._levers(target_risk, r0, rejected)
         candidates: list[dict[str, float]] = [{v: val} for v, (val, _) in singles.items()]
         if self.mode == "risk" and singles and not any(r <= target_risk for _, r in singles.values()):
             candidates += self.search_pairs(singles, target_risk)
@@ -490,9 +511,14 @@ class Recommender:
             abstain = True
             where = (f" The problem is in {self.spec.var(self.root).label.lower()}, which is far from normal right now."
                      if self.root else "")
-            reason = (f"{self.spec.failure.label} now, but our model expects it to recover by itself, and the history "
-                      "cannot confirm that: in past incidents people always stepped in." + where +
-                      " This change acts on it most directly, so it is our best mitigation.")
+            if saturated:
+                reason = (f"{self.spec.failure.label} now, and every change we tested still leaves another failure "
+                          "likely soon, so failure risk cannot rank them." + where +
+                          " This change pulls the failing signals back the most, so it is our best mitigation.")
+            else:
+                reason = (f"{self.spec.failure.label} now, but our model expects it to recover by itself, and the "
+                          "history cannot confirm that: in past incidents people always stepped in." + where +
+                          " This change acts on it most directly, so it is our best mitigation.")
             nxt = "Apply it, watch the next few minutes, and escalate if failures continue."
         elif not options:
             abstain = True
@@ -534,6 +560,7 @@ class Recommender:
             "root": self.root, "current": {v.id: self.current[v.id] for v in self.spec.controllables},
             "rejected_candidates": rejected, "evaluations": self.n_evals,
             "escalated_after_shortfall": sorted(self.escalated),
+            "risk_saturated": bool(saturated),
             "levers": self.lever_report(r0, options, rejected),
             "fit_quality": self.m.fit_quality, "time_taken_s": round(time.perf_counter() - t0, 2),
         }

@@ -107,9 +107,10 @@ def _causal_loop(sim, now, graph: DiscoveredGraph, monitor: bool = False
             t += CHECK_EVERY   # risk below target: keep watching
             continue
         best = rec.options[0]
-        if acts == 0 and rec.abstain and best.risk_after > TARGET and best.confidence < 0.3:
-            abstained = True  # nothing credible to try: hand back to humans
-            break
+        if acts == 0 and rec.abstain and best.risk_after > TARGET and best.confidence < 0.3 \
+                and not rec.audit.get("incident_active"):
+            abstained = True  # nothing credible to try and nothing failing yet: hand back to humans
+            break             # (while failing, the best partial fix is applied as mitigation, as the UI offers)
         ch = {v: to for v, (_, to) in best.changes.items()}
         cost = _cost(sim, t, ch)
         sim.apply_intervention(ch, at=t)
