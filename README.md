@@ -32,12 +32,19 @@ Or everything at once: `docker compose up --build`.
 
 ## What you will see
 1. Checkout is failing at the dinner rush. The graph shows what causes what, with delays and confidence.
-2. **Find the fix.** The engine: *payment replicas 5 to 9, risk 100% to 3%*, with the causal path and how sure it is.
-3. The ML model, which predicts failure well (AUC 0.86), blames *web replicas* and suggests reducing them.
-   They only rise and fall with failures (the autoscaler reacts to load).
-4. **Apply fix**: an orange pulse travels along the real causes with their real delays; the simulator confirms
-   the failure is prevented. **Try the ML model's fix**: the pulse runs along a correlation and dies; nothing changes.
-5. **Walk me through it** tells the same story step by step. **Results** shows the scoreboard.
+2. **Find the fix.** The engine: *payment replicas 5 to 7*, with the causal path and how sure it is (78%).
+3. The ML model, which predicts failure well (AUC 0.86), blames *web replicas* and suggests 23 to 13.
+   Web replicas only rise and fall with failures (the autoscaler reacts to load).
+4. **Apply fix**: an orange pulse travels along the real causes with their real delays; the simulator confirms it:
+   41 failing minutes in the next hour without action, 2 with the fix. **Try the ML model's fix**: the pulse runs
+   along a correlation and dies; failing minutes go from 41 to 58.
+5. **Walk me through it** tells the same story step by step. **Results** shows every scoreboard and the
+   generalisation test.
+6. **Invent a system** (live mode): the server makes up a system nobody designed (random wiring, delays,
+   nonlinear effects, levers, failure rule), runs its history and starts an incident. The engine learns it from
+   scratch, and an answer key shows how its graph compares with the hidden wiring it never saw.
+
+These numbers come from the session recorded from the real engine in `fixtures/` (`scripts/record_session.py`).
 
 ## Results (all produced by code in this repo; commands included)
 
@@ -46,9 +53,12 @@ Or everything at once: `docker compose up --build`.
 | Discovery vs hidden ground truth (demo history) | strict precision 0.55, recall 0.67; **91% of found links are real effects** (direct or indirect) | `uv run python -m causaltwin.evaluate.truth_score` |
 | What-if accuracy, demo incident (do nothing / payment fix / ML's lever) | engine 1.00 / 0.00 / 1.00, simulator truth 1.00 / 0.03 / 1.00 | `uv run pytest -m slow -k whatif` |
 | ML baseline | predicts failure with AUC 0.86, picks the wrong lever | `uv run pytest -k baseline` |
-| Impact scoreboard | tables below | `uv run python -m causaltwin.evaluate.scoreboard --domain cloud_checkout --seed 1` |
+| Impact scoreboard (cloud: 3 histories; factory: 2) | table below | `uv run python -m causaltwin.evaluate.scoreboard --domain cloud_checkout --seed 1` |
 | Generalisation on random systems | table below | `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000` |
 | Second domain (CNC machining cell), engine unchanged | discovery precision 0.82–1.0; recommended levers verified effective | `uv run pytest -m slow -k factory` |
+
+Every table below at once, on one commit: `scripts/run_final_results.sh` (2–3 hours on 2 cores; resumable),
+then `python scripts/update_readme_results.py` fills these tables from `docs/results/`.
 
 ### Impact scoreboard (random incidents on known domains)
 <!-- SCOREBOARD -->
@@ -77,7 +87,7 @@ All runs on the same code (commit `see git log`). Each method gets two attempts;
 (rarely-changed knobs cannot be identified reliably from observational data; five discovery methods were tried).
 They are labelled in the UI and excluded from discovery scores. The first fix can be undersized and the closed loop
 corrects it. DB saturation faults are predicted less accurately than payment faults. Discovery cost grows with the
-number of variables (see benchmark); for thousands of metrics, discover per service and then across services.
+number of variables; for thousands of metrics, discover per service and then across services.
 
 ## How it works
 Plain-language walkthrough with file pointers: **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)**.
@@ -91,7 +101,7 @@ Plain-language walkthrough with file pointers: **[docs/HOW_IT_WORKS.md](docs/HOW
                  what-if (do())       recommender (min cost, robust,   ML baseline
                                       abstain, active-incident RCA)    (LightGBM+SHAP)
                                                 │
-                                verify in simulator ─► learn (edge reliability)
+                                verify in simulator ─► learn (edge reliability + size of the next move)
                                                 │
                                  FastAPI + SSE ─► React control room
 ```
@@ -110,16 +120,16 @@ Plain-language walkthrough with file pointers: **[docs/HOW_IT_WORKS.md](docs/HOW
 | Criterion | Where to look |
 |---|---|
 | Technical implementation (25%) | causal discovery with priors and bootstrap confidence, structural model selected on multi-step accuracy, robust minimum-cost search, root-cause localisation, typed API with SSE, CI, 100+ tests |
-| Innovation & originality (20%) | ML-vs-causal side by side, closed-loop verify and learn, honest abstain, active-incident mode, pulse along real causal delays |
-| Problem solving & impact (20%) | the scoreboard: prevented incidents and wrong-lever rate against a strong ML baseline, judged by ground truth |
+| Innovation & originality (20%) | ML-vs-causal side by side; closed loop that learns both which links to trust and how far to move a lever when a fix falls short; honest abstain; active-incident mode; pulse along real causal delays; invent-a-system playground with an answer key |
+| Problem solving & impact (20%) | the scoreboards (two domains, several histories) and the generalisation test on random systems: prevented incidents, minutes avoided and wrong-lever rate against a strong ML baseline, judged by ground truth, including where ML wins |
 | User experience (15%) | control-room UI, story mode, what-if sliders with forecast bands, colour = meaning, keyboard + reduced motion |
-| Scalability & feasibility (10%) | domain = YAML spec, second domain on the same engine, API-first, benchmark and honest limits |
+| Scalability & feasibility (10%) | domain = YAML spec; the unchanged engine runs a factory cell and systems nobody designed; API-first; honest limits |
 | Presentation (10%) | `docs/HOW_IT_WORKS.md`, this README, demo video |
 
 ## Third-party technology and AI assistance (disclosure)
-Open-source libraries: Tigramite (PCMCI+), scikit-learn, LightGBM, SHAP, DoWhy, NumPy, pandas, SciPy, FastAPI,
-Pydantic, DuckDB, React, Vite, Tailwind CSS, React Flow (xyflow), ELK.js, visx, Motion, Radix UI, TanStack Query,
-Zustand, Barlow fonts (SIL OFL). Data: all data is generated by the simulators in this repo (no external datasets).
+Open-source libraries: Tigramite (PCMCI+), scikit-learn, LightGBM, SHAP, NumPy, pandas, SciPy, joblib,
+threadpoolctl, FastAPI, Pydantic, sse-starlette, uvicorn, structlog, Matplotlib (simulator plots only), React, Vite,
+Tailwind CSS, React Flow (xyflow), ELK.js, Radix UI, TanStack Query, Zustand, Barlow fonts (SIL OFL). Data: all data is generated by the simulators in this repo (no external datasets).
 No LLM or external AI API is used at runtime (zero tokens). The project was built during the hackathon with
 AI-assisted development (Claude); design decisions and their reasons are logged in `DECISIONS.md`, progress in
 `PROGRESS.md`.

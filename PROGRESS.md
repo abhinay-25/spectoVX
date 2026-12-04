@@ -17,7 +17,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T05 | Structural model + what-if (do) simulation | must | done | multistep-selected per-node models; payment what-if matches truth |
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | done | AUC 0.86 (payment); SHAP blames web_replicas; its fix fails in true sim |
 | T07 | Minimum-cost fix recommender + abstain | must | done | robust risk + safety margin; active-incident root-cause mode |
-| T08 | Apply-and-verify loop + impact scoreboard | must | done | domain-generic scoreboard; final runs on frozen code in docs/results/ |
+| T08 | Apply-and-verify loop + impact scoreboard | must | done | closed loop now also learns move size (MoveMemory); final runs via scripts/run_final_results.sh |
 | T09 | FastAPI server, SSE, jobs | must | done | DuckDB persistence cut (in-memory sessions + joblib graph cache); slow e2e passes |
 | T10 | Web foundation + design system | must | done | tokens, fonts, fixtures/live client, store, shell |
 | T11 | Causal graph view | must | done | ELK routes, P&ID bubbles, title block, legend, focus path |
@@ -30,7 +30,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T18 | Submission pack: deck (PDF on Drive), form text, AI checklist numbers, video ≤ 5 min | must | todo | |
 | T19 | "Explain to me" button (LLM rephrases audit trace, grounded) | optional | todo | only if T08/T13/T17/T18 safe |
 | T20 | Extras plan + robustness gate (tasks/T20-extras-plan.md) | gate | in progress | waiting on final scoreboards (frozen code) |
-| T21 | Random-system playground in the UI | extra | todo | after gate |
+| T21 | Random-system playground in the UI | extra | done (pending gate) | POST /playground + answer key; verified in a browser: seed 961847, 11/11 true links, mitigation 94% to 49% |
 | T22 | Bring your own data (CSV + spec builder) | extra | todo | after gate |
 | T23 | Incident report export | extra | todo | after gate |
 | T24 | Scalability benchmark | extra | todo | after gate |
@@ -53,18 +53,16 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-03 22:15 IST
-- Tasks: T08, T09, T10, T11, T12, T13 (built by Claude in the cloud workspace)
-- Done: engine/learn.py, evaluate/verify.py, evaluate/scoreboard.py (closed loop, empirical correct levers, both
-  methods get 2 attempts); api/{main,session,convert,settings}.py (all contract routes, SSE stream, jobs, live
-  simulator loop, verify applies fix + learns + refits); ingest.prepare_like + scm.with_data for live data;
-  web: design tokens, client (fixtures/live), store, top bar, graph sheet (ELK orthogonal routes, P&ID bubbles,
-  title block), risk gauge, fix panel, ML-vs-causal, what-if sliders with forecast band, timeline, pulse animation.
-  Third knowledge edge added (payment_replicas -> payment_latency_ms).
-- Half-done: DuckDB persistence (T09) skipped for now; fixture-mode risk after fix; slow API e2e test not run.
-- Next exact step: INVESTIGATE seed-2 scoreboard: causal engine acted in only 12% of incidents ("risk already below
-  target"): its failure forecast under-estimates incidents on that history. Then rerun both seeds.
-- Test output summary: 97 fast backend tests pass; web typecheck + lint clean; UI screenshots in docs/img/.
+- Date/time: 2026-12-04 09:00 IST
+- Done: contract test fixed (no hidden_confounder from PCMCI+); MoveMemory escalation in engine + scoreboard +
+  live session; generalisation closed-loop check; playground API/UI (T21) verified in a browser; README honesty
+  fixes (bold the better side, real demo numbers from fixtures, accurate dependency list); unused web deps removed.
+- Running: scripts/run_final_results.sh (generalisation, cloud seeds 1-3, factory seeds 1-2) on engine commit fab9203,
+  log /tmp/ctscratch/final_results.log. Resumable: if the machine restarted, just run it again.
+- Next exact steps: (1) when runs finish: python scripts/update_readme_results.py; record_session.py (full) and
+  --results-only; commit. (2) uv remove dowhy duckdb psutil; fast + slow suites; CI green. (3) close the T20 gate
+  checklist. (4) extras T23 incident report, T24 scale benchmark.
+- Test output summary: fast suite 113 passed; web typecheck, lint, build clean; playground slow test passed.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
@@ -83,6 +81,9 @@ Always record (for the AI checklist slide): runtime of every engine stage, end-t
   history only shows degradations fixed by 7 replicas at lower traffic; ensemble and traffic stress do not reveal it.
   The closed loop corrects it: after 4 min of post-fix data the engine recommends 7->8 (true: 1.1 failing min/hour).
   Demo story = closed loop (this is what the problem statement asks for), not a perfect first shot.
+- Seed-2 cloud scoreboard (engine 021262f): causal prevented 0% vs ML 42%, minutes avoided 43% vs 45%. ML happened to
+  blame db_pool_size (a real lever) on that history; the engine picked right levers but undersized DB fixes and its
+  second attempt did not escalate. Addressed by MoveMemory (see DECISIONS); final numbers in docs/results.
 - SCOREBOARD (judged by the true simulator, 2 attempts each, 24 random incidents per seed):
   seed 1 (17 harmful): causal prevented 41%, avoided 55% of failing minutes, wrong lever 20%; ML 0% / 0% / 100%.
   seed 2 (16 harmful): causal prevented 6%, avoided 10%, acted only 12%; ML 31% / 44% / wrong lever 33%.
