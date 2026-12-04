@@ -86,6 +86,10 @@ def generalization_block() -> str:
             out += (f"| Closed loop (2 attempts), {name}: prevented | {vs(c['prevented'], m['prevented'])} |\n"
                     f"| Closed loop (2 attempts), {name}: mean failing minutes avoided | "
                     f"{vs(c['mean_reduction'], m['mean_reduction'])} |\n")
+    ul = s.get("unexplained_links")
+    if ul:
+        out += (f"| Unexplained links flagged (hidden cause or missed link) | {ul['flags']} in {ul['systems_with_a_flag']} "
+                f"systems; {ul['truly_related']} genuinely related in the true wiring |\n")
     return out + f"| Not fixable by one lever (n = {ux['n']}): engine abstained | {ux['causal_abstained']} |\n"
 
 

@@ -78,6 +78,7 @@ export function Results() {
     discovery: { precision: number; recall: number; ancestral_precision: number }
     fixable: Record<string, number | null>; unfixable_by_one_lever: Record<string, number | null>
     closed_loop?: Record<'fixable' | 'all', { causal: Loop; ml: Loop }>
+    unexplained_links?: { flags: number; truly_related: number; systems_with_a_flag: number }
   }
   const genRows: [string, string, string][] = !g ? [] : [
     ['Cause-and-effect links found that are real (direct or indirect)', p0(g.discovery.ancestral_precision), '–'],
@@ -88,6 +89,8 @@ export function Results() {
       ['Two attempts with learning, fixable incidents: prevented', p0(g.closed_loop.fixable.causal.prevented), p0(g.closed_loop.fixable.ml.prevented)],
       ['Two attempts with learning, fixable incidents: failing minutes avoided', p0(g.closed_loop.fixable.causal.mean_reduction), p0(g.closed_loop.fixable.ml.mean_reduction)],
     ] as [string, string, string][] : []),
+    ...(g.unexplained_links ? [[`Unexplained links flagged: ${g.unexplained_links.flags} in ${g.unexplained_links.systems_with_a_flag} systems`,
+      `${g.unexplained_links.truly_related} truly related`, '–'] as [string, string, string]] : []),
     [`No single lever can fix it (${g.unfixable_by_one_lever.n}): said so instead of guessing`, String(g.unfixable_by_one_lever.causal_abstained), '–'],
   ]
   const bench = q.data.benchmark as null | {
