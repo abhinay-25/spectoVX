@@ -67,11 +67,24 @@ export function Results() {
   const d = dom ?? domains[0]
   const ofDomain = boards.filter((b) => String(b.params.domain ?? 'cloud_checkout') === d)
   const sb = ofDomain.find((b) => String(b.params.seed) === seed) ?? ofDomain[0]
+  type Loop = { prevented: number; mean_reduction: number } | null
   const g = q.data.generalization as null | {
     n_systems: number; engine_errors?: number; params: { seed: number }
     discovery: { precision: number; recall: number; ancestral_precision: number }
     fixable: Record<string, number | null>; unfixable_by_one_lever: Record<string, number | null>
+    closed_loop?: Record<'fixable' | 'all', { causal: Loop; ml: Loop }>
   }
+  const genRows: [string, string, string][] = !g ? [] : [
+    ['Cause-and-effect links found that are real (direct or indirect)', p0(g.discovery.ancestral_precision), '–'],
+    ['True links found (recall)', p0(g.discovery.recall), '–'],
+    [`One shot, fixable incidents (${g.fixable.n}): avoided at least half the failing minutes`, p0(g.fixable.causal_prevented_half), p0(g.fixable.ml_prevented_half)],
+    ['One shot, fixable incidents: failing minutes avoided, on average', p0(g.fixable.causal_mean_reduction), p0(g.fixable.ml_mean_reduction)],
+    ...(g.closed_loop?.fixable.causal && g.closed_loop.fixable.ml ? [
+      ['Two attempts with learning, fixable incidents: prevented', p0(g.closed_loop.fixable.causal.prevented), p0(g.closed_loop.fixable.ml.prevented)],
+      ['Two attempts with learning, fixable incidents: failing minutes avoided', p0(g.closed_loop.fixable.causal.mean_reduction), p0(g.closed_loop.fixable.ml.mean_reduction)],
+    ] as [string, string, string][] : []),
+    [`No single lever can fix it (${g.unfixable_by_one_lever.n}): said so instead of guessing`, String(g.unfixable_by_one_lever.causal_abstained), '–'],
+  ]
   const tab = (active: boolean) => `border-b-2 px-3 py-1 text-sm ${active ? 'border-ink' : 'border-transparent text-ink-2 hover:text-ink'}`
   return (
     <main className="mx-auto w-full max-w-[1100px] overflow-y-auto p-8">
@@ -104,12 +117,9 @@ export function Results() {
           <table className="num mt-4 w-full border-collapse text-left">
             <thead><tr className="border-b border-ink text-sm"><th className="py-2 font-medium">Measure</th>
               <th className="py-2 font-medium text-cause">Causal engine</th><th className="py-2 font-medium text-ink-2">ML model</th></tr></thead>
-            <tbody>
-              <tr className="border-b border-rule"><td className="py-2 font-sans">Cause-and-effect links found that are real (direct or indirect)</td><td className="py-2 text-lg">{p0(g.discovery.ancestral_precision)}</td><td>–</td></tr>
-              <tr className="border-b border-rule"><td className="py-2 font-sans">True links found (recall)</td><td className="py-2 text-lg">{p0(g.discovery.recall)}</td><td>–</td></tr>
-              <tr className="border-b border-rule"><td className="py-2 font-sans">Fixable incidents ({g.fixable.n}): avoided at least half the failing minutes</td><td className="py-2 text-lg">{p0(g.fixable.causal_prevented_half)}</td><td className="py-2 text-lg text-ink-2">{p0(g.fixable.ml_prevented_half)}</td></tr>
-              <tr className="border-b border-rule"><td className="py-2 font-sans">Fixable incidents: failing minutes avoided, on average</td><td className="py-2 text-lg">{p0(g.fixable.causal_mean_reduction)}</td><td className="py-2 text-lg text-ink-2">{p0(g.fixable.ml_mean_reduction)}</td></tr>
-              <tr className="border-b border-rule"><td className="py-2 font-sans">No single lever can fix it ({g.unfixable_by_one_lever.n}): said so instead of guessing</td><td className="py-2 text-lg">{g.unfixable_by_one_lever.causal_abstained}</td><td>–</td></tr>
+            <tbody>{genRows.map(([k, x, y]) => (
+              <tr key={k} className="border-b border-rule"><td className="py-2 font-sans">{k}</td><td className="py-2 text-lg">{x}</td><td className="py-2 text-lg text-ink-2">{y}</td></tr>
+            ))}
             </tbody>
           </table>
           <p className="mt-2 text-sm text-ink-2">Reproduce: <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.generalization --n {g.n_systems} --seed {g.params.seed}</code></p>
