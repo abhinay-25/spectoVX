@@ -89,6 +89,7 @@ class Recommender:
         self.refute_top = refute_top
         self.min_moves = min_moves or {}          # learn.MoveMemory: lever -> signed size of a move that fell short
         self.escalated: set[str] = set()
+        self.probes: dict[str, tuple[float, float]] = {}
         self.current = {v.id: float(model.prep.raw[v.id].iloc[-1]) for v in self.spec.variables}
         self._cache: dict[tuple, float] = {}
         self._sev_cache: dict[tuple, float] = {}
@@ -325,6 +326,33 @@ class Recommender:
         self.escalated.add(var)
         return self._snap(var, min(hi, max(lo, cur + d)))
 
+    def _probe(self, var: str) -> None:
+        """Best this lever does within its allowed step, for the record ("changing Z produces negligible improvement")."""
+        lo, hi = self._bounds(var)
+        cur = self.current[var]
+        ends = [(x, self.objective({var: x})) for x in {self._snap(var, lo), self._snap(var, hi)} if x != cur]
+        if ends:
+            self.probes[var] = min(ends, key=lambda p: p[1])
+
+    def lever_report(self, r0: float, options: list[Option], rejected: list[dict]) -> list[dict]:
+        """Every lever: its best allowed setting, what it does to the objective, and the verdict."""
+        why = {r["var"]: r["reason"] for r in rejected}
+        out = []
+        for v in self.spec.controllables:
+            if v.id not in self.probes:
+                continue
+            to, after = self.probes[v.id]
+            effect = (r0 - after) if self.mode == "risk" else ((r0 - after) / abs(r0) if r0 else 0.0)
+            in_top = bool(options) and v.id in options[0].changes
+            in_other = any(v.id in o.changes for o in options[1:])
+            small = effect < (MIN_EFFECT if self.mode == "risk" else 0.05)
+            verdict = ("recommended" if in_top else "alternative" if in_other else
+                       "negligible" if small else "not chosen")
+            out.append({"var": v.id, "from": self.current[v.id], "to": to,
+                        "risk_after": round(after, 3) if self.mode == "risk" else None,
+                        "effect": round(float(effect), 3), "verdict": verdict, "reason": why.get(v.id)})
+        return out
+
     def search_single(self, var: str, target: float, r0: float) -> tuple[float, float] | None:
         res = self._search_single(var, target, r0)
         if res is None or var not in self.min_moves:
@@ -341,6 +369,7 @@ class Recommender:
         if not ends:
             return None
         end, r_end = min(ends, key=lambda p: p[1])
+        self.probes[var] = (end, r_end)   # what this lever can do at its best allowed setting
         if self.mode == "severity":
             gain = r0 - r_end
             if gain < 0.05 * r0:      # moves failure metrics by < 5%: not a lever for this incident
@@ -411,9 +440,11 @@ class Recommender:
             path = self.best_path(v.id)
             if path is None:
                 rejected.append({"var": v.id, "reason": "no causal path to failure"})
+                self._probe(v.id)
                 continue
             if root_up is not None and v.id not in root_up:
                 rejected.append({"var": v.id, "reason": f"does not affect {self.root}, where the problem is now"})
+                self._probe(v.id)
                 continue
             res = self.search_single(v.id, target_risk, r0)
             if res is None:
@@ -503,6 +534,7 @@ class Recommender:
             "root": self.root, "current": {v.id: self.current[v.id] for v in self.spec.controllables},
             "rejected_candidates": rejected, "evaluations": self.n_evals,
             "escalated_after_shortfall": sorted(self.escalated),
+            "levers": self.lever_report(r0, options, rejected),
             "fit_quality": self.m.fit_quality, "time_taken_s": round(time.perf_counter() - t0, 2),
         }
         return Recommendation(rec_id, target_risk, round(1.0 if self.mode == "severity" else r0, 3), options,

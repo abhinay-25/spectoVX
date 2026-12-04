@@ -149,3 +149,12 @@ def test_refutation_catches_a_lever_that_stopped_working():
     ref = k_opts[0].refutation
     assert ref and not ref["passed"] and rec.abstain
     assert ref["half_effects"][1] < 0.33 * ref["effect"] < ref["half_effects"][0]   # recent half: the knob stopped
+
+
+def test_every_lever_is_reported_with_its_effect():
+    """The problem statement's example: X cuts the risk by Y, while changing Z produces negligible improvement."""
+    rec, _ = _rec(_spec(), _data())
+    levers = {x["var"]: x for x in rec.audit["levers"]}
+    assert levers["k"]["verdict"] == "recommended" and levers["k"]["effect"] > 0.2
+    assert levers["d"]["verdict"] == "negligible" and levers["d"]["effect"] < 0.05
+    assert levers["d"]["risk_after"] >= rec.risk_now - 0.05   # the decoy leaves the risk where it is

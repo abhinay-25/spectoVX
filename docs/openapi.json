@@ -2235,6 +2235,71 @@
         ],
         "title": "JobEvent"
       },
+      "LeverEffect": {
+        "properties": {
+          "var": {
+            "type": "string",
+            "title": "Var"
+          },
+          "from": {
+            "type": "number",
+            "title": "From"
+          },
+          "to": {
+            "type": "number",
+            "title": "To"
+          },
+          "risk_after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk After",
+            "description": "Failure risk at that setting (risk mode)."
+          },
+          "effect": {
+            "type": "number",
+            "title": "Effect",
+            "description": "Risk points removed (risk mode) or share of the problem removed (incident mode)."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "recommended",
+              "alternative",
+              "negligible",
+              "not chosen"
+            ],
+            "title": "Verdict"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "var",
+          "from",
+          "to",
+          "effect",
+          "verdict"
+        ],
+        "title": "LeverEffect",
+        "description": "What one lever does at its best allowed setting (the \"changing Z produces negligible improvement\" part)."
+      },
       "Node": {
         "properties": {
           "id": {
@@ -2429,6 +2494,14 @@
             "type": "array",
             "title": "Rejected",
             "description": "Levers considered and why not chosen."
+          },
+          "levers": {
+            "items": {
+              "$ref": "#/components/schemas/LeverEffect"
+            },
+            "type": "array",
+            "title": "Levers",
+            "description": "Every lever's best effect, chosen or not."
           },
           "escalated": {
             "items": {

@@ -51,4 +51,5 @@ def recommendation(r: Recommendation) -> S.Recommendation:
                             abstain=r.abstain, abstain_reason=r.abstain_reason, next_step=r.next_step,
                             mode=r.mode, root=a.get("root"),
                             rejected=[S.RejectedLever(**x) for x in a.get("rejected_candidates", [])],
-                            escalated=list(a.get("escalated_after_shortfall", [])), time_taken_s=a.get("time_taken_s"))
+                            escalated=list(a.get("escalated_after_shortfall", [])), time_taken_s=a.get("time_taken_s"),
+                            levers=[S.LeverEffect(**x) for x in a.get("levers", [])])

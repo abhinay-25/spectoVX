@@ -192,6 +192,18 @@ class InterventionOption(_M):
     refutation: Refutation | None = None
 
 
+class LeverEffect(_M):
+    """What one lever does at its best allowed setting (the "changing Z produces negligible improvement" part)."""
+    var: str
+    from_: float = Field(alias="from")
+    to: float
+    risk_after: float | None = Field(None, description="Failure risk at that setting (risk mode).")
+    effect: float = Field(description="Risk points removed (risk mode) or share of the problem removed (incident mode).")
+    verdict: Literal["recommended", "alternative", "negligible", "not chosen"]
+    reason: str | None = None
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+
 class RejectedLever(_M):
     var: str
     reason: str
@@ -208,6 +220,7 @@ class Recommendation(_M):
                                               "end by itself; options ranked by how far they push failure metrics down")
     root: str | None = Field(None, description="Most upstream abnormal variable (severity mode only).")
     rejected: list[RejectedLever] = Field(default_factory=list, description="Levers considered and why not chosen.")
+    levers: list[LeverEffect] = Field(default_factory=list, description="Every lever's best effect, chosen or not.")
     escalated: list[str] = Field(default_factory=list, description="Levers moved further because their last "
                                  "verified change fell short of its forecast.")
     time_taken_s: float | None = None

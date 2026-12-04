@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, MODE } from '../../api/client'
 import { applyFix } from '../../state/actions'
-import type { InterventionOption } from '../../api/models'
+import type { InterventionOption, Recommendation } from '../../api/models'
 import { fmt, pct, stepsAsTime } from '../../lib/format'
 import { buildReport, downloadText } from '../../lib/report'
 import { useApp } from '../../state/store'
@@ -14,6 +14,38 @@ function labelOf(id: string) {
 
 function changesText(o: InterventionOption) {
   return Object.entries(o.changes).map(([k, c]) => `${labelOf(k)} ${fmt(c.from)} to ${fmt(c.to)}`).join(', ')
+}
+
+function verb(from: number, to: number) {
+  const up = to > from
+  const by = from !== 0 ? ` by ${Math.round(Math.abs((to - from) / from) * 100)}%` : ''
+  return `${up ? 'Raising' : 'Reducing'} ${'%s'}${by} (${fmt(from)} to ${fmt(to)})`
+}
+
+function list(names: string[]) {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`
+}
+
+/** The problem statement's sentence: what the fix does, and which levers would barely help. */
+function LeverSentence({ rec, o, horizon }: { rec: Recommendation; o: InterventionOption; horizon: string }) {
+  const moves = Object.entries(o.changes).map(([k, c]) => verb(c.from, c.to).replace('%s', labelOf(k).toLowerCase()))
+  const first = moves.join(' and ')
+  const severity = rec.mode === 'severity'
+  const mine = (rec.levers ?? []).filter((l) => l.var in o.changes)
+  const cut = mine.length ? Math.max(...mine.map((l) => l.effect)) : null
+  const effect = severity
+    ? `is predicted to ${cut != null ? `remove ${pct(cut)} of` : 'reduce'} how far ${rec.root ? labelOf(rec.root).toLowerCase() : 'the failing signal'} is from normal`
+    : `is predicted to cut failure risk from ${pct(o.risk_before)} to ${pct(o.risk_after)} in ${horizon}`
+  const weak = (rec.levers ?? []).filter((l) => l.verdict === 'negligible' && !(l.var in o.changes))
+  const names = weak.map((l) => labelOf(l.var).toLowerCase())
+  const stays = !severity && weak.every((l) => l.risk_after != null)
+    ? ` (risk stays at ${list(weak.map((l) => pct(l.risk_after!)))})` : ''
+  return (
+    <p className="mt-1 text-sm" data-testid="lever-sentence">
+      {first.charAt(0).toUpperCase() + first.slice(1)} {effect}
+      {weak.length > 0 ? <>, while changing {list(names)} produces negligible improvement{stays}.</> : '.'}
+    </p>
+  )
 }
 
 function Sure({ o }: { o: InterventionOption }) {
@@ -82,9 +114,9 @@ export function FixPanel() {
       {best ? (
         <>
           <p className="mt-1 text-xl text-act-ink">{changesText(best)}</p>
-          <p className="num mt-1 text-sm">
-            Risk {pct(best.risk_before)} <span className="text-ink-2">to</span> {pct(best.risk_after)}
-            <span className="text-ink-2"> in {stepsAsTime(spec.data?.failure.horizon_steps ?? 15, spec.data?.time_step)}. Cost {best.cost.toFixed(2)}</span>
+          <LeverSentence rec={rec} o={best} horizon={stepsAsTime(spec.data?.failure.horizon_steps ?? 15, spec.data?.time_step)} />
+          <p className="num mt-1 text-sm text-ink-2">
+            Risk {pct(best.risk_before)} to {pct(best.risk_after)}. Cost {best.cost.toFixed(2)}
           </p>
           <p className="mt-2 text-sm"><span className="text-ink-2">Why this fix: </span>{best.explanation}</p>
           <Sure o={best} />

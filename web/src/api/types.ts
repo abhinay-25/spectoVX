@@ -759,6 +759,35 @@ export interface components {
              */
             message: string;
         };
+        /**
+         * LeverEffect
+         * @description What one lever does at its best allowed setting (the "changing Z produces negligible improvement" part).
+         */
+        LeverEffect: {
+            /** Var */
+            var: string;
+            /** From */
+            from: number;
+            /** To */
+            to: number;
+            /**
+             * Risk After
+             * @description Failure risk at that setting (risk mode).
+             */
+            risk_after?: number | null;
+            /**
+             * Effect
+             * @description Risk points removed (risk mode) or share of the problem removed (incident mode).
+             */
+            effect: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "recommended" | "alternative" | "negligible" | "not chosen";
+            /** Reason */
+            reason?: string | null;
+        };
         /** Node */
         Node: {
             /** Id */
@@ -838,6 +867,11 @@ export interface components {
              * @description Levers considered and why not chosen.
              */
             rejected?: components["schemas"]["RejectedLever"][];
+            /**
+             * Levers
+             * @description Every lever's best effect, chosen or not.
+             */
+            levers?: components["schemas"]["LeverEffect"][];
             /**
              * Escalated
              * @description Levers moved further because their last verified change fell short of its forecast.
