@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +34,8 @@ PAGE_DELAY = 8          # minutes from fault start until the engine is asked
 OBSERVE = 4             # minutes between attempts
 ATTEMPTS = 2
 TARGET = 0.2
+CHECK_EVERY = 4         # monitoring protocol: minutes between consultations
+MONITOR_MINUTES = 40    # monitoring protocol: how long after the page the method keeps being consulted
 
 
 @dataclass
@@ -51,6 +53,10 @@ class IncidentResult:
     ml_failing: int
     ml_levers: list[str]
     ml_changes: list[dict]
+    causal_monitor_failing: int | None = None      # monitoring protocol (ML acts whenever asked: unchanged)
+    causal_monitor_levers: list[str] = field(default_factory=list)
+    causal_monitor_changes: list[dict] = field(default_factory=list)
+    causal_monitor_abstained: bool = False
 
 
 def _base(seed: int, domain: str = "cloud_checkout"):
@@ -61,39 +67,49 @@ def _failing_after(sim, now: int) -> int:
     return int(sim.failing(now + SETTLE, now + OBSERVE_MINUTES).sum())
 
 
-def _causal_loop(sim, now, graph: DiscoveredGraph) -> tuple[int, list[str], list[dict], bool, float]:
+def _causal_loop(sim, now, graph: DiscoveredGraph, monitor: bool = False
+                 ) -> tuple[int, list[str], list[dict], bool, float]:
+    """Paged (default): asked at the page and again 4 minutes later. Monitoring: consulted every CHECK_EVERY minutes
+    for MONITOR_MINUTES, and may answer "not yet" until its risk forecast crosses the target. At most ATTEMPTS
+    changes either way; after each change it observes OBSERVE minutes and learns. Outcome window is the same."""
     snap = sim.snapshot()
     rel, mem = EdgeReliability(), MoveMemory()
-    levers, changes_log, abstained, t_first = [], [], False, 0.0
-    for a in range(ATTEMPTS):
-        t = now + a * OBSERVE
+    levers, changes_log, abstained, t_first = [], [], False, None
+    t, acts = now, 0
+    stop = now + (MONITOR_MINUTES if monitor else ATTEMPTS * OBSERVE)
+    while acts < ATTEMPTS and t < stop:
         sim.run_until(t)
         t0 = time.perf_counter()
         prep = prepare(sim.spec, sim.history(0, t))
         model = StructuralModel(sim.spec, prep, graph).fit()
         rec = Recommender(model, graph, edge_reliability=rel.as_dict(), min_moves=mem.shortfalls).recommend(TARGET)
-        if a == 0:
+        if t_first is None:
             t_first = time.perf_counter() - t0
         if not rec.options:
-            abstained = abstained or (a == 0 and rec.abstain)
-            break
+            if rec.abstain or not monitor:
+                abstained = abstained or (acts == 0 and rec.abstain)
+                break
+            t += CHECK_EVERY   # risk below target: keep watching
+            continue
         best = rec.options[0]
-        if a == 0 and rec.abstain and best.risk_after > TARGET and best.confidence < 0.3:
+        if acts == 0 and rec.abstain and best.risk_after > TARGET and best.confidence < 0.3:
             abstained = True  # nothing credible to try: hand back to humans
             break
         ch = {v: to for v, (_, to) in best.changes.items()}
         sim.apply_intervention(ch, at=t)
         levers += list(ch)
-        changes_log.append({"attempt": a + 1, "changes": ch, "predicted_risk": best.risk_after,
-                            "abstain_flag": rec.abstain})
+        changes_log.append({"attempt": acts + 1, "changes": ch, "predicted_risk": best.risk_after,
+                            "abstain_flag": rec.abstain, "minutes_after_page": t - now})
         sim.run_until(t + OBSERVE)
         window = sim.failing(t + SETTLE, t + OBSERVE)
         rel.update(best.path_edge_ids, best.risk_after, bool(window.any()), float(window.mean()))
         mem.record(best.changes, best.risk_after, bool(window.any()), float(window.mean()))
+        acts += 1
+        t += OBSERVE
     sim.run_until(now + OBSERVE_MINUTES)
     k = _failing_after(sim, now)
     sim.restore(snap)
-    return k, sorted(set(levers)), changes_log, abstained, round(t_first, 2)
+    return k, sorted(set(levers)), changes_log, abstained, round(t_first or 0.0, 2)
 
 
 def _ml_loop(sim, now) -> tuple[int, list[str], list[dict]]:
@@ -139,8 +155,9 @@ def _one_incident(seed: int, k: int, graph: DiscoveredGraph, domain: str = "clou
         return None  # this incident never hurt users: nothing to prevent
     c_fail, c_levers, c_log, c_abst, c_time = _causal_loop(sim, now, graph)
     m_fail, m_levers, m_log = _ml_loop(sim, now)
+    w_fail, w_levers, w_log, w_abst, _ = _causal_loop(sim, now, graph, monitor=True)
     return IncidentResult(fault, minute % 1440, round(severity, 2), base_fail, sorted(good), c_fail, c_levers, c_log,
-                          c_abst, c_time, m_fail, m_levers, m_log)
+                          c_abst, c_time, m_fail, m_levers, m_log, w_fail, w_levers, w_log, w_abst)
 
 
 def _prevented(failing: int, base: int) -> bool:
@@ -174,10 +191,12 @@ def summarise(rows: list[IncidentResult]) -> dict:
             "n": len(rs),
             "causal_prevented": int(sum(_prevented(r.causal_failing, r.failing_no_action) for r in rs)),
             "ml_prevented": int(sum(_prevented(r.ml_failing, r.failing_no_action) for r in rs)),
+            "causal_monitor_prevented": int(sum(_prevented(r.causal_monitor_failing, r.failing_no_action) for r in rs)),
             "fixable_by_a_lever": int(sum(bool(r.effective_levers) for r in rs)),
         }
     return {"n_incidents": len(rows), "causal": stats("causal_failing", "causal_levers", "causal_abstained", "causal_time_s"),
-            "baseline": stats("ml_failing", "ml_levers"), "by_fault": by_fault}
+            "baseline": stats("ml_failing", "ml_levers"), "by_fault": by_fault,
+            "causal_monitoring": stats("causal_monitor_failing", "causal_monitor_levers", "causal_monitor_abstained")}
 
 
 def run(n: int = 30, seed: int = 1, n_boot: int = 10, n_jobs: int = -1, cache_dir: str = ".cache/discovery",
@@ -193,7 +212,8 @@ def run(n: int = 30, seed: int = 1, n_boot: int = 10, n_jobs: int = -1, cache_di
     rows = [r for r in raw if r is not None]
     result = {
         "params": {"domain": domain, "n_requested": n, "seed": seed, "n_boot": n_boot, "attempts": ATTEMPTS, "observe_min": OBSERVE,
-                   "page_delay_min": PAGE_DELAY, "target_risk": TARGET, "harmless_skipped": n - len(rows)},
+                   "page_delay_min": PAGE_DELAY, "target_risk": TARGET, "harmless_skipped": n - len(rows),
+                   "monitoring": {"check_every_min": CHECK_EVERY, "window_min": MONITOR_MINUTES}},
         "summary": summarise(rows),
         "incidents": [asdict(r) for r in rows],
         "runtime_s": {"graph": round(t_graph, 1), "total": round(time.perf_counter() - t0, 1)},
@@ -216,11 +236,18 @@ def to_markdown(res: dict) -> str:
         f"| Abstained (handed back to humans) | {c.get('abstain_rate', 0):.0%} | — |",
         f"| Time to first recommendation | {c['mean_time_to_recommendation_s']} s | — |",
         "",
-        "| Fault | Incidents | Fixable by one lever | Causal prevented | ML prevented |",
-        "|---|---|---|---|---|",
+        *([] if "causal_monitoring" not in s else [
+            (f"Monitoring protocol (each method consulted every {CHECK_EVERY} min for {MONITOR_MINUTES} min, at most "
+             f"{ATTEMPTS} changes; the ML baseline proposes a fix whenever asked, so its row is the same as above): "
+             f"causal engine prevented {s['causal_monitoring']['prevented_rate']:.0%}, avoided "
+             f"{s['causal_monitoring']['mean_failure_reduction']:.0%} of failing minutes, wrong lever "
+             f"{s['causal_monitoring']['wrong_lever_rate']:.0%}."), ""]),
+        "| Fault | Incidents | Fixable by one lever | Causal prevented | ML prevented | Causal prevented, monitoring |",
+        "|---|---|---|---|---|---|",
     ]
     for f, v in s["by_fault"].items():
-        lines.append(f"| {f} | {v['n']} | {v['fixable_by_a_lever']} | {v['causal_prevented']} | {v['ml_prevented']} |")
+        lines.append(f"| {f} | {v['n']} | {v['fixable_by_a_lever']} | {v['causal_prevented']} | {v['ml_prevented']} | "
+                     f"{v.get('causal_monitor_prevented', '–')} |")
     lines += ["", (f"Runtime: {res['runtime_s']['total']} s. Command: `uv run python -m causaltwin.evaluate.scoreboard "
               f"--n {res['params']['n_requested']} --seed {res['params']['seed']}`")]
     return "\n".join(lines) + "\n"

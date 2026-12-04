@@ -1840,6 +1840,17 @@
           "fixable_by_a_lever": {
             "type": "integer",
             "title": "Fixable By A Lever"
+          },
+          "causal_monitor_prevented": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Causal Monitor Prevented"
           }
         },
         "additionalProperties": false,
@@ -1967,6 +1978,37 @@
             },
             "type": "array",
             "title": "Ml Changes"
+          },
+          "causal_monitor_failing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Causal Monitor Failing"
+          },
+          "causal_monitor_levers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Causal Monitor Levers"
+          },
+          "causal_monitor_changes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Causal Monitor Changes"
+          },
+          "causal_monitor_abstained": {
+            "type": "boolean",
+            "title": "Causal Monitor Abstained",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -2457,6 +2499,17 @@
             },
             "type": "object",
             "title": "By Fault"
+          },
+          "causal_monitoring": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stats"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Engine consulted every few minutes and allowed to answer 'not yet'; the ML baseline acts whenever asked, so it is unchanged."
           }
         },
         "additionalProperties": false,

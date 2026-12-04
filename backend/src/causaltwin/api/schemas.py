@@ -255,6 +255,7 @@ class FaultSummary(_M):
     causal_prevented: int
     ml_prevented: int
     fixable_by_a_lever: int
+    causal_monitor_prevented: int | None = None
 
 
 class ScoreSummary(_M):
@@ -262,6 +263,8 @@ class ScoreSummary(_M):
     causal: Stats
     baseline: Stats
     by_fault: dict[str, FaultSummary]
+    causal_monitoring: Stats | None = Field(None, description="Engine consulted every few minutes and allowed to "
+                                            "answer 'not yet'; the ML baseline acts whenever asked, so it is unchanged.")
 
 
 class IncidentRow(_M):
@@ -278,6 +281,10 @@ class IncidentRow(_M):
     ml_failing: int
     ml_levers: list[str]
     ml_changes: list[dict]
+    causal_monitor_failing: int | None = None
+    causal_monitor_levers: list[str] = Field(default_factory=list)
+    causal_monitor_changes: list[dict] = Field(default_factory=list)
+    causal_monitor_abstained: bool = False
 
 
 class Scoreboard(_M):

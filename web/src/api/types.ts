@@ -623,6 +623,8 @@ export interface components {
             ml_prevented: number;
             /** Fixable By A Lever */
             fixable_by_a_lever: number;
+            /** Causal Monitor Prevented */
+            causal_monitor_prevented?: number | null;
         };
         /** GraphRevision */
         GraphRevision: {
@@ -671,6 +673,19 @@ export interface components {
             ml_changes: {
                 [key: string]: unknown;
             }[];
+            /** Causal Monitor Failing */
+            causal_monitor_failing?: number | null;
+            /** Causal Monitor Levers */
+            causal_monitor_levers?: string[];
+            /** Causal Monitor Changes */
+            causal_monitor_changes?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Causal Monitor Abstained
+             * @default false
+             */
+            causal_monitor_abstained: boolean;
         };
         /** InterventionOption */
         InterventionOption: {
@@ -852,6 +867,8 @@ export interface components {
             by_fault: {
                 [key: string]: components["schemas"]["FaultSummary"];
             };
+            /** @description Engine consulted every few minutes and allowed to answer 'not yet'; the ML baseline acts whenever asked, so it is unchanged. */
+            causal_monitoring?: components["schemas"]["Stats"] | null;
         };
         /** Scoreboard */
         Scoreboard: {
