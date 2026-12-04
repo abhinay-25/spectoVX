@@ -28,21 +28,40 @@ function useSession() {
   }, [systemId, scenarioId, setSession, epoch])
   useEffect(() => {
     // the server keeps a few sessions and closes the least recently used: start a fresh one instead of a dead screen
-    const lost = () => {
+    const lost = async () => {
       const s = useApp.getState()
+      const note = (text: string) => {
+        useApp.setState({ lostNote: text })
+        setTimeout(() => useApp.setState({ lostNote: null }), 12000)
+      }
+      // the server keeps a few sessions (and may have restarted): rebuild the same system where it can
+      try {
+        if (s.scenarioId === UPLOAD_SCENARIO && s.uploaded) {
+          const sid = await api.startSession(s.systemId, UPLOAD_SCENARIO)   // from the stored upload
+          s.enterUpload(s.systemId, sid, s.uploaded)
+          note('Your session had been closed; it was rebuilt from your stored data.')
+          return
+        }
+        if (s.scenarioId === PLAYGROUND_SCENARIO && s.playground) {
+          const p = await api.playground(s.playground.seed, s.playground.nVariables)   // same seed, same system
+          s.enterPlayground(p.system_id, p.session_id, p.seed, p.n_variables)
+          note('Your session had been closed; the same invented system was rebuilt from its seed.')
+          return
+        }
+      } catch { /* fall through to a fresh demo session */ }
       const custom = s.scenarioId === PLAYGROUND_SCENARIO || s.scenarioId === UPLOAD_SCENARIO
       s.resetLive()
       useApp.setState({
         graph: null, job: null, sessionId: null, sessionEpoch: s.sessionEpoch + 1,
         ...(custom ? { scenarioId: 'payment_slowdown_dinner', systemId: 'cloud_checkout', playground: null, uploaded: null } : {}),
-        lostNote: custom
-          ? 'The server closed your invented or uploaded system to make room for other visitors. Back to the demo.'
-          : 'The server closed this session to make room for other visitors, so a fresh one has started.',
       })
-      setTimeout(() => useApp.setState({ lostNote: null }), 12000)
+      note(custom
+        ? 'The server closed your invented or uploaded system and could not rebuild it. Back to the demo.'
+        : 'The server closed this session to make room for other visitors, so a fresh one has started.')
     }
-    window.addEventListener('causaltwin:session-lost', lost)
-    return () => window.removeEventListener('causaltwin:session-lost', lost)
+    const onLost = () => { void lost() }
+    window.addEventListener('causaltwin:session-lost', onLost)
+    return () => window.removeEventListener('causaltwin:session-lost', onLost)
   }, [])
   useEffect(() => {
     if (!sessionId) return

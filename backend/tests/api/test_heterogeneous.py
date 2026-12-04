@@ -73,3 +73,20 @@ def test_upload_with_an_event_log(client):
     assert r.status_code == 200, r.text
     w = " ".join(r.json()["warnings"])
     assert "placed 2 events" in w and "held until the next" in w
+
+
+def test_an_uploaded_system_survives_a_restart(client):
+    """Spec and cleaned data are stored; after a restart the system is known again and a session can be rebuilt."""
+    from causaltwin.api.main import SYSTEMS, load_systems
+    assert client.post("/api/v1/systems", content=SPEC.replace("id: het", "id: het_keep")).status_code == 200
+    df, _ = _frames()
+    up = client.post("/api/v1/systems/het_keep/data",
+                     files={"file": ("r.csv", df.rename_axis("time").reset_index().to_csv(index=False).encode(), "text/csv")})
+    assert up.status_code == 200
+    SYSTEMS.pop("het_keep")          # what a restart forgets
+    load_systems()
+    assert "het_keep" in SYSTEMS
+    r = client.post("/api/v1/systems/het_keep/sessions", json={"scenario_id": "your-data"})
+    assert r.status_code == 200 and r.json()["session_id"] != up.json()["session_id"]
+    none = client.post("/api/v1/systems/het/sessions", json={"scenario_id": "your-data"})
+    assert none.status_code in (200, 404)

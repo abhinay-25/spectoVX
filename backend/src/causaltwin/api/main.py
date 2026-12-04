@@ -9,7 +9,9 @@ import secrets
 import time
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
+import joblib
 import pandas as pd
 import structlog
 from fastapi import APIRouter, FastAPI, File, Request, UploadFile
@@ -44,6 +46,33 @@ def load_systems() -> None:
     for path in sorted(settings.specs_dir.glob("*.yaml")):
         spec = load_spec(path)
         SYSTEMS[spec.id] = spec
+    for path in sorted((settings.store_dir / "systems").glob("*.yaml")):   # systems people registered earlier
+        try:
+            spec = load_spec(path)
+        except Exception as exc:  # noqa: BLE001 - one bad stored file must not stop the server
+            log.warning("stored_spec_unreadable", path=str(path), error=str(exc))
+            continue
+        SYSTEMS.setdefault(spec.id, spec)
+
+
+UPLOADED = "your-data"   # scenario id of a session rebuilt from a stored upload
+
+
+def _store(kind: str, system_id: str, suffix: str) -> Path:
+    d = settings.store_dir / kind
+    d.mkdir(parents=True, exist_ok=True)
+    safe = "".join(c for c in system_id if c.isalnum() or c in "-_")[:80] or "system"
+    return d / f"{safe}{suffix}"
+
+
+def _save_upload(spec_text: str | None, system_id: str, data: pd.DataFrame | None, warnings: list[str]) -> None:
+    try:
+        if spec_text is not None:
+            _store("systems", system_id, ".yaml").write_text(spec_text)
+        if data is not None:
+            joblib.dump({"data": data, "warnings": warnings}, _store("data", system_id, ".joblib"))
+    except OSError as exc:   # a read-only disk only costs persistence
+        log.warning("store_failed", system=system_id, error=str(exc))
 
 
 def _system(system_id: str) -> SystemSpec:
@@ -185,6 +214,7 @@ async def create_system(request: Request):
     if spec.id in SYSTEMS and spec.id in SIMULATORS:
         raise ApiError(409, "system_exists", f"'{spec.id}' is a built-in system.", hint="Choose another id.")
     SYSTEMS[spec.id] = spec
+    _save_upload(body, spec.id, None, [])
     return S.CreatedId(id=spec.id)
 
 
@@ -205,6 +235,8 @@ def list_scenarios(system_id: str):
 @r.post("/systems/{system_id}/sessions", response_model=S.SessionCreated)
 async def create_session(system_id: str, body: S.SessionCreate):
     spec = _system(system_id)
+    if system_id not in SIMULATORS and body.scenario_id == UPLOADED:
+        return S.SessionCreated(session_id=_upload_session(spec, *_load_upload(system_id)))
     if system_id not in SIMULATORS:
         raise ApiError(409, "no_simulator", f"'{system_id}' has no simulator.", hint="Upload data instead.")
     if body.scenario_id not in SIMULATORS[system_id].SCENARIOS:
@@ -283,13 +315,27 @@ async def upload_data(system_id: str, file: UploadFile = File(...), events: Uplo
     from causaltwin.engine.ingest import prepare
     prep = prepare(spec, df)  # validates columns and length early
     prep.warnings[:0] = notes
+    _save_upload(None, spec.id, prep.raw, prep.warnings)
+    sid = _upload_session(spec, prep.raw, prep.warnings)
+    return S.UploadResult(session_id=sid, rows=len(prep.raw), columns=list(df.columns), warnings=prep.warnings)
+
+
+def _load_upload(system_id: str) -> tuple[pd.DataFrame, list[str]]:
+    path = _store("data", system_id, ".joblib")
+    if not path.exists():
+        raise ApiError(404, "no_stored_data", f"No stored data for '{system_id}'.", hint="Upload the CSV again.")
+    d = joblib.load(path)
+    return d["data"], d["warnings"]
+
+
+def _upload_session(spec: SystemSpec, data: pd.DataFrame, warnings: list[str]) -> str:
+    """A session on recorded data: the cleaned, grid-aligned numbers every later step (risk, what-if) reads."""
     _evict()
-    # keep the cleaned, grid-aligned numbers: every later step (risk, what-if, refits) reads the same data
-    s = Session(id="ses-" + uuid.uuid4().hex[:8], spec=spec, data=prep.raw, live_start=len(prep.raw))
+    s = Session(id="ses-" + uuid.uuid4().hex[:8], spec=spec, data=data, live_start=len(data))
     SESSIONS[s.id] = s
     s._loop = asyncio.get_running_loop()
-    start_job(s, "discover", s.build_first_graph)
-    return S.UploadResult(session_id=s.id, rows=len(prep.raw), columns=list(df.columns), warnings=prep.warnings)
+    start_job(s, "discover", s.build_first_graph)   # discovery itself is cached on disk by data hash
+    return s.id
 
 
 # ---- streaming -------------------------------------------------------------------------------------------

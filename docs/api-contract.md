@@ -10,7 +10,7 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 - `POST /systems` (body: YAML spec text or JSON) → `{ id }` — validates spec, 422 with field-level errors.
 - `GET  /systems/{system_id}` → `SystemSpec`
 - `GET  /systems/{system_id}/scenarios` → `[{ id, name, description, fault }]` (simulator domains only)
-- `POST /systems/{system_id}/sessions` body `{ scenario_id, seed }` → `{ session_id }` — starts a simulated run (history + live).
+- `POST /systems/{system_id}/sessions` body `{ scenario_id, seed }` → `{ session_id }` — starts a simulated run (history + live). For an uploaded system, `scenario_id: "your-data"` rebuilds a session from its stored data (kept across restarts).
 - `POST /systems/{system_id}/data` (multipart: `file` = readings CSV; optional `events` = event log CSV with `time, event` rows at any moments, placed on the readings' grid; columns read less often than the time step are held between readings) → `{ session_id, rows, columns, warnings[] }`
 
 ## Live stream
