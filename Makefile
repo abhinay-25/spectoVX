@@ -1,23 +1,24 @@
-.PHONY: test dev-api dev-web lint demo-seed
+.PHONY: test test-slow lint dev-api dev-web results readme record measure
 test:
 	cd backend && uv run pytest
 	pnpm -C web typecheck
+test-slow:
+	cd backend && uv run pytest -m slow
+lint:
+	cd backend && uv run ruff check src tests ../scripts
+	pnpm -C web lint
 dev-api:
 	cd backend && uv run uvicorn causaltwin.api.main:app --reload --port 8000
 dev-web:
-	pnpm -C web dev
-lint:
-	cd backend && uv run ruff check src tests
-	pnpm -C web lint
-demo-seed:
-	cd backend && uv run python -m causaltwin.sim.domains.cloud_checkout --scenario payment_slowdown_dinner --out ../.cache/demo.csv
-
-.PHONY: test-slow scoreboard record truth
-test-slow:
-	cd backend && uv run pytest -m slow
-scoreboard:
-	cd backend && for s in 1 2 3; do uv run python -m causaltwin.evaluate.scoreboard --n 24 --seed $$s --out ../docs/results/seed$$s; done
+	VITE_API_MODE=live pnpm -C web dev
+# every published result on one commit (2-3 h on 2 cores; resumable), then the README tables
+results:
+	scripts/run_final_results.sh
+readme:
+	python3 scripts/update_readme_results.py
+# re-record the session the web app replays when no backend is running
 record:
 	cd backend && uv run python ../scripts/record_session.py
-truth:
-	cd backend && uv run python -m causaltwin.evaluate.truth_score --n-boot 20
+# numbers for the submission's AI checklist
+measure:
+	cd backend && uv run python ../scripts/measure_ai_checklist.py

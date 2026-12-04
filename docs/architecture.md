@@ -13,17 +13,18 @@
                        └───────┬────────┘
                        ┌───────▼────────┐
                        │ scm            │ one equation per node from its lagged parents
+                       │ + hidden check │ unexplained links: hidden cause or missed link
                        └───────┬────────┘
           ┌────────────────────┼────────────────────┐
   ┌───────▼───────┐    ┌───────▼───────┐    ┌───────▼───────┐
   │ whatif        │    │ recommend     │    │ baseline      │
   │ do() Monte    │    │ min-cost fix, │    │ LightGBM+SHAP │
-  │ Carlo rollout │    │ abstain       │    │ naive fix     │
+  │ Carlo rollout │    │ refute/abstain│    │ naive fix     │
   └───────┬───────┘    └───────┬───────┘    └───────┬───────┘
           └────────────────────┼────────────────────┘
                        ┌───────▼────────┐
                        │ verify (sim)   │ apply both fixes in the simulator, compare,
-                       │ + learn        │ feed outcome back (confidence update)
+                       │ + learn        │ feed outcome back (link trust + size of the next move)
                        └───────┬────────┘
                          FastAPI + SSE → React control room
 ```
@@ -36,12 +37,13 @@
 - `causaltwin.api.*` — thin HTTP layer. Business logic stays in engine.
 
 ## Key engine objects (Pydantic)
-- `SystemSpec` — see T01.
+- `SystemSpec` — `engine/spec.py`; examples in `specs/`.
 - `CausalGraph` — nodes, `edges: [Edge(source, target, lag, kind, strength, stability, p_value)]`,
   `kind ∈ {causal, correlation_only, hidden_confounder, undirected}`, `version`, `created_at`, `data_window`.
 - `WhatIfResult` — per-variable forecast bands (p10/p50/p90) over horizon, failure risk before/after.
 - `Recommendation` — list of `InterventionOption(changes, cost, risk_before, risk_after, confidence,
-  extrapolation: bool, explanation_path: [edge ids])`, plus `abstain: bool`, `abstain_reason`.
+  extrapolation: bool, path_edge_ids, explanation, refutation)`, plus `abstain`, `abstain_reason`, `mode`, `root`,
+  `rejected`, `escalated`.
 - `VerifyResult` — outcome of causal fix vs baseline fix in the simulator, prevented: bool, metrics.
 
 ## Why each choice is robust

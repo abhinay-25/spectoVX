@@ -9,7 +9,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 ## Status
 | Task | Title | Tier | Status | Notes |
 |---|---|---|---|---|
-| T00 | Repo scaffold and tooling | must | done | built in Claude's cloud workspace; Docker build not tested (no Docker there) |
+| T00 | Repo scaffold and tooling | must | done | Docker images built and API checked in CI |
 | T01 | System spec schema + cloud spec | must | done | 22 spec tests incl. property test + PCMCI link-assumption run |
 | T02 | Simulator engine + cloud checkout domain | must | done | 24 sim tests; 3 scenarios fail cleanly; traps verified |
 | T03 | API contract + fixtures (unblocks web) | must | done | 17 routes; TS types generated; 16 contract tests |
@@ -18,17 +18,17 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T06 | Normal-ML baseline + ML-vs-causal comparison | must | done | AUC 0.86 (payment); SHAP blames web_replicas; its fix fails in true sim |
 | T07 | Minimum-cost fix recommender + abstain | must | done | robust risk + safety margin; active-incident root-cause mode |
 | T08 | Apply-and-verify loop + impact scoreboard | must | done | closed loop now also learns move size (MoveMemory); final runs via scripts/run_final_results.sh |
-| T09 | FastAPI server, SSE, jobs | must | done | DuckDB persistence cut (in-memory sessions + joblib graph cache); slow e2e passes |
+| T09 | FastAPI server, SSE, jobs | must | done | sessions in memory + disk-cached graphs (DuckDB persistence cut: nothing needs to survive a restart for the demo) |
 | T10 | Web foundation + design system | must | done | tokens, fonts, fixtures/live client, store, shell |
 | T11 | Causal graph view | must | done | ELK routes, P&ID bubbles, title block, legend, focus path |
 | T12 | Control-room panels | must | done | gauge, fix panel, ML vs causal, what-if sliders + band, timeline |
 | T13 | Signature moment: apply fix pulse | must | done | lag-timed pulse; ML pulse stops halfway |
 | T14 | Story mode, results view, states, accessibility | should | done | Walk me through it; Results page (domains, seeds, generalisation); incident banner |
 | T15 | Second domain, Break-it mode, CSV upload | should/stretch | done | factory domain; Break-it menu (live); CSV upload = T22 |
-| T16 | Credibility and scale: refuters, hidden confounder, benchmark | should/stretch | partly done | 40-system generalisation test replaces it; refuters cut; LPCMCI and scale chart moved to T24/T25 |
-| T17 | README, demo script, final QA | must | in progress | README auto-filled from docs/results; deploy not required by the form |
-| T18 | Submission pack: deck (PDF on Drive), form text, AI checklist numbers, video ≤ 5 min | must | todo | |
-| T19 | "Explain to me" button (LLM rephrases audit trace, grounded) | optional | todo | only if T08/T13/T17/T18 safe |
+| T16 | Credibility and scale: refuters, hidden confounder, benchmark | should/stretch | done | refutation checks (placebo, half-data), unexplained-link check (hidden cause or missed link), benchmark 10-40 variables |
+| T17 | README, demo script, final QA | must | done | GIF, demo script, media prompts, QA (fresh clone, contrast, determinism, links, Docker in CI); deploy waits for a hosting account |
+| T18 | Submission pack: deck (PDF on Drive), form text, AI checklist numbers, video ≤ 5 min | must | in progress | form text + measured AI checklist in docs/submission.md; deck and video need the human's details |
+| T19 | "Explain to me" button (LLM rephrases audit trace, grounded) | optional | cut | the human chose not to: no LLM keeps 0 tokens and offline use |
 | T20 | Extras plan + robustness gate | gate | done | all results on engine c1a22d9; fixtures re-recorded; deps cleaned |
 | T21 | Random-system playground in the UI | extra | done | POST /playground + answer key; verified in a browser |
 | T22 | Bring your own data (CSV + spec builder) | extra | done | Your data page: example CSV, guessed roles, failure-rule readout; verified in a browser (coolant flow 18 to 29 on the pump example) |
