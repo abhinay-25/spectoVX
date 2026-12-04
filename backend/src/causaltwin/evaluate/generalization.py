@@ -29,7 +29,10 @@ from causaltwin.engine.scm import StructuralModel
 from causaltwin.evaluate.scoreboard import _causal_loop, _ml_loop
 from causaltwin.evaluate.truth_score import score
 from causaltwin.evaluate.verify import effective_levers, outcome
+from causaltwin.sim.domains.hard_system import hard_system
 from causaltwin.sim.domains.random_system import random_system
+
+GENERATORS = {"random": random_system, "hard": hard_system}
 
 PAGE_DELAY = 8
 
@@ -53,6 +56,7 @@ class SystemResult:
     seconds: float
     unexplained_flags: int = 0             # engine/hidden.py flags in this system
     unexplained_truly_related: int = 0     # ...of which the pair is related in the true wiring (path or shared cause)
+    traits: list[str] | None = None        # hard systems: which complications this one has
 
 
 def _truly_related(truth, a: str, b: str) -> bool:
@@ -74,9 +78,9 @@ def _truly_related(truth, a: str, b: str) -> bool:
     return a in ab or b in aa or bool(aa & ab)
 
 
-def one(seed: int) -> SystemResult | None:
+def one(seed: int, generator: str = "random") -> SystemResult | None:
     t0 = time.perf_counter()
-    sim, _sc, fs = random_system(seed)
+    sim, _sc, fs = GENERATORS[generator](seed)
     now = fs + PAGE_DELAY
     sim.run_until(now)
     good, base = effective_levers(sim, now)
@@ -105,7 +109,8 @@ def one(seed: int) -> SystemResult | None:
     k_m = _ml_loop(sim, now)[0]
     return SystemResult(seed, len(sim.spec.variables), s.precision, s.recall, s.ancestral_precision, base,
                         sorted(good), c_lever, round(c_red, 3), bool(rec.abstain and not rec.options),
-                        m_lever, round(m_red, 3), k_c, k_m, round(time.perf_counter() - t0, 1), len(flags), related)
+                        m_lever, round(m_red, 3), k_c, k_m, round(time.perf_counter() - t0, 1), len(flags), related,
+                        sorted(getattr(sim, "traits", [])) or None)
 
 
 def summarise(rows: list[SystemResult]) -> dict:
@@ -149,7 +154,43 @@ def summarise(rows: list[SystemResult]) -> dict:
                               "truly_related": int(sum(r.unexplained_truly_related for r in rows)),
                               "systems_with_a_flag": int(sum(r.unexplained_flags > 0 for r in rows))},
         "mean_seconds_per_system": round(float(np.mean([r.seconds for r in rows])), 1),
+        "ci95": _ci(rows),
     }
+
+
+def _ci(rows: list[SystemResult], n_boot: int = 2000) -> dict:
+    """95% bootstrap intervals over systems: closed-loop prevented share (all incidents) and the difference."""
+    if len(rows) < 5:
+        return {}
+    c = np.array([r.causal_loop_failing <= max(2, 0.1 * r.failing_no_action) for r in rows], dtype=float)
+    m = np.array([r.ml_loop_failing <= max(2, 0.1 * r.failing_no_action) for r in rows], dtype=float)
+    ap = np.array([r.ancestral_precision for r in rows])
+    rng = np.random.default_rng(0)
+    idx = rng.integers(0, len(rows), (n_boot, len(rows)))
+
+    def iv(x):
+        b = x[idx].mean(axis=1)
+        return [round(float(np.percentile(b, 2.5)), 3), round(float(np.percentile(b, 97.5)), 3)]
+    return {"causal_prevented": iv(c), "ml_prevented": iv(m), "difference": iv(c - m), "ancestral_precision": iv(ap)}
+
+
+def by_trait(rows: list[SystemResult]) -> dict:
+    """For each complication: systems with it vs without, on discovery and on the closed loop."""
+    out = {}
+    names = sorted({t for r in rows for t in (r.traits or [])})
+    for t in names:
+        sel = {"with": [r for r in rows if t in (r.traits or [])], "without": [r for r in rows if t not in (r.traits or [])]}
+        out[t] = {}
+        for k, rs in sel.items():
+            if not rs:
+                continue
+            prevented_c = [r.causal_loop_failing <= max(2, 0.1 * r.failing_no_action) for r in rs]
+            prevented_m = [r.ml_loop_failing <= max(2, 0.1 * r.failing_no_action) for r in rs]
+            out[t][k] = {"n": len(rs), "ancestral_precision": round(float(np.mean([r.ancestral_precision for r in rs])), 3),
+                         "recall": round(float(np.mean([r.recall for r in rs])), 3),
+                         "causal_prevented": round(float(np.mean(prevented_c)), 3),
+                         "ml_prevented": round(float(np.mean(prevented_m)), 3)}
+    return out
 
 
 def to_markdown(res: dict) -> str:
@@ -194,20 +235,23 @@ def to_markdown(res: dict) -> str:
     ])
 
 
-def _safe(seed: int):
+def _safe(seed: int, generator: str = "random"):
     try:
-        return one(seed)
+        return one(seed, generator)
     except Exception as exc:  # noqa: BLE001 - an engine crash on unseen data is a result we must report
         return {"seed": seed, "error": f"{type(exc).__name__}: {exc}"}
 
 
-def run(n: int = 30, seed: int = 1000, n_jobs: int = -1) -> dict:
-    raw = Parallel(n_jobs=n_jobs)(delayed(_safe)(seed + k) for k in range(n))
+def run(n: int = 30, seed: int = 1000, n_jobs: int = -1, generator: str = "random") -> dict:
+    raw = Parallel(n_jobs=n_jobs)(delayed(_safe)(seed + k, generator) for k in range(n))
     errors = [r for r in raw if isinstance(r, dict)]
     rows = [r for r in raw if isinstance(r, SystemResult)]
     summary = summarise(rows)
     summary["engine_errors"] = len(errors)
-    return {"params": {"n": n, "seed": seed, "skipped_harmless": n - len(rows) - len(errors)}, "summary": summary,
+    if generator == "hard":
+        summary["by_trait"] = by_trait(rows)
+    return {"params": {"n": n, "seed": seed, "generator": generator, "skipped_harmless": n - len(rows) - len(errors)},
+            "summary": summary,
             "systems": [asdict(r) for r in rows], "errors": errors}
 
 
@@ -215,12 +259,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--generator", choices=list(GENERATORS), default="random")
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[4] / "docs" / "results")
     args = ap.parse_args()
-    res = run(args.n, args.seed)
+    res = run(args.n, args.seed, generator=args.generator)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "generalization.json").write_text(json.dumps(res, indent=2) + "\n")
-    (args.out / "generalization.md").write_text(to_markdown(res))
+    name = "generalization" if args.generator == "random" else f"generalization_{args.generator}_{args.seed}"
+    (args.out / f"{name}.json").write_text(json.dumps(res, indent=2) + "\n")
+    (args.out / f"{name}.md").write_text(to_markdown(res))
     print(to_markdown(res))
 
 

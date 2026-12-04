@@ -126,8 +126,19 @@ class StructuralModel:
         c = np.convolve(x, np.ones(w), mode="full")[: len(x)]
         return (c > 0).astype(float)
 
+    def _raw_filled(self) -> np.ndarray:
+        """Raw values with missing cells at the column's typical level (where the prepared data puts them: z = 0)."""
+        arr = self.prep.raw.to_numpy(dtype=float)
+        bad = ~np.isfinite(arr)
+        if bad.any():
+            arr = arr.copy()
+            for j in np.flatnonzero(bad.any(axis=0)):
+                name = str(self.prep.raw.columns[j])
+                arr[bad[:, j], j] = float(np.asarray(self.prep.inverse(name, np.array([0.0])))[0])
+        return arr
+
     def _design(self, node: str, inputs, space: str = "z") -> tuple[np.ndarray, np.ndarray]:
-        z = self.prep.data if space == "z" else self.prep.raw.to_numpy(dtype=float)
+        z = self.prep.data if space == "z" else self._raw_filled()
         T = z.shape[0]
         maxlag = max([lag for _, lag, _ in inputs] + [1])
         cols = []

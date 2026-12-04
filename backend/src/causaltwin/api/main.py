@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import math
 import secrets
 import time
 import uuid
@@ -12,6 +13,7 @@ from contextlib import asynccontextmanager
 import pandas as pd
 import structlog
 from fastapi import APIRouter, FastAPI, File, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sse_starlette.sse import EventSourceResponse
@@ -135,6 +137,15 @@ async def _api_error(_: Request, exc: ApiError):
 @app.exception_handler(SpecError)
 async def _spec_error(_: Request, exc: SpecError):
     return _err(422, "invalid_spec", str(exc), hint="Fix the fields listed and send the spec again.")
+
+
+@app.exception_handler(RequestValidationError)
+async def _validation_error(_: Request, exc: RequestValidationError):
+    errs = exc.errors()
+    first = errs[0] if errs else {}
+    loc = [str(x) for x in first.get("loc", []) if x != "body"]
+    return _err(422, "invalid_request", str(first.get("msg", "Invalid request.")), ".".join(loc) or None,
+                hint="Send JSON in the shape the API contract describes (docs/api-contract.md).")
 
 
 @app.exception_handler(ValueError)
@@ -541,12 +552,13 @@ def break_it(sid: str, body: S.BreakRequest):
         raise ApiError(409, "no_simulator", "Break-it mode needs a simulator.")
     if body.kind == "inject_fault":
         name = body.params.get("fault")
+        name = name if isinstance(name, str) else None
         if name not in s.sim.FAULTS:
             raise ApiError(422, "unknown_fault", f"No fault '{name}' in this system.", field="params.fault",
                            hint=f"Known: {list(s.sim.FAULTS)}")
-        delay = max(0, int(body.params.get("delay", 1)))
-        duration = min(240, max(5, int(body.params.get("duration", 60))))
-        severity = float(body.params.get("severity", 1.2)) * getattr(s.sim, "fault_scale", 1.0)
+        delay = int(_num(body.params, "delay", 1, 0, 1440))
+        duration = int(_num(body.params, "duration", 60, 5, 240))
+        severity = _num(body.params, "severity", 1.2, 0.1, 5.0) * getattr(s.sim, "fault_scale", 1.0)
         with s.lock:
             s.sim.inject_fault(name, at=s.sim.t + delay, duration=duration, severity=severity)
         label = getattr(s.sim, "FAULT_LABELS", {}).get(name, name)
@@ -554,6 +566,7 @@ def break_it(sid: str, body: S.BreakRequest):
     if body.kind == "rewire":
         avail = s.sim.rewires_available()
         name = body.params.get("rewire")
+        name = name if isinstance(name, str) else None
         if name not in avail:
             raise ApiError(422, "unknown_rewire", f"No rewire '{name}' in this system.", field="params.rewire",
                            hint=f"Known: {list(avail)}")
@@ -566,6 +579,14 @@ def break_it(sid: str, body: S.BreakRequest):
         return S.BreakResult(ok=True, message=f"{avail[name][0]}. Skipping ahead {hours} simulated hours so there is "
                                               "data from after the change, then checking the graph.")
     raise ApiError(422, "unknown_kind", f"Unknown kind '{body.kind}'.")
+
+
+def _num(params: dict, key: str, default: float, lo: float, hi: float) -> float:
+    """A number from free-form params, clipped to [lo, hi]; anything that is not a finite number is a 422."""
+    v = params.get(key, default)
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise ApiError(422, "invalid_param", f"params.{key} must be a number.", field=f"params.{key}")
+    return float(min(max(v, lo), hi))
 
 
 def _after_rewire(s: Session, job, label: str) -> None:

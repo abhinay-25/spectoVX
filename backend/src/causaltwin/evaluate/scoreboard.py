@@ -21,6 +21,7 @@ from joblib import Parallel, delayed
 from causaltwin.engine.baseline import fit_baseline
 from causaltwin.engine.confidence import bootstrap_stability
 from causaltwin.engine.discovery import DiscoveredGraph, discover
+from causaltwin.engine.granger import granger_fix
 from causaltwin.engine.ingest import prepare
 from causaltwin.engine.learn import EdgeReliability, MoveMemory
 from causaltwin.engine.recommend import Recommender
@@ -57,6 +58,9 @@ class IncidentResult:
     causal_monitor_levers: list[str] = field(default_factory=list)
     causal_monitor_changes: list[dict] = field(default_factory=list)
     causal_monitor_abstained: bool = False
+    granger_failing: int | None = None              # second baseline: Granger-style root cause, same 2 attempts
+    granger_levers: list[str] = field(default_factory=list)
+    granger_changes: list[dict] = field(default_factory=list)
 
 
 def _base(seed: int, domain: str = "cloud_checkout"):
@@ -136,6 +140,28 @@ def _ml_loop(sim, now) -> tuple[int, list[str], list[dict]]:
     return k, sorted(set(levers)), log
 
 
+def _granger_loop(sim, now) -> tuple[int, list[str], list[dict]]:
+    """Same protocol as the ML baseline: act when asked, observe 4 minutes, ask again."""
+    snap = sim.snapshot()
+    levers, log = [], []
+    for a in range(ATTEMPTS):
+        t = now + a * OBSERVE
+        sim.run_until(t)
+        hist = sim.history(0, t)
+        prep = prepare(sim.spec, hist)
+        f = granger_fix(sim.spec, prep, hist.iloc[-1].to_dict())
+        if f is None or f.to_value == f.from_value:
+            break
+        sim.apply_intervention({f.var: f.to_value}, at=t)
+        levers.append(f.var)
+        log.append({"attempt": a + 1, "changes": {f.var: f.to_value}, "method": f.method})
+        sim.run_until(t + OBSERVE)
+    sim.run_until(now + OBSERVE_MINUTES)
+    k = _failing_after(sim, now)
+    sim.restore(snap)
+    return k, sorted(set(levers)), log
+
+
 def _one_incident(seed: int, k: int, graph: DiscoveredGraph, domain: str = "cloud_checkout") -> IncidentResult | None:
     mod = DOMAINS[domain]
     sim, history_steps = _base(seed, domain)
@@ -156,8 +182,10 @@ def _one_incident(seed: int, k: int, graph: DiscoveredGraph, domain: str = "clou
     c_fail, c_levers, c_log, c_abst, c_time = _causal_loop(sim, now, graph)
     m_fail, m_levers, m_log = _ml_loop(sim, now)
     w_fail, w_levers, w_log, w_abst, _ = _causal_loop(sim, now, graph, monitor=True)
+    g_fail, g_levers, g_log = _granger_loop(sim, now)
     return IncidentResult(fault, minute % 1440, round(severity, 2), base_fail, sorted(good), c_fail, c_levers, c_log,
-                          c_abst, c_time, m_fail, m_levers, m_log, w_fail, w_levers, w_log, w_abst)
+                          c_abst, c_time, m_fail, m_levers, m_log, w_fail, w_levers, w_log, w_abst,
+                          g_fail, g_levers, g_log)
 
 
 def _prevented(failing: int, base: int) -> bool:
@@ -192,11 +220,15 @@ def summarise(rows: list[IncidentResult]) -> dict:
             "causal_prevented": int(sum(_prevented(r.causal_failing, r.failing_no_action) for r in rs)),
             "ml_prevented": int(sum(_prevented(r.ml_failing, r.failing_no_action) for r in rs)),
             "causal_monitor_prevented": int(sum(_prevented(r.causal_monitor_failing, r.failing_no_action) for r in rs)),
+            "granger_prevented": int(sum(_prevented(r.granger_failing, r.failing_no_action) for r in rs
+                                         if r.granger_failing is not None)),
             "fixable_by_a_lever": int(sum(bool(r.effective_levers) for r in rs)),
         }
     return {"n_incidents": len(rows), "causal": stats("causal_failing", "causal_levers", "causal_abstained", "causal_time_s"),
             "baseline": stats("ml_failing", "ml_levers"), "by_fault": by_fault,
-            "causal_monitoring": stats("causal_monitor_failing", "causal_monitor_levers", "causal_monitor_abstained")}
+            "causal_monitoring": stats("causal_monitor_failing", "causal_monitor_levers", "causal_monitor_abstained"),
+            **({"granger": stats("granger_failing", "granger_levers")}
+               if rows and all(r.granger_failing is not None for r in rows) else {})}
 
 
 def run(n: int = 30, seed: int = 1, n_boot: int = 10, n_jobs: int = -1, cache_dir: str = ".cache/discovery",
@@ -221,20 +253,24 @@ def run(n: int = 30, seed: int = 1, n_boot: int = 10, n_jobs: int = -1, cache_di
     return result
 
 
+def _g(s: dict, key: str) -> str:
+    return f"{s['granger'][key]:.0%}" if "granger" in s else "–"
+
+
 def to_markdown(res: dict) -> str:
     s = res["summary"]
     c, b = s["causal"], s["baseline"]
     lines = [
         f"# Impact scoreboard: {res['params'].get('domain', 'cloud_checkout')} ({s['n_incidents']} incidents that hurt; seed {res['params']['seed']})",
         "",
-        "| Metric | Causal engine | ML baseline (LightGBM + SHAP) |",
-        "|---|---|---|",
-        f"| Incidents prevented (≥90% of failing minutes avoided) | {c['prevented_rate']:.0%} | {b['prevented_rate']:.0%} |",
-        f"| Mean share of failing minutes avoided | {c['mean_failure_reduction']:.0%} | {b['mean_failure_reduction']:.0%} |",
-        f"| Wrong lever (when it acted on a fixable incident) | {c['wrong_lever_rate']:.0%} | {b['wrong_lever_rate']:.0%} |",
-        f"| Acted at all | {c['acted_rate']:.0%} | {b['acted_rate']:.0%} |",
-        f"| Abstained (handed back to humans) | {c.get('abstain_rate', 0):.0%} | — |",
-        f"| Time to first recommendation | {c['mean_time_to_recommendation_s']} s | — |",
+        "| Metric | Causal engine | ML baseline (LightGBM + SHAP) | Granger root cause |",
+        "|---|---|---|---|",
+        f"| Incidents prevented (≥90% of failing minutes avoided) | {c['prevented_rate']:.0%} | {b['prevented_rate']:.0%} | {_g(s, 'prevented_rate')} |",
+        f"| Mean share of failing minutes avoided | {c['mean_failure_reduction']:.0%} | {b['mean_failure_reduction']:.0%} | {_g(s, 'mean_failure_reduction')} |",
+        f"| Wrong lever (when it acted on a fixable incident) | {c['wrong_lever_rate']:.0%} | {b['wrong_lever_rate']:.0%} | {_g(s, 'wrong_lever_rate')} |",
+        f"| Acted at all | {c['acted_rate']:.0%} | {b['acted_rate']:.0%} | {_g(s, 'acted_rate')} |",
+        f"| Abstained (handed back to humans) | {c.get('abstain_rate', 0):.0%} | — | — |",
+        f"| Time to first recommendation | {c['mean_time_to_recommendation_s']} s | — | — |",
         "",
         *([] if "causal_monitoring" not in s else [
             (f"Monitoring protocol (each method consulted every {CHECK_EVERY} min for {MONITOR_MINUTES} min, at most "
@@ -242,12 +278,12 @@ def to_markdown(res: dict) -> str:
              f"causal engine prevented {s['causal_monitoring']['prevented_rate']:.0%}, avoided "
              f"{s['causal_monitoring']['mean_failure_reduction']:.0%} of failing minutes, wrong lever "
              f"{s['causal_monitoring']['wrong_lever_rate']:.0%}."), ""]),
-        "| Fault | Incidents | Fixable by one lever | Causal prevented | ML prevented | Causal prevented, monitoring |",
-        "|---|---|---|---|---|---|",
+        "| Fault | Incidents | Fixable by one lever | Causal prevented | ML prevented | Causal prevented, monitoring | Granger prevented |",
+        "|---|---|---|---|---|---|---|",
     ]
     for f, v in s["by_fault"].items():
         lines.append(f"| {f} | {v['n']} | {v['fixable_by_a_lever']} | {v['causal_prevented']} | {v['ml_prevented']} | "
-                     f"{v.get('causal_monitor_prevented', '–')} |")
+                     f"{v.get('causal_monitor_prevented', '–')} | {v.get('granger_prevented', '–') if 'granger' in s else '–'} |")
     lines += ["", (f"Runtime: {res['runtime_s']['total']} s. Command: `uv run python -m causaltwin.evaluate.scoreboard "
               f"--n {res['params']['n_requested']} --seed {res['params']['seed']}`")]
     return "\n".join(lines) + "\n"

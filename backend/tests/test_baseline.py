@@ -51,3 +51,35 @@ def test_compare(demo):
     c = compare(b, "payment_replicas")
     assert c == {"ml_lever": "web_replicas", "causal_lever": "payment_replicas", "agree": False,
                  "ml_top_variable": "web_replicas"}
+
+
+def test_granger_baseline_picks_the_lever_that_leads_the_metric_and_moves_it_the_right_way():
+    import numpy as np
+    import pandas as pd
+    import yaml
+
+    from causaltwin.engine.granger import granger_fix, granger_ranking
+    from causaltwin.engine.ingest import prepare
+    from causaltwin.engine.spec import load_spec
+    spec = load_spec(yaml.safe_dump({
+        "id": "g", "name": "G",
+        "variables": [
+            {"id": "a", "label": "A", "role": "controllable", "bounds": [0, 10], "cost_per_unit": 1.0},
+            {"id": "b", "label": "B", "role": "controllable", "bounds": [0, 10], "cost_per_unit": 1.0},
+            {"id": "y", "label": "Y", "role": "measured"},
+        ],
+        "failure": {"label": "High", "any_of": [{"var": "y", "op": ">", "value": 5.0}]},
+        "rules": {"max_lag": 2},
+    }))
+    rng = np.random.default_rng(3)
+    n = 3000
+    a, b, y = np.full(n, 5.0), np.full(n, 5.0), np.zeros(n)
+    for t in range(1, n):
+        a[t] = a[t - 1] if rng.random() > 0.05 else float(rng.integers(0, 11))
+        b[t] = b[t - 1] if rng.random() > 0.05 else float(rng.integers(0, 11))
+        y[t] = 0.5 * y[t - 1] - 0.8 * a[t - 1] + rng.normal(0, 0.5)   # more A -> lower Y
+    df = pd.DataFrame({"a": a, "b": b, "y": y})
+    prep = prepare(spec, df)
+    assert granger_ranking(spec, prep)[0]["var"] == "a"
+    fix = granger_fix(spec, prep, {"a": 4.0, "b": 5.0, "y": 0.0})
+    assert fix.var == "a" and fix.to_value > 4.0
