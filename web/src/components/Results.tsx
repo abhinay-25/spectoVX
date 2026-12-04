@@ -86,7 +86,7 @@ export function Results() {
   const d = dom ?? domains[0]
   const ofDomain = boards.filter((b) => String(b.params.domain ?? 'cloud_checkout') === d)
   const sb = ofDomain.find((b) => String(b.params.seed) === seed) ?? ofDomain[0]
-  type Loop = { prevented: number; mean_reduction: number } | null
+  type Loop = { prevented: number; mean_reduction: number; mean_cost?: number; cost_per_prevented?: number } | null
   const g = q.data.generalization as null | {
     n_systems: number; engine_errors?: number; params: { seed: number }
     discovery: { precision: number; recall: number; ancestral_precision: number }
@@ -94,15 +94,25 @@ export function Results() {
     closed_loop?: Record<'fixable' | 'all', { causal: Loop; ml: Loop; granger?: Loop }>
     unexplained_links?: { flags: number; truly_related: number; systems_with_a_flag: number }
   }
-  const genRows: [string, string, string][] = !g ? [] : [
+  const gl = (k: 'fixable' | 'all', key: 'prevented' | 'mean_reduction') => {
+    const x = g?.closed_loop?.[k].granger
+    return x ? p0(x[key]) : '–'
+  }
+  const hasGranger = !!g?.closed_loop?.all.granger
+  const genRows: [string, string, string, string?][] = !g ? [] : [
     ['Cause-and-effect links found that are real (direct or indirect)', p0(g.discovery.ancestral_precision), '–'],
     ['True links found (recall)', p0(g.discovery.recall), '–'],
     [`One shot, fixable incidents (${g.fixable.n}): avoided at least half the failing minutes`, p0(g.fixable.causal_prevented_half), p0(g.fixable.ml_prevented_half)],
     ['One shot, fixable incidents: failing minutes avoided, on average', p0(g.fixable.causal_mean_reduction), p0(g.fixable.ml_mean_reduction)],
     ...(g.closed_loop?.fixable.causal && g.closed_loop.fixable.ml ? [
-      ['Two attempts with learning, fixable incidents: prevented', p0(g.closed_loop.fixable.causal.prevented), p0(g.closed_loop.fixable.ml.prevented)],
-      ['Two attempts with learning, fixable incidents: failing minutes avoided', p0(g.closed_loop.fixable.causal.mean_reduction), p0(g.closed_loop.fixable.ml.mean_reduction)],
-    ] as [string, string, string][] : []),
+      ['Two attempts with learning, fixable incidents: prevented', p0(g.closed_loop.fixable.causal.prevented), p0(g.closed_loop.fixable.ml.prevented), gl('fixable', 'prevented')],
+      ['Two attempts with learning, fixable incidents: failing minutes avoided', p0(g.closed_loop.fixable.causal.mean_reduction), p0(g.closed_loop.fixable.ml.mean_reduction), gl('fixable', 'mean_reduction')],
+      ['Two attempts with learning, all incidents: prevented', p0(g.closed_loop.all.causal?.prevented), p0(g.closed_loop.all.ml?.prevented), gl('all', 'prevented')],
+      ...(g.closed_loop.all.causal?.cost_per_prevented !== undefined ? [
+        ['All incidents: cost of the changes per incident prevented (lower is better)', cost(g.closed_loop.all.causal?.cost_per_prevented),
+          cost(g.closed_loop.all.ml?.cost_per_prevented), g.closed_loop.all.granger ? cost(g.closed_loop.all.granger.cost_per_prevented) : '–'],
+      ] : []),
+    ] as [string, string, string, string?][] : []),
     ...(g.unexplained_links ? [[`Unexplained links flagged: ${g.unexplained_links.flags} in ${g.unexplained_links.systems_with_a_flag} systems`,
       `${g.unexplained_links.truly_related} truly related`, '–'] as [string, string, string]] : []),
     [`No single lever can fix it (${g.unfixable_by_one_lever.n}): said so instead of guessing`, String(g.unfixable_by_one_lever.causal_abstained), '–'],
@@ -154,13 +164,15 @@ export function Results() {
           <p className="mt-2 max-w-[70ch] text-ink-2">
             {g.n_systems} systems invented at random: random size, wiring, delays, nonlinear effects, levers, costs and failure
             rule, on seeds never used while building the engine. No hints given: everything is discovered from data.
-            Engine crashes: {g.engine_errors ?? 0}.
+            Engine crashes: {g.engine_errors ?? 0}.{hasGranger && ' The Granger baseline moves its lever by the full allowed step every time, so it prevents more here at a higher cost per incident; the engine looks for the smallest change.'}
           </p>
           <table className="num mt-4 w-full border-collapse text-left">
             <thead><tr className="border-b border-ink text-sm"><th className="py-2 font-medium">Measure</th>
-              <th className="py-2 font-medium text-cause">Causal engine</th><th className="py-2 font-medium text-ink-2">ML model</th></tr></thead>
-            <tbody>{genRows.map(([k, x, y]) => (
-              <tr key={k} className="border-b border-rule"><td className="py-2 font-sans">{k}</td><td className="py-2 text-lg">{x}</td><td className="py-2 text-lg text-ink-2">{y}</td></tr>
+              <th className="py-2 font-medium text-cause">Causal engine</th><th className="py-2 font-medium text-ink-2">ML model</th>
+              {hasGranger && <th className="py-2 font-medium text-ink-2">Granger root cause</th>}</tr></thead>
+            <tbody>{genRows.map(([k, x, y, z]) => (
+              <tr key={k} className="border-b border-rule"><td className="py-2 font-sans">{k}</td><td className="py-2 text-lg">{x}</td><td className="py-2 text-lg text-ink-2">{y}</td>
+                {hasGranger && <td className="py-2 text-lg text-ink-2">{z ?? '–'}</td>}</tr>
             ))}
             </tbody>
           </table>
