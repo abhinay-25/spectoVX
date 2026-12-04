@@ -91,6 +91,11 @@ All runs on the same code (commit `fab9203`). Better value in bold. Each method 
 
 <!-- /GENERALIZATION -->
 
+### How it scales
+<!-- BENCHMARK -->
+_No benchmark yet._
+<!-- /BENCHMARK -->
+
 **Honest limits.** Three "capacity knob affects its own latency" links are given as engineering knowledge
 (rarely-changed knobs cannot be identified reliably from observational data; five discovery methods were tried).
 They are labelled in the UI and excluded from discovery scores. The first fix can be undersized; the closed loop

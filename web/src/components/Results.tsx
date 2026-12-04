@@ -89,6 +89,10 @@ export function Results() {
     ] as [string, string, string][] : []),
     [`No single lever can fix it (${g.unfixable_by_one_lever.n}): said so instead of guessing`, String(g.unfixable_by_one_lever.causal_abstained), '–'],
   ]
+  const bench = q.data.benchmark as null | {
+    params: { seeds_per_size: number; machine: string }
+    by_size: Record<string, { discovery_s: number; fit_s: number; recommend_s: number; precision: number; recall: number; ancestral_precision: number }>
+  }
   const tab = (active: boolean) => `border-b-2 px-3 py-1 text-sm ${active ? 'border-ink' : 'border-transparent text-ink-2 hover:text-ink'}`
   return (
     <main className="mx-auto w-full max-w-[1100px] overflow-y-auto p-8">
@@ -130,6 +134,29 @@ export function Results() {
             </tbody>
           </table>
           <p className="mt-2 text-sm text-ink-2">Reproduce: <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.generalization --n {g.n_systems} --seed {g.params.seed}</code></p>
+        </section>
+      )}
+      {bench && (
+        <section className="mt-10" aria-label="How it scales">
+          <h2 className="text-2xl">How it scales</h2>
+          <p className="mt-2 max-w-[70ch] text-ink-2">
+            Random systems of growing size, {bench.params.seeds_per_size} per size, same history length, one core per fit.
+            Discovery is the step that grows; the rest stays in seconds.
+          </p>
+          <table className="num mt-4 w-full border-collapse text-left">
+            <thead><tr className="border-b border-ink text-sm">
+              <th className="py-2 font-medium">Variables</th><th className="py-2 font-medium">Discovery</th>
+              <th className="py-2 font-medium">Model fit</th><th className="py-2 font-medium">Recommendation</th>
+              <th className="py-2 font-medium">Links found that are real</th><th className="py-2 font-medium">True links found</th>
+            </tr></thead>
+            <tbody>{Object.entries(bench.by_size).map(([n, v]) => (
+              <tr key={n} className="border-b border-rule">
+                <td className="py-2">{n}</td><td className="py-2">{v.discovery_s.toFixed(1)} s</td><td className="py-2">{v.fit_s.toFixed(1)} s</td>
+                <td className="py-2">{v.recommend_s.toFixed(1)} s</td><td className="py-2">{p0(v.ancestral_precision)}</td><td className="py-2">{p0(v.recall)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <p className="mt-2 text-sm text-ink-2">Machine: {bench.params.machine}. Reproduce: <code className="bg-sheet px-1">uv run python -m causaltwin.evaluate.benchmark</code></p>
         </section>
       )}
     </main>

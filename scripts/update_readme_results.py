@@ -89,10 +89,24 @@ def generalization_block() -> str:
     return out + f"| Not fixable by one lever (n = {ux['n']}): engine abstained | {ux['causal_abstained']} |\n"
 
 
+def benchmark_block() -> str:
+    f = RES / "benchmark.json"
+    if not f.exists():
+        return "_No benchmark yet._"
+    r = json.loads(f.read_text())
+    rows = "\n".join(f"| {n} | {v['discovery_s']} | {v['fit_s']} | {v['recommend_s']} | {v['precision']:.2f} | "
+                     f"{v['recall']:.2f} | {v['ancestral_precision']:.2f} |" for n, v in r["by_size"].items())
+    return ("| Variables | Discovery (s) | Model fit (s) | Recommendation (s) | Precision | Recall | Ancestral precision |\n"
+            "|---|---|---|---|---|---|---|\n" + rows +
+            f"\n\nRandom systems, {r['params']['seeds_per_size']} per size, same history length; machine: "
+            f"{r['params']['machine']}.")
+
+
 def main() -> None:
     p = ROOT / "README.md"
     s = p.read_text()
-    for tag, body in (("SCOREBOARD", scoreboard_table()), ("GENERALIZATION", generalization_block())):
+    for tag, body in (("SCOREBOARD", scoreboard_table()), ("GENERALIZATION", generalization_block()),
+                      ("BENCHMARK", benchmark_block())):
         s = re.sub(rf"<!-- {tag} -->.*?<!-- /{tag} -->", f"<!-- {tag} -->\n{body}\n<!-- /{tag} -->", s, flags=re.DOTALL)
     p.write_text(s)
     print("README results updated")

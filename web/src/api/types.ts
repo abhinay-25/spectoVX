@@ -836,6 +836,13 @@ export interface components {
             generalization?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Benchmark
+             * @description Scalability benchmark: by_size means and params.
+             */
+            benchmark?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** RiskEvent */
         RiskEvent: {

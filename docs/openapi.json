@@ -2417,6 +2417,19 @@
               }
             ],
             "title": "Generalization"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmark",
+            "description": "Scalability benchmark: by_size means and params."
           }
         },
         "additionalProperties": false,

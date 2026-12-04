@@ -445,7 +445,7 @@ def scoreboard_latest(system_id: str):
 
 
 def load_results(results_dir) -> S.ResultsBundle:
-    """Every saved scoreboard (all domains and histories) plus the random-system generalisation, if present."""
+    """Every saved scoreboard (all domains and histories), the random-system generalisation and the benchmark."""
     boards = []
     for f in sorted(results_dir.glob("*/seed*/scoreboard.json")):
         res = json.loads(f.read_text())
@@ -455,7 +455,12 @@ def load_results(results_dir) -> S.ResultsBundle:
     gen = json.loads(g.read_text())["summary"] if g.exists() else None
     if gen is not None:
         gen["params"] = json.loads(g.read_text())["params"]
-    return S.ResultsBundle(scoreboards=boards, generalization=gen)
+    b = results_dir / "benchmark.json"
+    bench = None
+    if b.exists():
+        raw = json.loads(b.read_text())
+        bench = {"params": raw["params"], "by_size": raw["by_size"]}
+    return S.ResultsBundle(scoreboards=boards, generalization=gen, benchmark=bench)
 
 
 @r.get("/results", response_model=S.ResultsBundle)

@@ -302,6 +302,7 @@ class ScoreboardRequest(_M):
 class ResultsBundle(_M):
     scoreboards: list[Scoreboard]
     generalization: dict | None = None
+    benchmark: dict | None = Field(None, description="Scalability benchmark: by_size means and params.")
 
 
 class TruthScore(_M):
