@@ -6,7 +6,8 @@ import { useApp } from '../state/store'
 
 /** One line that says what is happening right now, computed from the spec's failure rule and the live data. */
 export function IncidentBanner() {
-  const { ticks, systemId, verify } = useApp()
+  const { ticks, systemId, verify, heldRisk } = useApp()
+  const held = heldRisk !== null
   const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
   const state = useMemo(() => {
     if (!spec.data || !ticks.length) return null
@@ -27,6 +28,15 @@ export function IncidentBanner() {
   }, [spec.data, ticks])
   if (!state || !spec.data) return null
   const what = spec.data.failure.label
+  if (held && verify.causal?.prevented) {   // recorded mode: the replay cannot react, so say what the simulator showed
+    return (
+      <p className="num text-sm" role="status">
+        <span className="text-ok">Fix applied.</span>
+        <span className="text-ink-2"> These readings are the original recording; in the simulator the fix cut the next hour
+          from {verify.causal.failure_steps_before} to {verify.causal.failure_steps_after} failing minutes.</span>
+      </p>
+    )
+  }
   if (!state.failing) {
     return (
       <p className="num text-sm text-ink-2" role="status">

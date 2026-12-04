@@ -10,6 +10,11 @@ A normal ML model (LightGBM + SHAP) runs beside it to show why prediction is not
 
 ![Control room](docs/img/ui_recommendation.png)
 
+**Apply fix**: the change travels along the real causes with their real delays, and the risk falls when it reaches
+failure (recorded session, real engine output).
+
+![The fix travelling along the causal path](docs/img/fix_pulse.gif)
+
 ## Run it in 2 minutes
 
 Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node 20+ with pnpm.

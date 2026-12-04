@@ -16,6 +16,7 @@ function arc(from: number, to: number) {
 export function RiskGauge() {
   const risk = useApp((s) => s.risk)
   const last = useApp((s) => s.ticks[s.ticks.length - 1])
+  const held = useApp((s) => s.heldRisk !== null)   // recorded mode after a verified fix: readings are the old recording
   const systemId = useApp((s) => s.systemId)
   const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
   const what = (spec.data?.failure.label ?? 'failure').toLowerCase()
@@ -48,7 +49,7 @@ export function RiskGauge() {
           chance of {what}<br />in the next {horizon}.<br />Target: under {TARGET * 100}%.
         </p>
       </div>
-      {failingNow && r !== null && !over && (
+      {failingNow && !held && r !== null && !over && (
         <p className="mt-1 border-l-2 border-risk pl-3 text-sm" role="status">
           <span className="text-risk">Failing right now.</span> The forecast says it clears within {horizon}; history
           cannot confirm that, so the fix panel still looks for a change that helps.
