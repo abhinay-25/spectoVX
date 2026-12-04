@@ -8,7 +8,8 @@ export type Pt = { x: number; y: number }
 
 /** Left-to-right schematic: sources (demand, events) on the left, failure on the right. */
 export async function layoutGraph(g: CausalGraph, prev?: Map<string, { x: number; y: number }>) {
-  const structural = g.edges.filter((e) => e.kind === 'causal' || e.kind === 'hidden_confounder')
+  // only real causes shape the layout; correlations and unexplained links float on top (curved, like correlations)
+  const structural = g.edges.filter((e) => e.kind === 'causal')
   const connected = new Set(structural.flatMap((e) => [e.source, e.target]))
   const nodes = g.nodes.filter((n) => connected.has(n.id))
   const hasIncoming = new Set(structural.filter((e) => e.source !== e.target).map((e) => e.target))

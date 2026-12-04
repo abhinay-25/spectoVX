@@ -24,6 +24,7 @@ from causaltwin.api.settings import settings
 from causaltwin.engine.baseline import fit_baseline
 from causaltwin.engine.confidence import bootstrap_stability
 from causaltwin.engine.discovery import DiscoveredGraph, discover
+from causaltwin.engine.hidden import unexplained_links
 from causaltwin.engine.ingest import Prepared, prepare, prepare_like
 from causaltwin.engine.learn import EdgeReliability, MoveMemory
 from causaltwin.engine.recommend import Recommender
@@ -137,6 +138,7 @@ class Session:
         job.progress, job.message = 0.7, "Fitting cause-and-effect equations"
         self.publish("job", job.event())
         self._fit(prep, g)
+        g.edges += unexplained_links(self.model, g)
         self.add_revision(g, "initial history")
         if self.sim is None:   # uploaded data has no live loop: estimate the risk now and show the recent rows
             try:
@@ -186,6 +188,8 @@ class Session:
     def rediscover(self, trigger: str) -> None:
         prep = prepare(self.spec, self.history())
         g = discover(self.spec, prep=prep)
+        if self.model is not None:
+            g.edges += unexplained_links(self.model, g)
         self.add_revision(g, trigger)
 
     def compute_risk(self) -> float:

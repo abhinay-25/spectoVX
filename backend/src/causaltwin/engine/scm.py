@@ -77,6 +77,7 @@ class StructuralModel:
         self.event_ids = [e.id for e in spec.events]
         self.windows = {e.id: e.effect_window for e in spec.events}
         self.models: dict[str, NodeModel] = {}
+        self.innovations: dict[str, np.ndarray] = {}
         self._controllable = {v.id for v in spec.controllables}
         raw = prep.raw
         self.observed_min = {c: float(raw[c].min()) for c in raw.columns}
@@ -194,6 +195,8 @@ class StructuralModel:
             self.models[node] = NodeModel(node, inputs, mdl, kind, space, round(r2, 4), innov_sd, rho,
                                           round(big_rho, 4), thr)
             self.models[node].resid_tail = resid[-10:]  # type: ignore[attr-defined]
+            # what this equation leaves unexplained, with its own persistence removed (used by engine/hidden.py)
+            self.innovations[node] = resid[1:] - rho * resid[:-1]
         self._exo_noise, self._exo_method, self._exo_rho = {}, {}, {}
         H = self.spec.failure.horizon_steps
         for v in self.spec.exogenous:

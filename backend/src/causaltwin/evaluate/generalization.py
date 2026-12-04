@@ -22,6 +22,7 @@ from joblib import Parallel, delayed
 
 from causaltwin.engine.baseline import fit_baseline
 from causaltwin.engine.discovery import discover
+from causaltwin.engine.hidden import unexplained_links
 from causaltwin.engine.ingest import prepare
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel
@@ -50,6 +51,27 @@ class SystemResult:
     causal_loop_failing: int     # closed loop, 2 attempts: failing minutes in the hour (no action: failing_no_action)
     ml_loop_failing: int
     seconds: float
+    unexplained_flags: int = 0             # engine/hidden.py flags in this system
+    unexplained_truly_related: int = 0     # ...of which the pair is related in the true wiring (path or shared cause)
+
+
+def _truly_related(truth, a: str, b: str) -> bool:
+    """In the true wiring, one causes the other (any path) or they share a cause (observed or hidden)."""
+    parents: dict[str, set[str]] = {}
+    for e in truth.edges:
+        parents.setdefault(e.target, set()).add(e.source)
+
+    def ancestors(n: str) -> set[str]:
+        out, todo = set(), [n]
+        while todo:
+            for p in parents.get(todo.pop(), ()):
+                if p not in out:
+                    out.add(p)
+                    todo.append(p)
+        return out
+
+    aa, ab = ancestors(a), ancestors(b)
+    return a in ab or b in aa or bool(aa & ab)
 
 
 def one(seed: int) -> SystemResult | None:
@@ -63,7 +85,10 @@ def one(seed: int) -> SystemResult | None:
     prep = prepare(sim.spec, sim.history())
     g = discover(sim.spec, prep=prep)
     s = score(g, sim.truth())
-    rec = Recommender(StructuralModel(sim.spec, prep, g).fit(), g).recommend(0.2)
+    model = StructuralModel(sim.spec, prep, g).fit()
+    flags = unexplained_links(model, g)
+    related = sum(_truly_related(sim.truth(), e.source, e.target) for e in flags)
+    rec = Recommender(model, g).recommend(0.2)
     c_lever, c_red = [], 0.0
     if rec.options:
         ch = {k: v[1] for k, v in rec.options[0].changes.items()}
@@ -80,7 +105,7 @@ def one(seed: int) -> SystemResult | None:
     k_m = _ml_loop(sim, now)[0]
     return SystemResult(seed, len(sim.spec.variables), s.precision, s.recall, s.ancestral_precision, base,
                         sorted(good), c_lever, round(c_red, 3), bool(rec.abstain and not rec.options),
-                        m_lever, round(m_red, 3), k_c, k_m, round(time.perf_counter() - t0, 1))
+                        m_lever, round(m_red, 3), k_c, k_m, round(time.perf_counter() - t0, 1), len(flags), related)
 
 
 def summarise(rows: list[SystemResult]) -> dict:
@@ -120,6 +145,9 @@ def summarise(rows: list[SystemResult]) -> dict:
             "causal_mean_reduction": round(float(np.mean([r.causal_reduction for r in unfixable])), 3) if unfixable else None,
             "ml_mean_reduction": round(float(np.mean([r.ml_reduction for r in unfixable])), 3) if unfixable else None,
         },
+        "unexplained_links": {"flags": int(sum(r.unexplained_flags for r in rows)),
+                              "truly_related": int(sum(r.unexplained_truly_related for r in rows)),
+                              "systems_with_a_flag": int(sum(r.unexplained_flags > 0 for r in rows))},
         "mean_seconds_per_system": round(float(np.mean([r.seconds for r in rows])), 1),
     }
 
@@ -155,6 +183,9 @@ def to_markdown(res: dict) -> str:
         (f"Incidents no single lever can fix (n = {u['n']}): the engine abstained on {u['causal_abstained']}; "
         f"mean failing minutes avoided: causal {pc(u['causal_mean_reduction'])}, ML {pc(u['ml_mean_reduction'])}."),
         "",
+        *([] if "unexplained_links" not in s else [
+            (f"Unexplained links flagged: {s['unexplained_links']['flags']} in {s['unexplained_links']['systems_with_a_flag']} "
+             f"systems; {s['unexplained_links']['truly_related']} of them are related in the true wiring."), ""]),
         f"Engine errors (crashes): {s.get('engine_errors', 0)}.",
         "",
         (f"Mean time per system (generate, discover, fit, recommend, verify): {s['mean_seconds_per_system']} s. "

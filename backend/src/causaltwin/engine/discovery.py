@@ -39,7 +39,9 @@ class GraphEdge:
     @property
     def id(self) -> str:
         base = f"{self.source}__{self.target}__{self.lag}"
-        return base + "__corr" if self.kind == "correlation_only" else base
+        if self.kind == "correlation_only":
+            return base + "__corr"
+        return base + "__hidden" if self.kind == "hidden_confounder" else base
 
 
 @dataclass

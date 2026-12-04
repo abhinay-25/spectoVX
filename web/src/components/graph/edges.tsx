@@ -125,12 +125,14 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
           opacity: d.dim ? 0.15 : weak ? 0.55 : 1, transition: 'opacity 160ms',
         }} />
       {d.pulse && <PulseOverlay path={path} pulse={d.pulse} />}
-      {d.showLabel && d.kind !== 'hidden_confounder' && (
+      {d.showLabel && (
         <EdgeLabelRenderer>
           <div className="nodrag nopan num pointer-events-none absolute border border-rule bg-sheet px-1 text-[11px] leading-4"
             style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)`,
-              color: d.kind === 'correlation_only' ? 'var(--color-ink-2)' : 'var(--color-ink)' }}>
-            {d.kind === 'correlation_only' ? `r ${d.strength.toFixed(2)}, not a cause` : `${stepsAsTime(d.lag, d.timeStep)}, ${how}`}
+              color: d.kind === 'correlation_only' || d.kind === 'hidden_confounder' ? 'var(--color-ink-2)' : 'var(--color-ink)' }}>
+            {d.kind === 'correlation_only' ? `r ${d.strength.toFixed(2)}, not a cause`
+              : d.kind === 'hidden_confounder' ? `r ${d.strength.toFixed(2)}, unexplained`
+              : `${stepsAsTime(d.lag, d.timeStep)}, ${how}`}
           </div>
         </EdgeLabelRenderer>
       )}

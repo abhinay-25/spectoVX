@@ -44,8 +44,8 @@ function Legend({ kinds }: { kinds: Set<string> }) {
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2">
       {item(line('var(--color-cause)'), 'Causes')}
       {item(line('var(--color-corr)', '4 3'), 'Only correlated')}
-      {kinds.has('undirected') && item(line('var(--color-ink-2)'), 'Linked, direction unknown')}
-      {kinds.has('hidden_confounder') && item(line('var(--color-ink-2)', '1 3'), 'Shared hidden cause')}
+      {kinds.has('undirected') && item(line('var(--color-ink-2)'), 'Linked, direction unknown (or a shared hidden cause)')}
+      {kinds.has('hidden_confounder') && item(line('var(--color-ink-2)', '1 3'), 'Unexplained link: hidden cause or missed link')}
       {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="var(--color-sheet)" stroke="var(--color-ink)" /><line x1={1} x2={13} y1={7} y2={7} stroke="var(--color-ink)" /></svg>, 'You can change it')}
       {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="none" stroke="var(--color-ink)" /><circle cx={7} cy={7} r={4} fill="none" stroke="var(--color-ink)" /></svg>, 'Outside your control')}
     </div>
@@ -170,7 +170,7 @@ function Sheet() {
           emphasis: onPath && acting.has(e.source) ? 'act' : onPath ? 'path' : null,
           pulse: schedule.pulses.get(e.id),
           showLabel: onPath || (!focus && e.id === topCorr)
-            || (!!focus && e.kind === 'correlation_only' && (e.source === selectedNode || e.target === selectedNode)),
+            || (!!focus && (e.kind === 'correlation_only' || e.kind === 'hidden_confounder') && (e.source === selectedNode || e.target === selectedNode)),
           points: layout.routes.get(e.id),
           timeStep: spec.data?.time_step,
         }
