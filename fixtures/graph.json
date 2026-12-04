@@ -2,7 +2,7 @@
   "_fixture": true,
   "system_id": "cloud_checkout",
   "rev": 1,
-  "created_at": "2026-12-04T06:26:40+00:00",
+  "created_at": "2026-12-04T08:38:51+00:00",
   "data_window": {
     "start": "2026-12-01 19:50:00",
     "end": "2026-12-08 19:49:00",
@@ -556,6 +556,19 @@
       "p_value": null,
       "alt_lags": [],
       "origin": "definition"
+    },
+    {
+      "id": "web_cpu_pct__db_latency_ms__0__hidden",
+      "source": "web_cpu_pct",
+      "target": "db_latency_ms",
+      "lag": 0,
+      "kind": "hidden_confounder",
+      "strength": 0.039,
+      "stability": 0.0,
+      "n_boot": 0,
+      "p_value": 0.000722878888937462,
+      "alt_lags": [],
+      "origin": "discovered"
     }
   ],
   "overall_stability": 0.879,

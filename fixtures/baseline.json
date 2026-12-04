@@ -43,7 +43,7 @@
     }
   ],
   "naive_fix": {
-    "id": "naive-5de2a4",
+    "id": "naive-3d5a09",
     "changes": {
       "web_replicas": {
         "from": 23.0,
@@ -58,7 +58,8 @@
     "path_edge_ids": [
       "web_replicas__payment_latency_ms__0__corr"
     ],
-    "explanation": "Top controllable feature by SHAP. Higher values go with higher predicted risk, so the model's reading is to lower it."
+    "explanation": "Top controllable feature by SHAP. Higher values go with higher predicted risk, so the model's reading is to lower it.",
+    "refutation": null
   },
   "model_auc": 0.8615
 }

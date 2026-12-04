@@ -22,7 +22,7 @@
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.958,
       "abstain_rate": 0.0,
-      "mean_time_to_recommendation_s": 8.57
+      "mean_time_to_recommendation_s": 9.36
     },
     "baseline": {
       "prevented_rate": 1.0,
@@ -88,7 +88,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 6.16,
+      "causal_time_s": 6.99,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -152,7 +152,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 6.89,
+      "causal_time_s": 7.5,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -226,7 +226,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.97,
+      "causal_time_s": 11.72,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -300,7 +300,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.58,
+      "causal_time_s": 10.35,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -370,12 +370,12 @@
             "spindle_speed_rpm": 7000.0
           },
           "predicted_risk": 0.175,
-          "abstain_flag": false,
+          "abstain_flag": true,
           "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 7.67,
+      "causal_time_s": 10.38,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm"
@@ -410,7 +410,7 @@
             "spindle_speed_rpm": 7000.0
           },
           "predicted_risk": 0.175,
-          "abstain_flag": false,
+          "abstain_flag": true,
           "minutes_after_page": 0
         },
         {
@@ -451,7 +451,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.76,
+      "causal_time_s": 8.39,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -510,7 +510,6 @@
       ],
       "causal_failing": 1,
       "causal_levers": [
-        "feed_rate",
         "spindle_speed_rpm"
       ],
       "causal_changes": [
@@ -526,7 +525,7 @@
         {
           "attempt": 2,
           "changes": {
-            "feed_rate": 0.06944580078125001
+            "spindle_speed_rpm": 4345.0
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
@@ -534,7 +533,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.09,
+      "causal_time_s": 11.04,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -557,7 +556,6 @@
       ],
       "causal_monitor_failing": 1,
       "causal_monitor_levers": [
-        "feed_rate",
         "spindle_speed_rpm"
       ],
       "causal_monitor_changes": [
@@ -573,7 +571,7 @@
         {
           "attempt": 2,
           "changes": {
-            "feed_rate": 0.06944580078125001
+            "spindle_speed_rpm": 4345.0
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
@@ -618,7 +616,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.22,
+      "causal_time_s": 9.88,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -702,7 +700,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.28,
+      "causal_time_s": 8.53,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -776,7 +774,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.96,
+      "causal_time_s": 9.03,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -849,7 +847,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.8,
+      "causal_time_s": 10.06,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -922,7 +920,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.73,
+      "causal_time_s": 12.87,
       "ml_failing": 2,
       "ml_levers": [
         "coolant_flow_lpm"
@@ -963,7 +961,7 @@
             "spindle_speed_rpm": 6233.0
           },
           "predicted_risk": 0.1,
-          "abstain_flag": false,
+          "abstain_flag": true,
           "minutes_after_page": 8
         }
       ],
@@ -995,7 +993,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.47,
+      "causal_time_s": 10.68,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm"
@@ -1069,7 +1067,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 7.96,
+      "causal_time_s": 8.76,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1142,7 +1140,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.54,
+      "causal_time_s": 8.47,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1208,7 +1206,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.69,
+      "causal_time_s": 9.56,
       "ml_failing": 1,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1285,7 +1283,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.81,
+      "causal_time_s": 9.71,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1345,12 +1343,12 @@
             "spindle_speed_rpm": 7750.0
           },
           "predicted_risk": 0.1,
-          "abstain_flag": false,
+          "abstain_flag": true,
           "minutes_after_page": 0
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.82,
+      "causal_time_s": 9.32,
       "ml_failing": 0,
       "ml_levers": [
         "feed_rate",
@@ -1383,7 +1381,7 @@
             "spindle_speed_rpm": 7750.0
           },
           "predicted_risk": 0.1,
-          "abstain_flag": false,
+          "abstain_flag": true,
           "minutes_after_page": 0
         },
         {
@@ -1392,7 +1390,7 @@
             "spindle_speed_rpm": 7625.0
           },
           "predicted_risk": 0.1,
-          "abstain_flag": false,
+          "abstain_flag": true,
           "minutes_after_page": 16
         }
       ],
@@ -1424,7 +1422,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 5.96,
+      "causal_time_s": 6.04,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1498,7 +1496,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.95,
+      "causal_time_s": 12.58,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1572,7 +1570,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 6.49,
+      "causal_time_s": 6.6,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1636,7 +1634,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.87,
+      "causal_time_s": 11.34,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1678,7 +1676,7 @@
             "spindle_speed_rpm": 6590.0
           },
           "predicted_risk": 0.1,
-          "abstain_flag": false,
+          "abstain_flag": true,
           "minutes_after_page": 20
         }
       ],
@@ -1698,7 +1696,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 6.3,
+      "causal_time_s": 6.99,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1772,7 +1770,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 7.73,
+      "causal_time_s": 7.94,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1821,7 +1819,7 @@
     }
   ],
   "runtime_s": {
-    "graph": 3.6,
-    "total": 690.8
+    "graph": 4.0,
+    "total": 729.6
   }
 }

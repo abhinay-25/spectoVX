@@ -1,10 +1,10 @@
 {
   "_fixture": true,
-  "id": "rec-3ba84ed3",
+  "id": "rec-70af54f4",
   "target_risk": 0.2,
   "options": [
     {
-      "id": "opt-a0187e",
+      "id": "opt-5e649d",
       "changes": {
         "payment_replicas": {
           "from": 5.0,
@@ -21,7 +21,19 @@
         "payment_latency_ms__p99_latency_ms__0",
         "p99_latency_ms__failure__0"
       ],
-      "explanation": "payment replicas \u2192 payment latency (1 min, from your knowledge) \u2192 p99 latency (0 min, 20/20) \u2192 failure"
+      "explanation": "payment replicas \u2192 payment latency (1 min, from your knowledge) \u2192 p99 latency (0 min, 20/20) \u2192 failure",
+      "refutation": {
+        "checked": true,
+        "passed": true,
+        "note": "This fix relies on a link from your knowledge; the data alone do not confirm it. The effect is not stable across the history: on one half it is only 1% of the full estimate.",
+        "knowledge_link": true,
+        "effect": 4.819,
+        "placebo_effect": -4.5829,
+        "half_effects": [
+          4.1314,
+          0.0685
+        ]
+      }
     }
   ],
   "abstain": false,
@@ -44,5 +56,5 @@
     }
   ],
   "escalated": [],
-  "time_taken_s": 4.6
+  "time_taken_s": 5.41
 }

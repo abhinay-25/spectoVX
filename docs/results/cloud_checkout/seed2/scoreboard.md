@@ -7,7 +7,7 @@
 | Wrong lever (when it acted on a fixable incident) | 0% | 46% |
 | Acted at all | 92% | 100% |
 | Abstained (handed back to humans) | 0% | — |
-| Time to first recommendation | 14.47 s | — |
+| Time to first recommendation | 17.14 s | — |
 
 Monitoring protocol (each method consulted every 4 min for 40 min, at most 2 changes; the ML baseline proposes a fix whenever asked, so its row is the same as above): causal engine prevented 25%, avoided 52% of failing minutes, wrong lever 9%.
 
@@ -18,4 +18,4 @@ Monitoring protocol (each method consulted every 4 min for 40 min, at most 2 cha
 | payment_provider_slowdown | 1 | 1 | 0 | 0 | 1 |
 | traffic_surge | 5 | 4 | 0 | 0 | 0 |
 
-Runtime: 407.2 s. Command: `uv run python -m causaltwin.evaluate.scoreboard --n 24 --seed 2`
+Runtime: 478.5 s. Command: `uv run python -m causaltwin.evaluate.scoreboard --n 24 --seed 2`
