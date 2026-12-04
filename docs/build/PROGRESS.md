@@ -42,7 +42,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | C | Second baseline | audit | done | engine/granger.py in scoreboard and generalisation |
 | D | Fuzz, concurrency, soak, big upload | audit | done | tests/api/test_fuzz.py; scripts/stress.py; LRU eviction + UI recovery |
 | D+ | Event log + mixed sampling rates | audit | done | api/heterogeneous.py; Your data second file |
-| E | Final rerun, README, fixtures, republish | audit | in progress | scripts/run_final_results.sh on engine 658b0f2 |
+| E | Final rerun, README, fixtures, republish | audit | done | all results on 74a2a52; fixtures re-recorded; recorded page republished (version 1796402353-86d3) |
 
 Status values: todo, in progress, done, blocked (say why), cut (say why).
 
