@@ -1,0 +1,4252 @@
+{
+  "source": "SMD, github.com/NetManAIOps/OmniAnomaly (MIT)",
+  "rows": 8000,
+  "window": 10,
+  "z": 3.0,
+  "machines": [
+    {
+      "machine": "machine-1-1",
+      "metrics_used": 30,
+      "metrics_constant": 8,
+      "history_minutes": 8000,
+      "graph_seconds": 112.9,
+      "causal_links": 30,
+      "incidents": [
+        {
+          "start": 15849,
+          "minutes": 519,
+          "labelled": [
+            "m01",
+            "m09",
+            "m10",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m01",
+            "m23",
+            "m30"
+          ],
+          "naive_top3": [
+            "m01",
+            "m23",
+            "m30"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 16963,
+          "minutes": 554,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m14",
+            "m15",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m33",
+            "m34",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 7,
+          "causal_top3": [
+            "m10",
+            "m09",
+            "m01"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 18071,
+          "minutes": 457,
+          "labelled": [
+            "m01",
+            "m02",
+            "m09",
+            "m10",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 6,
+          "causal_top3": [
+            "m01",
+            "m09",
+            "m30"
+          ],
+          "naive_top3": [
+            "m01",
+            "m09",
+            "m30"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 19367,
+          "minutes": 721,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m14",
+            "m15",
+            "m16",
+            "m25",
+            "m28"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m30",
+            "m09",
+            "m01"
+          ],
+          "naive_top3": [
+            "m30",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 20786,
+          "minutes": 409,
+          "labelled": [
+            "m01",
+            "m09",
+            "m10",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 7,
+          "causal_top3": [
+            "m30",
+            "m01",
+            "m09"
+          ],
+          "naive_top3": [
+            "m30",
+            "m01",
+            "m09"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 24679,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m09",
+            "m30",
+            "m23"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m30"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 26114,
+          "minutes": 2,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m30",
+            "m09",
+            "m01"
+          ],
+          "naive_top3": [
+            "m30",
+            "m09",
+            "m01"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 27554,
+          "minutes": 2,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m30",
+            "m09",
+            "m23"
+          ],
+          "naive_top3": [
+            "m30",
+            "m09",
+            "m23"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-1-3",
+      "metrics_used": 34,
+      "metrics_constant": 4,
+      "history_minutes": 8000,
+      "graph_seconds": 954.9,
+      "causal_links": 59,
+      "incidents": [
+        {
+          "start": 392,
+          "minutes": 24,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m16",
+            "m12",
+            "m02"
+          ],
+          "naive_top3": [
+            "m09",
+            "m16",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 1257,
+          "minutes": 11,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m16",
+            "m12",
+            "m09"
+          ],
+          "naive_top3": [
+            "m09",
+            "m16",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 4872,
+          "minutes": 3,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m16",
+            "m12",
+            "m09"
+          ],
+          "naive_top3": [
+            "m09",
+            "m16",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 5613,
+          "minutes": 48,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m16",
+            "m12",
+            "m09"
+          ],
+          "naive_top3": [
+            "m09",
+            "m16",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 11310,
+          "minutes": 207,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 6,
+          "causal_top3": [
+            "m16",
+            "m12",
+            "m02"
+          ],
+          "naive_top3": [
+            "m09",
+            "m15",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 13350,
+          "minutes": 30,
+          "labelled": [
+            "m01",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 6,
+          "causal_top3": [
+            "m02",
+            "m06",
+            "m01"
+          ],
+          "naive_top3": [
+            "m02",
+            "m06",
+            "m01"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 13871,
+          "minutes": 44,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m16",
+            "m12",
+            "m15"
+          ],
+          "naive_top3": [
+            "m15",
+            "m09",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 16220,
+          "minutes": 61,
+          "labelled": [
+            "m01",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28"
+          ],
+          "n_abnormal": 1,
+          "causal_top3": [
+            "m06"
+          ],
+          "naive_top3": [
+            "m06",
+            "m16",
+            "m34"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 17016,
+          "minutes": 225,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 1,
+          "causal_top3": [
+            "m06"
+          ],
+          "naive_top3": [
+            "m06",
+            "m30",
+            "m34"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 17660,
+          "minutes": 56,
+          "labelled": [
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m30",
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 6,
+          "causal_top3": [
+            "m30",
+            "m33",
+            "m15"
+          ],
+          "naive_top3": [
+            "m34",
+            "m30",
+            "m33"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 22923,
+          "minutes": 96,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m05",
+            "m06",
+            "m07",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m14",
+            "m15",
+            "m16",
+            "m17",
+            "m18",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m29",
+            "m30",
+            "m31",
+            "m32",
+            "m33",
+            "m34",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m16",
+            "m34",
+            "m06"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-1-6",
+      "metrics_used": 33,
+      "metrics_constant": 5,
+      "history_minutes": 8000,
+      "graph_seconds": 268.2,
+      "causal_links": 39,
+      "incidents": [
+        {
+          "start": 246,
+          "minutes": 6,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 653,
+          "minutes": 5,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m15",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m26",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 7,
+          "causal_top3": [
+            "m10",
+            "m26",
+            "m15"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 2092,
+          "minutes": 8,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m15",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m26",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 10,
+          "causal_top3": [
+            "m15",
+            "m26",
+            "m12"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 2884,
+          "minutes": 4,
+          "labelled": [
+            "m06"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m10",
+            "m02",
+            "m24"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 3534,
+          "minutes": 5,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m15",
+            "m19",
+            "m20",
+            "m21",
+            "m22"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m10",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m26"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 4647,
+          "minutes": 398,
+          "labelled": [
+            "m05",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m17",
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 7,
+          "causal_top3": [
+            "m33",
+            "m09",
+            "m16"
+          ],
+          "naive_top3": [
+            "m33",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 5167,
+          "minutes": 5,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m18"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m26",
+            "m16",
+            "m18"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 5708,
+          "minutes": 5,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m25"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 5873,
+          "minutes": 12,
+          "labelled": [
+            "m02",
+            "m03",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m28",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 13,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m11"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 6022,
+          "minutes": 5,
+          "labelled": [
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 12,
+          "causal_top3": [
+            "m33",
+            "m16",
+            "m26"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m33"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 6412,
+          "minutes": 7,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m15",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 12,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m03"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 7851,
+          "minutes": 5,
+          "labelled": [
+            "m01",
+            "m02",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 10,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m25"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 9291,
+          "minutes": 7,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 13,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m11"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 10731,
+          "minutes": 5,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 12,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m11"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 11467,
+          "minutes": 4,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 16,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m06"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 12171,
+          "minutes": 5,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 12,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m11"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 13069,
+          "minutes": 4,
+          "labelled": [
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 17,
+          "causal_top3": [
+            "m33",
+            "m16",
+            "m26"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m33"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 13277,
+          "minutes": 3,
+          "labelled": [
+            "m17"
+          ],
+          "n_abnormal": 11,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m09",
+            "m16",
+            "m10"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 13613,
+          "minutes": 6,
+          "labelled": [
+            "m01",
+            "m02",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m30"
+          ],
+          "n_abnormal": 11,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 14603,
+          "minutes": 4,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m32"
+          ],
+          "n_abnormal": 14,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 15052,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13"
+          ],
+          "n_abnormal": 11,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 15397,
+          "minutes": 4,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 15802,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13"
+          ],
+          "n_abnormal": 14,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 16491,
+          "minutes": 8,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m15"
+          ],
+          "n_abnormal": 14,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 16718,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 16972,
+          "minutes": 4,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m15"
+          ],
+          "n_abnormal": 12,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 17931,
+          "minutes": 8,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m15",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 16,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 18600,
+          "minutes": 3161,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m14",
+            "m15",
+            "m16",
+            "m23",
+            "m25",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 17,
+          "causal_top3": [
+            "m16",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 22252,
+          "minutes": 8,
+          "labelled": [
+            "m09",
+            "m13",
+            "m15"
+          ],
+          "n_abnormal": 10,
+          "causal_top3": [
+            "m10",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 22417,
+          "minutes": 3,
+          "labelled": [
+            "m11",
+            "m13"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m10",
+            "m26",
+            "m05"
+          ],
+          "naive_top3": [
+            "m10",
+            "m26",
+            "m05"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        }
+      ]
+    },
+    {
+      "machine": "machine-1-8",
+      "metrics_used": 30,
+      "metrics_constant": 8,
+      "history_minutes": 8000,
+      "graph_seconds": 196.7,
+      "causal_links": 40,
+      "incidents": [
+        {
+          "start": 710,
+          "minutes": 371,
+          "labelled": [
+            "m01",
+            "m09",
+            "m10"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m24",
+            "m26",
+            "m04"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 2105,
+          "minutes": 66,
+          "labelled": [
+            "m01",
+            "m09",
+            "m10",
+            "m11",
+            "m12"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m10",
+            "m12",
+            "m15"
+          ],
+          "naive_top3": [
+            "m10",
+            "m12",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 2725,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m10",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m10",
+            "m09"
+          ],
+          "naive_top3": [
+            "m09",
+            "m10",
+            "m04"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 3068,
+          "minutes": 3,
+          "labelled": [
+            "m07",
+            "m09",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m02",
+            "m23",
+            "m04"
+          ],
+          "naive_top3": [
+            "m09",
+            "m16",
+            "m03"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 3594,
+          "minutes": 4,
+          "labelled": [
+            "m07",
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m15",
+            "m12",
+            "m09"
+          ],
+          "naive_top3": [
+            "m09",
+            "m15",
+            "m12"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 4589,
+          "minutes": 10,
+          "labelled": [
+            "m06",
+            "m07",
+            "m11",
+            "m16"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m16",
+            "m11"
+          ],
+          "naive_top3": [
+            "m16",
+            "m11",
+            "m15"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 7100,
+          "minutes": 4,
+          "labelled": [
+            "m06",
+            "m07",
+            "m11",
+            "m16"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m15",
+            "m16",
+            "m11"
+          ],
+          "naive_top3": [
+            "m16",
+            "m11",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 7474,
+          "minutes": 3,
+          "labelled": [
+            "m06",
+            "m07",
+            "m11",
+            "m16"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m15",
+            "m16",
+            "m11"
+          ],
+          "naive_top3": [
+            "m16",
+            "m15",
+            "m11"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 8317,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m15"
+          ],
+          "n_abnormal": 1,
+          "causal_top3": [
+            "m15"
+          ],
+          "naive_top3": [
+            "m15",
+            "m09",
+            "m14"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 8657,
+          "minutes": 3,
+          "labelled": [
+            "m10",
+            "m11",
+            "m13",
+            "m16"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m15",
+            "m12",
+            "m16"
+          ],
+          "naive_top3": [
+            "m15",
+            "m12",
+            "m09"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 8912,
+          "minutes": 4,
+          "labelled": [
+            "m10",
+            "m11",
+            "m15"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m15",
+            "m10",
+            "m16"
+          ],
+          "naive_top3": [
+            "m15",
+            "m09",
+            "m10"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 9075,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m14"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m15",
+            "m16",
+            "m09"
+          ],
+          "naive_top3": [
+            "m15",
+            "m09",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 12800,
+          "minutes": 16,
+          "labelled": [
+            "m09",
+            "m14"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m15",
+            "m04",
+            "m02"
+          ],
+          "naive_top3": [
+            "m15",
+            "m09",
+            "m04"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 15640,
+          "minutes": 116,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m11",
+            "m14",
+            "m16"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m15",
+            "m04",
+            "m23"
+          ],
+          "naive_top3": [
+            "m16",
+            "m15",
+            "m04"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 17117,
+          "minutes": 4,
+          "labelled": [
+            "m06",
+            "m07",
+            "m11",
+            "m16"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m15",
+            "m23",
+            "m16"
+          ],
+          "naive_top3": [
+            "m16",
+            "m15",
+            "m11"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 17168,
+          "minutes": 4,
+          "labelled": [
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m15",
+            "m23",
+            "m16"
+          ],
+          "naive_top3": [
+            "m15",
+            "m23",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 18600,
+          "minutes": 83,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m11",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m30",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m23",
+            "m15",
+            "m02"
+          ],
+          "naive_top3": [
+            "m23",
+            "m15",
+            "m11"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 19579,
+          "minutes": 4,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m11",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m15",
+            "m12",
+            "m16"
+          ],
+          "naive_top3": [
+            "m15",
+            "m12",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 18890,
+          "minutes": 56,
+          "labelled": [
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m23",
+            "m15",
+            "m11"
+          ],
+          "naive_top3": [
+            "m23",
+            "m11",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 22899,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m15",
+            "m23",
+            "m09"
+          ],
+          "naive_top3": [
+            "m15",
+            "m23",
+            "m09"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-2-1",
+      "metrics_used": 33,
+      "metrics_constant": 5,
+      "history_minutes": 8000,
+      "graph_seconds": 85.2,
+      "causal_links": 39,
+      "incidents": [
+        {
+          "start": 6506,
+          "minutes": 22,
+          "labelled": [
+            "m23",
+            "m25",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 1,
+          "causal_top3": [
+            "m15"
+          ],
+          "naive_top3": [
+            "m15",
+            "m16",
+            "m14"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 7907,
+          "minutes": 54,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m32"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m32",
+            "m07",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 9340,
+          "minutes": 46,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m32",
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m05",
+            "m15"
+          ],
+          "naive_top3": [
+            "m05",
+            "m15",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 9779,
+          "minutes": 26,
+          "labelled": [
+            "m05",
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m33",
+            "m15",
+            "m34"
+          ],
+          "naive_top3": [
+            "m34",
+            "m33",
+            "m15"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 12173,
+          "minutes": 8,
+          "labelled": [
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m28"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m05",
+            "m15",
+            "m16"
+          ],
+          "naive_top3": [
+            "m05",
+            "m15",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 16136,
+          "minutes": 452,
+          "labelled": [
+            "m09",
+            "m10",
+            "m24",
+            "m26"
+          ],
+          "n_abnormal": 6,
+          "causal_top3": [
+            "m26",
+            "m15",
+            "m19"
+          ],
+          "naive_top3": [
+            "m26",
+            "m24",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 17365,
+          "minutes": 17,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m09",
+            "m14",
+            "m15",
+            "m16",
+            "m18",
+            "m24",
+            "m26"
+          ],
+          "n_abnormal": 14,
+          "causal_top3": [
+            "m18",
+            "m02",
+            "m26"
+          ],
+          "naive_top3": [
+            "m18",
+            "m02",
+            "m14"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 17995,
+          "minutes": 33,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m15"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m19",
+            "m22",
+            "m21"
+          ],
+          "naive_top3": [
+            "m19",
+            "m21",
+            "m20"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 18575,
+          "minutes": 75,
+          "labelled": [
+            "m01",
+            "m19",
+            "m20",
+            "m21",
+            "m22"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m05",
+            "m26",
+            "m19"
+          ],
+          "naive_top3": [
+            "m05",
+            "m26",
+            "m24"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 20020,
+          "minutes": 16,
+          "labelled": [
+            "m01",
+            "m06",
+            "m07"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m18",
+            "m15",
+            "m02"
+          ],
+          "naive_top3": [
+            "m18",
+            "m15",
+            "m02"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 20891,
+          "minutes": 21,
+          "labelled": [
+            "m10",
+            "m13"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m06",
+            "m07",
+            "m32"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 20340,
+          "minutes": 12,
+          "labelled": [
+            "m09",
+            "m10",
+            "m11",
+            "m13",
+            "m32"
+          ],
+          "n_abnormal": 6,
+          "causal_top3": [
+            "m15",
+            "m26",
+            "m02"
+          ],
+          "naive_top3": [
+            "m15",
+            "m26",
+            "m02"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 22907,
+          "minutes": 388,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m05",
+            "m06",
+            "m07",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m14",
+            "m16",
+            "m17",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m02",
+            "m26",
+            "m16"
+          ],
+          "naive_top3": [
+            "m02",
+            "m26",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-2-3",
+      "metrics_used": 29,
+      "metrics_constant": 9,
+      "history_minutes": 8000,
+      "graph_seconds": 90.3,
+      "causal_links": 27,
+      "incidents": [
+        {
+          "start": 857,
+          "minutes": 3,
+          "labelled": [
+            "m12",
+            "m13"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m13",
+            "m10"
+          ],
+          "naive_top3": [
+            "m13",
+            "m10",
+            "m12"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 5739,
+          "minutes": 6,
+          "labelled": [
+            "m09",
+            "m10",
+            "m13"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m13",
+            "m07",
+            "m09"
+          ],
+          "naive_top3": [
+            "m10",
+            "m13",
+            "m07"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 6008,
+          "minutes": 4,
+          "labelled": [
+            "m09",
+            "m10",
+            "m13"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m13",
+            "m07",
+            "m09"
+          ],
+          "naive_top3": [
+            "m10",
+            "m13",
+            "m07"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 7910,
+          "minutes": 100,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m19",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 8,
+          "causal_top3": [
+            "m11",
+            "m02",
+            "m01"
+          ],
+          "naive_top3": [
+            "m07",
+            "m16",
+            "m11"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 10953,
+          "minutes": 4,
+          "labelled": [
+            "m09",
+            "m12",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m15",
+            "m13",
+            "m07"
+          ],
+          "naive_top3": [
+            "m15",
+            "m13",
+            "m10"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 12200,
+          "minutes": 26,
+          "labelled": [
+            "m01",
+            "m06",
+            "m07",
+            "m11",
+            "m16",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m25",
+            "m28",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 11,
+          "causal_top3": [
+            "m07",
+            "m11",
+            "m01"
+          ],
+          "naive_top3": [
+            "m07",
+            "m32",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 15070,
+          "minutes": 81,
+          "labelled": [
+            "m01",
+            "m06",
+            "m07",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m25",
+            "m28",
+            "m31",
+            "m32"
+          ],
+          "n_abnormal": 16,
+          "causal_top3": [
+            "m02",
+            "m01",
+            "m23"
+          ],
+          "naive_top3": [
+            "m02",
+            "m01",
+            "m23"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 19375,
+          "minutes": 41,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m31",
+            "m32",
+            "m33",
+            "m34",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 15,
+          "causal_top3": [
+            "m07",
+            "m02",
+            "m23"
+          ],
+          "naive_top3": [
+            "m07",
+            "m32",
+            "m02"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 19545,
+          "minutes": 8,
+          "labelled": [
+            "m12"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m07",
+            "m15",
+            "m13"
+          ],
+          "naive_top3": [
+            "m07",
+            "m15",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        }
+      ]
+    },
+    {
+      "machine": "machine-2-5",
+      "metrics_used": 30,
+      "metrics_constant": 8,
+      "history_minutes": 8000,
+      "graph_seconds": 83.9,
+      "causal_links": 31,
+      "incidents": [
+        {
+          "start": 2585,
+          "minutes": 3,
+          "labelled": [
+            "m10",
+            "m13"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m10",
+            "m13",
+            "m09"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 4978,
+          "minutes": 5,
+          "labelled": [
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m15"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 5100,
+          "minutes": 291,
+          "labelled": [
+            "m01",
+            "m09",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m24",
+            "m26",
+            "m07"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 6023,
+          "minutes": 3,
+          "labelled": [
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 1,
+          "causal_top3": [
+            "m34"
+          ],
+          "naive_top3": [
+            "m34",
+            "m30",
+            "m26"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 6417,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m09"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 7255,
+          "minutes": 3,
+          "labelled": [
+            "m10",
+            "m13"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m10",
+            "m13",
+            "m14"
+          ],
+          "naive_top3": [
+            "m10",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 7857,
+          "minutes": 3,
+          "labelled": [
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m30"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 9297,
+          "minutes": 3,
+          "labelled": [
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m30"
+          ],
+          "naive_top3": [
+            "m14",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 10737,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m30"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 12094,
+          "minutes": 26,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m24",
+            "m26"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m30",
+            "m02",
+            "m03"
+          ],
+          "naive_top3": [
+            "m02",
+            "m03",
+            "m04"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 12176,
+          "minutes": 7,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m30"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 13616,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m30"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 15056,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m09"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 16524,
+          "minutes": 25,
+          "labelled": [
+            "m01",
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m15"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 17960,
+          "minutes": 371,
+          "labelled": [
+            "m01",
+            "m09",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m14",
+            "m15",
+            "m13"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m15"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 18592,
+          "minutes": 109,
+          "labelled": [
+            "m01",
+            "m11",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m31"
+          ],
+          "n_abnormal": 11,
+          "causal_top3": [
+            "m21",
+            "m28",
+            "m32"
+          ],
+          "naive_top3": [
+            "m16",
+            "m11",
+            "m19"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 18880,
+          "minutes": 71,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m11",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m25",
+            "m26",
+            "m28",
+            "m31",
+            "m32",
+            "m34",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 14,
+          "causal_top3": [
+            "m21",
+            "m28",
+            "m20"
+          ],
+          "naive_top3": [
+            "m11",
+            "m16",
+            "m19"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 19405,
+          "minutes": 8,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m15"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 20846,
+          "minutes": 8,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m15"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 22283,
+          "minutes": 11,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m14",
+            "m13",
+            "m15"
+          ],
+          "naive_top3": [
+            "m09",
+            "m14",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 23120,
+          "minutes": 21,
+          "labelled": [
+            "m01",
+            "m23",
+            "m25"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m02",
+            "m03",
+            "m01"
+          ],
+          "naive_top3": [
+            "m02",
+            "m03",
+            "m01"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-2-8",
+      "metrics_used": 31,
+      "metrics_constant": 7,
+      "history_minutes": 8000,
+      "graph_seconds": 422.8,
+      "causal_links": 27,
+      "incidents": [
+        {
+          "start": 17580,
+          "minutes": 161,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m05",
+            "m06",
+            "m07",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m13",
+            "m14",
+            "m15",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m33",
+            "m34",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 26,
+          "causal_top3": [
+            "m23",
+            "m07",
+            "m30"
+          ],
+          "naive_top3": [
+            "m23",
+            "m32",
+            "m25"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-3-2",
+      "metrics_used": 32,
+      "metrics_constant": 6,
+      "history_minutes": 8000,
+      "graph_seconds": 661.8,
+      "causal_links": 46,
+      "incidents": [
+        {
+          "start": 135,
+          "minutes": 26,
+          "labelled": [
+            "m10",
+            "m12",
+            "m13",
+            "m36"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m24",
+            "m15",
+            "m07"
+          ],
+          "naive_top3": [
+            "m26",
+            "m24",
+            "m09"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 3080,
+          "minutes": 837,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m17"
+          ],
+          "n_abnormal": 7,
+          "causal_top3": [
+            "m24",
+            "m14",
+            "m15"
+          ],
+          "naive_top3": [
+            "m09",
+            "m26",
+            "m24"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 9139,
+          "minutes": 5,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m18"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m15",
+            "m18",
+            "m14"
+          ],
+          "naive_top3": [
+            "m09",
+            "m15",
+            "m18"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 9199,
+          "minutes": 5,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m14",
+            "m15",
+            "m09"
+          ],
+          "naive_top3": [
+            "m14",
+            "m09",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 15577,
+          "minutes": 5,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m26",
+            "m24",
+            "m35"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 11900,
+          "minutes": 123,
+          "labelled": [
+            "m09",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m14",
+            "m09",
+            "m16"
+          ],
+          "naive_top3": [
+            "m14",
+            "m09",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 15644,
+          "minutes": 95,
+          "labelled": [
+            "m12",
+            "m14",
+            "m15",
+            "m32"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m15",
+            "m09",
+            "m12"
+          ],
+          "naive_top3": [
+            "m15",
+            "m09",
+            "m12"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 20717,
+          "minutes": 6,
+          "labelled": [
+            "m10",
+            "m11"
+          ],
+          "n_abnormal": 10,
+          "causal_top3": [
+            "m15",
+            "m11",
+            "m02"
+          ],
+          "naive_top3": [
+            "m09",
+            "m15",
+            "m11"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 23059,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m13",
+            "m16"
+          ],
+          "n_abnormal": 9,
+          "causal_top3": [
+            "m04",
+            "m02",
+            "m15"
+          ],
+          "naive_top3": [
+            "m09",
+            "m04",
+            "m03"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-3-5",
+      "metrics_used": 28,
+      "metrics_constant": 10,
+      "history_minutes": 8000,
+      "graph_seconds": 127.0,
+      "causal_links": 33,
+      "incidents": [
+        {
+          "start": 1288,
+          "minutes": 151,
+          "labelled": [
+            "m11",
+            "m12",
+            "m13",
+            "m15",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m28",
+            "m31"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m26",
+            "m24"
+          ],
+          "naive_top3": [
+            "m26",
+            "m24",
+            "m10"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 8975,
+          "minutes": 4,
+          "labelled": [
+            "m17"
+          ],
+          "n_abnormal": 15,
+          "causal_top3": [
+            "m17",
+            "m11",
+            "m13"
+          ],
+          "naive_top3": [
+            "m17",
+            "m11",
+            "m10"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 15953,
+          "minutes": 104,
+          "labelled": [
+            "m06",
+            "m07",
+            "m23",
+            "m24",
+            "m25",
+            "m26"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m26",
+            "m14",
+            "m24"
+          ],
+          "naive_top3": [
+            "m24",
+            "m26",
+            "m14"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 16163,
+          "minutes": 145,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m12",
+            "m13",
+            "m14",
+            "m17",
+            "m18",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m28",
+            "m31"
+          ],
+          "n_abnormal": 19,
+          "causal_top3": [
+            "m26",
+            "m11",
+            "m13"
+          ],
+          "naive_top3": [
+            "m07",
+            "m18",
+            "m17"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 18426,
+          "minutes": 4,
+          "labelled": [
+            "m17"
+          ],
+          "n_abnormal": 10,
+          "causal_top3": [
+            "m17",
+            "m26",
+            "m11"
+          ],
+          "naive_top3": [
+            "m18",
+            "m17",
+            "m24"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 18842,
+          "minutes": 3,
+          "labelled": [
+            "m17"
+          ],
+          "n_abnormal": 15,
+          "causal_top3": [
+            "m11",
+            "m17",
+            "m26"
+          ],
+          "naive_top3": [
+            "m11",
+            "m17",
+            "m24"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 19498,
+          "minutes": 3,
+          "labelled": [
+            "m17"
+          ],
+          "n_abnormal": 14,
+          "causal_top3": [
+            "m17",
+            "m26",
+            "m11"
+          ],
+          "naive_top3": [
+            "m17",
+            "m24",
+            "m26"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-3-7",
+      "metrics_used": 30,
+      "metrics_constant": 8,
+      "history_minutes": 8000,
+      "graph_seconds": 258.4,
+      "causal_links": 48,
+      "incidents": [
+        {
+          "start": 10609,
+          "minutes": 35,
+          "labelled": [
+            "m01",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m23",
+            "m16",
+            "m15"
+          ],
+          "naive_top3": [
+            "m23",
+            "m16",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 11491,
+          "minutes": 63,
+          "labelled": [
+            "m01",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m24",
+            "m26",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m33",
+            "m34",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m23",
+            "m30",
+            "m16"
+          ],
+          "naive_top3": [
+            "m30",
+            "m23",
+            "m16"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 14775,
+          "minutes": 18,
+          "labelled": [
+            "m01",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m23",
+            "m16",
+            "m15"
+          ],
+          "naive_top3": [
+            "m23",
+            "m16",
+            "m15"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 21201,
+          "minutes": 311,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m06",
+            "m07",
+            "m09",
+            "m10",
+            "m11",
+            "m12",
+            "m14",
+            "m15",
+            "m16",
+            "m18",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m28",
+            "m30",
+            "m31",
+            "m32",
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 7,
+          "causal_top3": [
+            "m23",
+            "m10",
+            "m30"
+          ],
+          "naive_top3": [
+            "m30",
+            "m23",
+            "m16"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 24579,
+          "minutes": 7,
+          "labelled": [
+            "m11"
+          ],
+          "n_abnormal": 10,
+          "causal_top3": [
+            "m10",
+            "m23",
+            "m24"
+          ],
+          "naive_top3": [
+            "m11",
+            "m10",
+            "m23"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": true,
+          "naive_hit3": true
+        }
+      ]
+    },
+    {
+      "machine": "machine-3-10",
+      "metrics_used": 28,
+      "metrics_constant": 10,
+      "history_minutes": 8000,
+      "graph_seconds": 46.5,
+      "causal_links": 21,
+      "incidents": [
+        {
+          "start": 326,
+          "minutes": 3,
+          "labelled": [
+            "m33",
+            "m34"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m33",
+            "m34"
+          ],
+          "naive_top3": [
+            "m33",
+            "m34",
+            "m07"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 2155,
+          "minutes": 73,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 3,
+          "causal_top3": [
+            "m09",
+            "m13",
+            "m14"
+          ],
+          "naive_top3": [
+            "m09",
+            "m13",
+            "m14"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 2875,
+          "minutes": 76,
+          "labelled": [
+            "m19",
+            "m21",
+            "m22",
+            "m28",
+            "m31",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 0,
+          "causal_top3": [],
+          "naive_top3": [
+            "m07",
+            "m36",
+            "m35"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": false,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 3596,
+          "minutes": 3,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m14",
+            "m15"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m09",
+            "m13"
+          ],
+          "naive_top3": [
+            "m09",
+            "m13",
+            "m14"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 6486,
+          "minutes": 12,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 2,
+          "causal_top3": [
+            "m07",
+            "m09"
+          ],
+          "naive_top3": [
+            "m07",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 7891,
+          "minutes": 10,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m09",
+            "m07",
+            "m13"
+          ],
+          "naive_top3": [
+            "m09",
+            "m07",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 9336,
+          "minutes": 11,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m09",
+            "m07",
+            "m13"
+          ],
+          "naive_top3": [
+            "m09",
+            "m07",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 10772,
+          "minutes": 10,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m09",
+            "m07",
+            "m13"
+          ],
+          "naive_top3": [
+            "m09",
+            "m07",
+            "m13"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 12219,
+          "minutes": 9,
+          "labelled": [
+            "m09",
+            "m12",
+            "m13",
+            "m14"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m07",
+            "m09",
+            "m13"
+          ],
+          "naive_top3": [
+            "m07",
+            "m09",
+            "m13"
+          ],
+          "causal_hit1": false,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": true
+        },
+        {
+          "start": 13148,
+          "minutes": 293,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m11",
+            "m14",
+            "m16",
+            "m21",
+            "m22",
+            "m23",
+            "m24",
+            "m25",
+            "m26",
+            "m28",
+            "m31",
+            "m33",
+            "m34",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 5,
+          "causal_top3": [
+            "m02",
+            "m03",
+            "m07"
+          ],
+          "naive_top3": [
+            "m02",
+            "m03",
+            "m07"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 14655,
+          "minutes": 18,
+          "labelled": [
+            "m06",
+            "m07",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m24",
+            "m26",
+            "m31",
+            "m35",
+            "m36"
+          ],
+          "n_abnormal": 4,
+          "causal_top3": [
+            "m07",
+            "m26",
+            "m14"
+          ],
+          "naive_top3": [
+            "m07",
+            "m24",
+            "m26"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": true,
+          "naive_hit3": true
+        },
+        {
+          "start": 21500,
+          "minutes": 101,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m11",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m25",
+            "m28",
+            "m31"
+          ],
+          "n_abnormal": 12,
+          "causal_top3": [
+            "m02",
+            "m25",
+            "m11"
+          ],
+          "naive_top3": [
+            "m07",
+            "m26",
+            "m24"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": false
+        },
+        {
+          "start": 21785,
+          "minutes": 428,
+          "labelled": [
+            "m01",
+            "m02",
+            "m03",
+            "m04",
+            "m11",
+            "m16",
+            "m19",
+            "m20",
+            "m21",
+            "m22",
+            "m23",
+            "m25",
+            "m28",
+            "m31"
+          ],
+          "n_abnormal": 12,
+          "causal_top3": [
+            "m02",
+            "m25",
+            "m11"
+          ],
+          "naive_top3": [
+            "m07",
+            "m26",
+            "m24"
+          ],
+          "causal_hit1": true,
+          "causal_hit3": true,
+          "naive_hit1": false,
+          "naive_hit3": false
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "machines": 12,
+    "incidents": 147,
+    "causal_hit1": 0.463,
+    "causal_hit3": 0.728,
+    "naive_hit1": 0.626,
+    "naive_hit3": 0.83
+  }
+}

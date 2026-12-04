@@ -28,7 +28,7 @@ failure (recorded session, real engine output).
 | Recommend the smallest intervention that prevents or mitigates the failure | minimum-cost search, robust to model error, abstains when unsure, mitigation mode during an active incident (`engine/recommend.py`) |
 | The example sentence | the fix panel writes it from the engine's numbers: *"Raising payment replicas by 40% (5 to 7) is predicted to cut failure risk from 100% to 0% in 15 min, while changing web replicas, DB pool size or cache TTL produces negligible improvement (risk stays at 100%)."* |
 | Confidence / explanation layer | causal path with delays, re-test counts, links confirmed by intervention, refutation result, extrapolation warning; the engine says when it is not sure and why |
-| Demonstration on simulated or real data | two simulated domains with hidden ground truth, two generators of systems nobody designed, and your own CSV |
+| Demonstration on simulated or real data | two simulated domains with hidden ground truth, two generators of systems nobody designed, real server monitoring (SMD, root cause), and your own CSV |
 
 ## Run it in 2 minutes
 
@@ -187,6 +187,23 @@ A new cause-and-effect link is switched on and the system runs 6 more hours (`sc
 
 On the unchanged demo runs the same check also caught 3 real links that the first graph had missed.
 <!-- /DRIFT -->
+
+### Real data: server monitoring (root cause only)
+Server Machine Dataset (SMD; NetManAIOps, MIT licence): real metrics from 12 servers of a large internet company, one
+reading a minute, with 147 labelled incidents and, for each, the metrics the operators marked as involved (a median of
+4 out of about 30). The data has no settings to change, so no fix can be tested; it tests the first half of the
+engine's incident work: where is the problem? The unchanged engine learned each server's causal graph from 8,000
+normal minutes (28-34 metrics, 47 s to 16 min on 2 cores; 0 crashes), then named a root for each incident with its
+own rule (among abnormal metrics, one with no abnormal cause in the graph).
+
+| Root named for each incident | Engine's causal rule | Most abnormal metric |
+|---|---|---|
+| Top pick is a labelled metric | 46% | **63%** |
+| One of the top 3 is labelled | 73% | **83%** |
+
+On these labels the simple rule wins: the engine's rule often passes over the most abnormal metric because the
+learned graph draws a cause for it. Reported as measured; `uv run python ../scripts/real_smd.py --smd <path>`
+(`docs/results/real_smd.json`).
 
 ### How it scales
 <!-- BENCHMARK -->
