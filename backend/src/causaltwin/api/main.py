@@ -264,11 +264,12 @@ async def upload_data(system_id: str, file: UploadFile = File(...)):
     prep = prepare(spec, df)  # validates columns and length early
     prep.warnings[:0] = notes
     _evict()
-    s = Session(id="ses-" + uuid.uuid4().hex[:8], spec=spec, data=df, live_start=len(df))
+    # keep the cleaned, grid-aligned numbers: every later step (risk, what-if, refits) reads the same data
+    s = Session(id="ses-" + uuid.uuid4().hex[:8], spec=spec, data=prep.raw, live_start=len(prep.raw))
     SESSIONS[s.id] = s
     s._loop = asyncio.get_running_loop()
     start_job(s, "discover", s.build_first_graph)
-    return S.UploadResult(session_id=s.id, rows=len(df), columns=list(df.columns), warnings=prep.warnings)
+    return S.UploadResult(session_id=s.id, rows=len(prep.raw), columns=list(df.columns), warnings=prep.warnings)
 
 
 # ---- streaming -------------------------------------------------------------------------------------------
@@ -287,6 +288,9 @@ async def stream(sid: str, request: Request):
             if s.sim is not None:  # recent history so a new viewer sees context
                 for t in range(max(0, s.sim.t - 120), s.sim.t):
                     yield {"event": "tick", "data": s.tick_payload(t).model_dump_json()}
+            elif s.data is not None and s.model is not None:   # uploaded data: its recent rows and the risk now
+                for event, data in s.data_backlog():
+                    yield {"event": event, "data": data}
             while True:
                 if await request.is_disconnected():
                     break

@@ -137,11 +137,15 @@ def test_playground_invents_a_system_and_runs_the_loop(client):
     assert client.get(f"/api/v1/systems/{b['system_id']}").json() == spec
 
 
-def _factory_csv(rows: int = 4000, sep: str = ",", time_name: str = "time") -> bytes:
+def _factory_csv(rows: int = 4000, sep: str = ",", time_name: str = "time", messy: bool = False) -> bytes:
     from causaltwin.sim.domains import factory_cell
     sim, _, _ = factory_cell.build_scenario("pump_failure_afternoon", seed=3)
     sim.run_until(rows)
     df = sim.history(0, rows)
+    if messy:   # what real exports look like: a sensor dropout written as text, a duplicated row
+        df = df.astype(object)
+        df.iloc[[10, 500, 1500], df.columns.get_loc("spindle_temp_c")] = "N/A"
+        df = df.iloc[list(range(len(df))) + [42]]
     df.index.name = time_name
     return df.reset_index().to_csv(sep=sep, index=False).encode()
 
@@ -164,7 +168,7 @@ def test_upload_names_missing_columns(client):
 def test_bring_your_own_csv_semicolons_and_any_time_name(client):
     """T22 acceptance: a history exported from the factory simulator, uploaded as a CSV, gives a graph and a fix."""
     r = client.post("/api/v1/systems/factory_cell/data",
-                    files={"file": ("factory.csv", _factory_csv(sep=";", time_name="Timestamp"), "text/csv")})
+                    files={"file": ("factory.csv", _factory_csv(sep=";", time_name="Timestamp", messy=True), "text/csv")})
     assert r.status_code == 200, r.text
     up = r.json()
     assert up["rows"] == 4000 and "spindle_temp_c" in up["columns"]
@@ -173,6 +177,11 @@ def test_bring_your_own_csv_semicolons_and_any_time_name(client):
     _wait_model(client, up["session_id"])
     rec = client.get(f"/api/v1/sessions/{up['session_id']}/recommend").json()
     assert "options" in rec and "abstain" in rec
+    lever = next(o for o in rec["options"][0]["changes"]) if rec["options"] else "coolant_flow_lpm"
+    w = client.post(f"/api/v1/sessions/{up['session_id']}/whatif", json={"interventions": {lever: 20}})
+    assert w.status_code == 200 and 0 <= w.json()["risk_after"] <= 1
+    backlog = main.SESSIONS[up["session_id"]].data_backlog()
+    assert backlog[-1][0] == "risk" and sum(e == "tick" for e, _ in backlog) == 360
     # no simulator behind uploaded data: verifying a fix needs a controlled test, and the API says so
     v = client.post(f"/api/v1/sessions/{up['session_id']}/verify", json={"option": "causal", "changes": {}})
     assert v.status_code == 409

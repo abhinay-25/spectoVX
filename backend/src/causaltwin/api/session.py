@@ -138,6 +138,15 @@ class Session:
         self.publish("job", job.event())
         self._fit(prep, g)
         self.add_revision(g, "initial history")
+        if self.sim is None:   # uploaded data has no live loop: estimate the risk now and show the recent rows
+            try:
+                self.last_risk = self.compute_risk()
+            except Exception as exc:  # noqa: BLE001 - the graph is still useful without a risk estimate
+                log.warning("risk_failed", error=str(exc))
+            for event, data in self.data_backlog():
+                for q in list(self.subscribers):
+                    if self._loop is not None:
+                        self._loop.call_soon_threadsafe(_put_nowait, q, (event, data))
         job.status, job.progress, job.message = "done", 1.0, "Causal graph ready"
         self.publish("job", job.event())
 
@@ -215,6 +224,24 @@ class Session:
         return S.TickEvent(t=t, time=row.index[0].isoformat(),
                            values={v.id: round(float(r[v.id]), 3) for v in self.spec.variables},
                            events=[e.id for e in self.spec.events if int(r[e.id]) == 1])
+
+    def data_backlog(self, n: int = 360) -> list[tuple[str, str]]:
+        """Uploaded data: the last n rows as ticks, then the current risk estimate (if any)."""
+        if self.data is None:
+            return []
+        df = self.data.iloc[-n:]
+        step = pd.Timedelta(self.spec.time_step)
+        out = []
+        for k, (ix, r) in enumerate(df.iterrows()):
+            t = len(self.data) - len(df) + k
+            when = ix if isinstance(ix, pd.Timestamp) else pd.Timestamp("2026-01-01") + t * step
+            vals = {v.id: round(float(r[v.id]), 3) for v in self.spec.variables if np.isfinite(r[v.id])}
+            evs = [e.id for e in self.spec.events if e.id in r and np.isfinite(r[e.id]) and r[e.id] > 0]
+            out.append(("tick", S.TickEvent(t=t, time=when.isoformat(), values=vals, events=evs).model_dump_json()))
+        if self.last_risk is not None:
+            out.append(("risk", S.RiskEvent(t=len(self.data) - 1, risk=self.last_risk,
+                                            horizon_steps=self.spec.failure.horizon_steps).model_dump_json()))
+        return out
 
     async def run_live(self) -> None:
         self._loop = asyncio.get_running_loop()
