@@ -24,7 +24,8 @@ from causaltwin.api import schemas as S
 from causaltwin.api.settings import settings
 from causaltwin.engine.baseline import fit_baseline
 from causaltwin.engine.confidence import bootstrap_stability
-from causaltwin.engine.discovery import DiscoveredGraph, discover
+from causaltwin.engine.discovery import DiscoveredGraph, GraphEdge, discover
+from causaltwin.engine.drift import augment, new_links
 from causaltwin.engine.hidden import unexplained_links
 from causaltwin.engine.ingest import Prepared, prepare, prepare_like
 from causaltwin.engine.learn import EdgeReliability, MoveMemory
@@ -86,6 +87,12 @@ class Revision:
     created_at: str
     graph: DiscoveredGraph
     trigger: str
+    added: list[str] = field(default_factory=list)
+    removed: list[str] = field(default_factory=list)
+    note: str | None = None
+
+    def api(self) -> S.CausalGraph:
+        return convert.graph(self.graph, self.rev, self.created_at, self.trigger, self.added, self.removed, self.note)
 
 
 @dataclass
@@ -112,6 +119,7 @@ class Session:
     _snapshot: dict | None = None
     _risk_busy: bool = False
     _discover_busy: bool = False
+    recent_links: list = field(default_factory=list)   # engine.drift.NewLink: links that appeared lately
     last_seen: float = field(default_factory=time.monotonic)   # last request or open stream for this session
     _task: asyncio.Task | None = None
     _loop: asyncio.AbstractEventLoop | None = None
@@ -171,6 +179,9 @@ class Session:
     def _fit(self, prep: Prepared, g: DiscoveredGraph) -> None:
         model = StructuralModel(self.spec, prep, g).fit()
         ens = [model.bootstrap_copy(k) for k in range(3)]
+        if self.recent_links:   # links that appeared lately stay in the equations until history catches up
+            for m in [model, *ens]:
+                augment(m, self.recent_links)
         with self.lock:
             self.prep, self.model, self.ensemble = prep, model, ens
 
@@ -196,16 +207,33 @@ class Session:
                         e.stability, e.n_boot = stab[e.id]
                 causal = [e.stability for e in g.edges if e.kind == "causal" and e.origin == "discovered"]
                 g.overall_stability = round(float(np.mean(causal)), 3) if causal else 0.0
-            rev = Revision(len(self.revisions) + 1, convert.now_iso(), g, trigger)
+            for lk in self.recent_links:   # keep links that appeared lately on every later revision
+                if not any(e.source == lk.source and e.target == lk.target for e in g.edges):
+                    g.edges.append(_recent_edge(lk))
+            ids = {e.id for e in g.edges}
+            old = {e.id for e in prev.edges} if prev is not None else set()
+            added, removed = (sorted(ids - old), sorted(old - ids)) if prev is not None else ([], [])
+            rev = Revision(len(self.revisions) + 1, convert.now_iso(), g, trigger, added, removed,
+                           _change_note(self.spec, g, added, removed) if prev is not None else None)
             self.revisions.append(rev)
-        self.publish("graph", convert.graph(g, rev.rev, rev.created_at, trigger))
+        self.publish("graph", rev.api())
         return rev
 
     def rediscover(self, trigger: str) -> None:
-        prep = prepare(self.spec, self.history())
+        hist = self.history()
+        prep = prepare(self.spec, hist)
         g = discover(self.spec, prep=prep)
         if self.model is not None:
             g.edges += unexplained_links(self.model, g)
+            # links that appeared in the recent window: full-history discovery would hide them for days
+            fresh = [lk for lk in new_links(self.model, prepare_like(self.prep, hist), settings.drift_window)
+                     if not any((r.source, r.target) == (lk.source, lk.target) for r in self.recent_links)]
+            if fresh:
+                with self.lock:
+                    self.recent_links = self.recent_links + fresh
+                    for m in [self.model, *self.ensemble]:
+                        augment(m, fresh)
+                trigger = f"{trigger}: new link noticed"
         self.add_revision(g, trigger)
 
     def compute_risk(self) -> float:
@@ -312,8 +340,38 @@ class Session:
             self.sim.restore(self._snapshot)
             self.reliability = EdgeReliability()
             self.moves = MoveMemory()
+            undo = bool(self.recent_links)
+            self.recent_links = []
         if self.prep is not None:
             self.refit_on_latest()
+        if undo and self.revisions:   # the rewire is undone with the rest: so is the link it added
+            g = copy.deepcopy(self.revisions[-1].graph)
+            g.edges = [e for e in g.edges if e.origin != "recent"]
+            self.add_revision(g, "scenario reset")
+
+
+def _recent_edge(lk) -> GraphEdge:
+    return GraphEdge(lk.source, lk.target, lk.lag, "causal", float(lk.r), p_value=float(lk.p), origin="recent")
+
+
+def _change_note(spec: SystemSpec, g: DiscoveredGraph, added: list[str], removed: list[str]) -> str:
+    by_id = {e.id: e for e in g.edges}
+    def lab(v: str) -> str:
+        return spec.var(v).label if v in spec.column_ids else v.replace("_", " ")
+
+    def lc(text: str) -> str:   # lower-case mid-sentence, keeping acronyms (DB, CPU)
+        return " ".join(w if len(w) > 1 and w.isupper() else w.lower() for w in text.split())
+
+    recent = [by_id[i] for i in added if i in by_id and by_id[i].origin == "recent"]
+    parts = [f"New link: {lab(e.source)} now drives {lc(lab(e.target))} (appeared in the last "
+             f"{settings.drift_window // 60} h; not in the older history)" for e in recent]
+    causal = [i for i in added if i in by_id and by_id[i].kind == "causal" and by_id[i].origin == "discovered"]
+    gone = [i for i in removed if not i.endswith(("__corr", "__hidden"))]
+    if causal:
+        parts.append(f"{len(causal)} cause link{'s' if len(causal) > 1 else ''} added")
+    if gone:
+        parts.append(f"{len(gone)} link{'s' if len(gone) > 1 else ''} dropped")
+    return ". ".join(parts) + "." if parts else "No cause links changed."
 
 
 def _put_nowait(q: asyncio.Queue, item) -> None:

@@ -67,10 +67,12 @@ class Scenario:
 
 
 class StructuralSimulator(ABC):
-    """Base class. Subclasses define LATENT names, `_init_params`, `_step`, `truth`, `fault_levers`."""
+    """Base class. Subclasses define LATENT names, `_init_params`, `_step`, `_truth`, `fault_levers`."""
 
     LATENT: tuple[str, ...] = ()
     FAULTS: tuple[str, ...] = ()
+    # structural changes ("change how the system works"): id -> (label, the true edge it adds)
+    REWIRES: dict[str, tuple[str, TrueEdge]] = {}  # noqa: RUF012 - overridden per domain, never mutated
 
     def __init__(self, spec: SystemSpec, capacity: int = 20_000, start_minute_of_day: int = 0):
         self.spec = spec
@@ -90,6 +92,7 @@ class StructuralSimulator(ABC):
         self.interventions: dict[str, tuple[float, int]] = {}
         self.faults: list[Fault] = []
         self.scheduled_events: dict[int, set[str]] = {}
+        self.rewires: dict[str, int] = {}   # rewire id -> step it took effect
         self._init_params()
 
     @abstractmethod
@@ -100,11 +103,35 @@ class StructuralSimulator(ABC):
         """Compute every node at time t (use self.get / self.set)."""
 
     @abstractmethod
-    def truth(self) -> TrueGraph: ...
+    def _truth(self) -> TrueGraph: ...
+
+    def truth(self) -> TrueGraph:
+        """The true graph now, including links added by any rewire that has taken effect."""
+        g = self._truth()
+        return TrueGraph(edges=g.edges + self.rewire_edges(), latent=g.latent)
 
     @abstractmethod
     def fault_levers(self, fault: str) -> list[str]:
         """Controllable variables that genuinely mitigate this fault (for scoring)."""
+
+    # ---- structural change ---------------------------------------------------------------------
+    def rewire(self, name: str, at: int | None = None) -> None:
+        """From step `at` on, the system works differently: a new cause-and-effect link exists."""
+        if name not in self.rewires_available():
+            raise KeyError(name)
+        self.rewires[name] = self.t if at is None else at
+
+    def rewires_available(self) -> dict[str, tuple[str, TrueEdge]]:
+        return dict(self.REWIRES)
+
+    def rewired(self, name: str, t: int) -> bool:
+        at = self.rewires.get(name)
+        return at is not None and t >= at
+
+    def rewire_edges(self) -> list[TrueEdge]:
+        """True edges added by rewires active now (append these in `truth()`)."""
+        avail = self.rewires_available()
+        return [avail[n][1] for n in self.rewires if self.rewired(n, self.t - 1)]
 
     # ---- node access -------------------------------------------------------------------------
     def get(self, name: str, t: int, default: float = 0.0) -> float:
@@ -185,6 +212,7 @@ class StructuralSimulator(ABC):
             "faults": copy.deepcopy(self.faults),
             "scheduled_events": copy.deepcopy(self.scheduled_events),
             "params": copy.deepcopy(self._params_state()),
+            "rewires": dict(self.rewires),
         }
 
     def restore(self, snap: dict) -> None:
@@ -197,6 +225,7 @@ class StructuralSimulator(ABC):
         self.faults = copy.deepcopy(snap["faults"])
         self.scheduled_events = copy.deepcopy(snap["scheduled_events"])
         self._load_params_state(copy.deepcopy(snap["params"]))
+        self.rewires = dict(snap.get("rewires", {}))
 
     def _params_state(self) -> dict:
         return {}

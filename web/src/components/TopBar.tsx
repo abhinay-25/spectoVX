@@ -39,13 +39,14 @@ function BreakIt() {
   const faults = useQuery({ queryKey: ['faults', sessionId], queryFn: () => api.faults(sessionId!), enabled: !!sessionId })
   if (!faults.data?.length) return null
   const pick = async (id: string) => {
+    const kind = faults.data?.find((f) => f.id === id)?.kind ?? 'inject_fault'
     try {
-      setNote(await api.breakIt(sessionId!, id))
+      setNote(await api.breakIt(sessionId!, id, kind))
       setRec(null); setBaseline(null); setVerify('causal', null); setVerify('baseline', null)   // the old advice is stale now
     } catch (e) {
       setNote(`Could not break it: ${(e as Error).message}`)
     }
-    setTimeout(() => setNote(null), 8000)
+    setTimeout(() => setNote(null), kind === 'rewire' ? 14000 : 8000)
   }
   return (
     <>
@@ -58,11 +59,20 @@ function BreakIt() {
         <Select.Portal>
           <Select.Content position="popper" sideOffset={4} className="border border-rule bg-sheet text-sm">
             <Select.Viewport className="p-1">
-              {faults.data.map((f) => (
-                <Select.Item key={f.id} value={f.id} className="cursor-pointer px-3 py-1 outline-none data-[highlighted]:bg-film">
-                  <Select.ItemText>{f.label}</Select.ItemText>
-                </Select.Item>
-              ))}
+              {([['inject_fault', 'Something goes wrong for a while'], ['rewire', 'The system starts working differently']] as const)
+                .map(([kind, title]) => {
+                  const items = faults.data.filter((f) => (f.kind ?? 'inject_fault') === kind)
+                  return items.length > 0 && (
+                    <Select.Group key={kind}>
+                      <Select.Label className="px-3 pt-1.5 pb-0.5 text-xs text-ink-2">{title}</Select.Label>
+                      {items.map((f) => (
+                        <Select.Item key={f.id} value={f.id} className="cursor-pointer px-3 py-1 outline-none data-[highlighted]:bg-film">
+                          <Select.ItemText>{f.label}</Select.ItemText>
+                        </Select.Item>
+                      ))}
+                    </Select.Group>
+                  )
+                })}
             </Select.Viewport>
           </Select.Content>
         </Select.Portal>

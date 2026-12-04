@@ -57,3 +57,16 @@ body {
 }
 .react-flow__attribution { background: transparent; font-size: 10px; }
 .react-flow__attribution a { color: var(--color-ink-2); }
+/* a link that is new in this revision of the graph: a halo that fades after a few seconds */
+.edge-fresh {
+  stroke: var(--color-act);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0;
+  animation: edge-fresh 4.5s ease-out 1 both;
+}
+@keyframes edge-fresh {
+  0% { opacity: 0; }
+  12%, 55% { opacity: 0.45; }
+  100% { opacity: 0.12; }
+}

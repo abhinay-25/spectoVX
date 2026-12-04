@@ -190,7 +190,10 @@ def test_bring_your_own_csv_semicolons_and_any_time_name(client):
 def test_break_it_lists_faults_and_validates_names(client):
     sid = client.post("/api/v1/playground", json={"seed": 77, "n_vars": 6}).json()["session_id"]
     faults = client.get(f"/api/v1/sessions/{sid}/faults").json()
-    assert faults == [{"id": "shock", "label": "A hidden shock hits the system"}]
+    assert faults[0] == {"id": "shock", "label": "A hidden shock hits the system", "kind": "inject_fault"}
+    assert [f["kind"] for f in faults[1:]] == ["rewire"]
+    r = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {"rewire": "nope"}})
+    assert r.status_code == 422 and r.json()["error"]["field"] == "params.rewire"
     r = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "inject_fault", "params": {"fault": "meteor"}})
     assert r.status_code == 422 and r.json()["error"]["field"] == "params.fault"
     ok = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "inject_fault", "params": {"fault": "shock"}})
@@ -217,3 +220,29 @@ def test_graph_is_usable_before_re_tests_and_re_tested_after(client):
         assert g["trigger"].startswith("re-tested")
     finally:
         settings.n_boot = old
+
+
+@pytest.mark.slow
+def test_rewire_is_noticed_as_a_new_link_and_undone_by_reset(client):
+    """Change how an invented system works; the twin redraws its graph with the true new link, marked recent."""
+    sid = client.post("/api/v1/playground", json={"seed": 1003, "n_vars": 8}).json()["session_id"]
+    first = _wait_graph(client, sid)
+    rw = [f for f in client.get(f"/api/v1/sessions/{sid}/faults").json() if f["kind"] == "rewire"][0]
+    ok = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {"rewire": rw["id"]}})
+    assert ok.status_code == 200
+    again = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {"rewire": rw["id"]}})
+    assert again.status_code == 409
+    deadline, g = time.time() + 600, first
+    while time.time() < deadline:
+        g = client.get(f"/api/v1/sessions/{sid}/graph").json()
+        if any(e["origin"] == "recent" for e in g["edges"]):
+            break
+        time.sleep(3)
+    recent = [e for e in g["edges"] if e["origin"] == "recent"]
+    from causaltwin.api.main import SESSIONS
+    truth = SESSIONS[sid].sim.rewire_link
+    assert [(e["source"], e["target"]) for e in recent][:1] == [(truth.source, truth.target)]
+    assert recent[0]["id"] in g["added"] and g["change_note"].startswith("New link:")
+    assert client.post(f"/api/v1/sessions/{sid}/reset").status_code == 200
+    after = client.get(f"/api/v1/sessions/{sid}/graph").json()
+    assert not any(e["origin"] == "recent" for e in after["edges"]) and after["trigger"] == "scenario reset"

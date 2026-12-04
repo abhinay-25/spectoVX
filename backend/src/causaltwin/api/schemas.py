@@ -87,7 +87,7 @@ class Edge(_M):
     n_boot: int = Field(ge=0)
     p_value: float | None = None
     alt_lags: list[int] = []
-    origin: Literal["discovered", "knowledge", "definition"] = "discovered"
+    origin: Literal["discovered", "knowledge", "definition", "recent"] = "discovered"
 
 
 class Node(_M):
@@ -112,6 +112,9 @@ class CausalGraph(_M):
     edges: list[Edge]
     overall_stability: float = Field(ge=0, le=1)
     trigger: str = "manual"
+    added: list[str] = Field(default_factory=list, description="Edge ids not in the previous revision.")
+    removed: list[str] = Field(default_factory=list, description="Edge ids of the previous revision that are gone.")
+    change_note: str | None = Field(None, description="What changed since the previous revision, in words.")
 
 
 class GraphRevision(_M):
@@ -361,6 +364,9 @@ class OkMessage(_M):
 class FaultOption(_M):
     id: str
     label: str
+    kind: Literal["inject_fault", "rewire"] = Field(
+        "inject_fault", description="inject_fault: something goes wrong for a while; rewire: the system starts "
+                                    "working differently for good (a new cause-and-effect link).")
 
 
 class BreakRequest(_M):

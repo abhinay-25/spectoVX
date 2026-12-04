@@ -13,7 +13,8 @@ def now_iso() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def graph(g: DiscoveredGraph, rev: int, created_at: str, trigger: str) -> S.CausalGraph:
+def graph(g: DiscoveredGraph, rev: int, created_at: str, trigger: str, added: list[str] | None = None,
+          removed: list[str] | None = None, change_note: str | None = None) -> S.CausalGraph:
     edges = [
         S.Edge(id=e.id, source=e.source, target=e.target, lag=e.lag, kind=e.kind, strength=float(e.strength),
                stability=float(min(max(e.stability, 0.0), 1.0)), n_boot=int(e.n_boot),
@@ -23,7 +24,8 @@ def graph(g: DiscoveredGraph, rev: int, created_at: str, trigger: str) -> S.Caus
     nodes = [S.Node(**n) for n in g.nodes]
     return S.CausalGraph(system_id=g.system_id, rev=rev, created_at=created_at,
                          data_window=S.DataWindow(**g.data_window), nodes=nodes, edges=edges,
-                         overall_stability=float(min(max(g.overall_stability, 0.0), 1.0)), trigger=trigger)
+                         overall_stability=float(min(max(g.overall_stability, 0.0), 1.0)), trigger=trigger,
+                         added=added or [], removed=removed or [], change_note=change_note)
 
 
 def whatif(w: WhatIf) -> S.WhatIfResult:

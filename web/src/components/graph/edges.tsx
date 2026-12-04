@@ -16,6 +16,7 @@ export type LinkData = {
   dim?: boolean
   emphasis?: 'path' | 'act' | null
   showLabel?: boolean
+  fresh?: boolean      // not in the previous revision of the graph
   timeStep?: string
 }
 
@@ -115,6 +116,7 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
   const marker = d.kind === 'causal' ? (d.emphasis === 'act' ? 'url(#arrow-act)' : 'url(#arrow-cause)')
     : d.kind === 'correlation_only' ? 'url(#arrow-corr)' : undefined
   const how = d.origin === 'knowledge' ? 'your knowledge' : d.origin === 'definition' ? 'definition'
+    : d.origin === 'recent' ? 'new lately'
     : d.nBoot ? `${Math.round(d.stability * d.nBoot)}/${d.nBoot}` : 'not re-tested'
   return (
     <>
@@ -124,6 +126,7 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
           strokeDasharray: d.kind === 'correlation_only' ? '4 3' : d.kind === 'hidden_confounder' ? '1 3' : undefined,
           opacity: d.dim ? 0.15 : weak ? 0.55 : 1, transition: 'opacity 160ms',
         }} />
+      {d.fresh && !d.dim && <path d={path} fill="none" className="edge-fresh" pointerEvents="none" />}
       {d.pulse && <PulseOverlay path={path} pulse={d.pulse} />}
       {d.showLabel && (
         <EdgeLabelRenderer>

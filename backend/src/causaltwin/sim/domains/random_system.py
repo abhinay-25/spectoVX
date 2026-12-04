@@ -65,6 +65,15 @@ class RandomSystemSim(StructuralSimulator):
     def fault_levers(self, fault: str) -> list[str]:
         return []   # decided empirically (evaluate.verify.effective_levers)
 
+    rewire_link: Link | None = None   # set by random_system(): the link a rewire adds
+
+    def rewires_available(self) -> dict[str, tuple[str, TrueEdge]]:
+        lk = self.rewire_link
+        if lk is None:
+            return {}
+        return {"new_link": (f"{self.spec.var(lk.source).label} starts to drive {self.spec.var(lk.target).label}",
+                             TrueEdge(lk.source, lk.target, lk.lag, "rewired"))}
+
     def _step(self, t: int) -> None:
         u = self.rng.random(len(self.order) + 4)
         z = self.rng.normal(size=len(self.order) + 4)
@@ -97,15 +106,29 @@ class RandomSystemSim(StructuralSimulator):
                 k_ev = self.last_event("ev", t, 20)
                 if k_ev is not None:
                     val += 2.0 * np.exp(-k_ev / 6)
+            lk = self.rewire_link
+            if lk is not None and lk.target == n and self.rewired("new_link", t):
+                val += lk.coef * _f(lk.kind, self.get(lk.source, t - lk.lag, 0.0))
             if n == self.fault_node:
                 val += self.get("shock", t)
             self.set(n, t, val + 0.35 * z[k])
 
-    def truth(self) -> TrueGraph:
+    def _truth(self) -> TrueGraph:
         edges = [TrueEdge(lk.source, lk.target, lk.lag) for lk in self.links]
         edges.append(TrueEdge("ev", self.event_target, 0))
         edges.append(TrueEdge("shock", self.fault_node, 0, "hidden fault"))
         return TrueGraph(edges=edges, latent=["shock"])
+
+
+def _rewire_link(seed: int, links: list[Link], sources: list[str], targets: list[str]) -> Link | None:
+    """A link the system does not have yet, between observed non-lever variables (used by a rewire)."""
+    rng = np.random.default_rng(seed + 99)
+    have = {(lk.source, lk.target) for lk in links}
+    pairs = [(a, b) for a in sources for b in targets if a != b and (a, b) not in have and (b, a) not in have]
+    if not pairs:
+        return None
+    a, b = pairs[int(rng.integers(0, len(pairs)))]
+    return Link(a, b, 1, float(rng.choice([-1, 1])), "linear")
 
 
 def random_system(seed: int, n_vars: int | None = None, history: int = 6000) -> tuple[RandomSystemSim, Scenario, int]:
@@ -193,6 +216,7 @@ def random_system(seed: int, n_vars: int | None = None, history: int = 6000) -> 
             break
     sim = build(*chosen)
     sim.fault_scale = chosen[0]  # type: ignore[attr-defined]
+    sim.rewire_link = _rewire_link(seed, links, ids[:n_exo] + measured, measured)
     sc = Scenario(f"random_{seed}", f"Random system {seed}", "", "shock", seed=seed, history_steps=history,
                   fault_duration=90, n_history_faults=4)
     return sim, sc, fault_start

@@ -125,7 +125,7 @@ class FactoryCellSim(StructuralSimulator):
             * (1 + g("tool_wear", t - 1, wear) / 100) + 0.15 * z[3]
         self.set("vibration_mm_s", t, max(vib, 0.0))
 
-    def truth(self) -> TrueGraph:
+    def _truth(self) -> TrueGraph:
         E = TrueEdge
         return TrueGraph(latent=["pump_health"], edges=[
             E("ambient_temp_c", "spindle_temp_c", 0),

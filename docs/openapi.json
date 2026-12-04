@@ -1569,6 +1569,34 @@
             "type": "string",
             "title": "Trigger",
             "default": "manual"
+          },
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added",
+            "description": "Edge ids not in the previous revision."
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Removed",
+            "description": "Edge ids of the previous revision that are gone."
+          },
+          "change_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Note",
+            "description": "What changed since the previous revision, in words."
           }
         },
         "additionalProperties": false,
@@ -1810,7 +1838,8 @@
             "enum": [
               "discovered",
               "knowledge",
-              "definition"
+              "definition",
+              "recent"
             ],
             "title": "Origin",
             "default": "discovered"
@@ -1922,6 +1951,16 @@
           "label": {
             "type": "string",
             "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inject_fault",
+              "rewire"
+            ],
+            "title": "Kind",
+            "description": "inject_fault: something goes wrong for a while; rewire: the system starts working differently for good (a new cause-and-effect link).",
+            "default": "inject_fault"
           }
         },
         "additionalProperties": false,

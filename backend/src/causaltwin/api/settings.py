@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     speed: float = 2.0                 # simulated minutes per real second in live sessions
     n_boot: int = 10                   # bootstrap resamples for the first graph of a session (cached on disk)
     rediscover_every: int = 240        # simulated minutes between automatic re-discovery
+    drift_window: int = 360            # recent minutes checked for links that appeared lately (engine/drift.py)
     risk_every: int = 2                # emit a risk estimate every N simulated minutes
     max_upload_rows: int = 20000       # discovery cost grows with history; keep the latest rows
     max_upload_mb: float = 50.0

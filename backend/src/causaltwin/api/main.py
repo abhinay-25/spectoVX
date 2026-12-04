@@ -284,7 +284,7 @@ async def stream(sid: str, request: Request):
         try:
             if s.revisions:
                 rv = s.revisions[-1]
-                yield {"event": "graph", "data": convert.graph(rv.graph, rv.rev, rv.created_at, rv.trigger).model_dump_json()}
+                yield {"event": "graph", "data": rv.api().model_dump_json()}
             if s.sim is not None:  # recent history so a new viewer sees context
                 for t in range(max(0, s.sim.t - 120), s.sim.t):
                     yield {"event": "tick", "data": s.tick_payload(t).model_dump_json()}
@@ -323,7 +323,7 @@ def get_graph(sid: str, rev: int | None = None):
     rv = s.revisions[-1] if rev is None else next((x for x in s.revisions if x.rev == rev), None)
     if rv is None:
         raise ApiError(404, "unknown_revision", f"No graph revision {rev}.", field="rev")
-    return convert.graph(rv.graph, rv.rev, rv.created_at, rv.trigger)
+    return rv.api()
 
 
 @r.get("/sessions/{sid}/graph/history", response_model=list[S.GraphRevision])
@@ -526,7 +526,8 @@ def list_faults(sid: str):
     if s.sim is None:
         return []
     labels = getattr(s.sim, "FAULT_LABELS", {})
-    return [S.FaultOption(id=f, label=labels.get(f, f.replace("_", " ").capitalize())) for f in s.sim.FAULTS]
+    out = [S.FaultOption(id=f, label=labels.get(f, f.replace("_", " ").capitalize())) for f in s.sim.FAULTS]
+    return out + [S.FaultOption(id=k, label=label, kind="rewire") for k, (label, _) in s.sim.rewires_available().items()]
 
 
 @r.post("/sessions/{sid}/break", response_model=S.BreakResult)
@@ -546,8 +547,55 @@ def break_it(sid: str, body: S.BreakRequest):
             s.sim.inject_fault(name, at=s.sim.t + delay, duration=duration, severity=severity)
         label = getattr(s.sim, "FAULT_LABELS", {}).get(name, name)
         return S.BreakResult(ok=True, message=f"{label}: starts in {delay} min and lasts {duration} min.")
-    raise ApiError(501, "not_implemented", "Changing hidden rules is not available yet.",
-                   hint="Use inject_fault for now.")
+    if body.kind == "rewire":
+        avail = s.sim.rewires_available()
+        name = body.params.get("rewire")
+        if name not in avail:
+            raise ApiError(422, "unknown_rewire", f"No rewire '{name}' in this system.", field="params.rewire",
+                           hint=f"Known: {list(avail)}")
+        if name in s.sim.rewires:
+            raise ApiError(409, "already_rewired", "That change has already been made. Reset the scenario to undo it.")
+        with s.lock:
+            s.sim.rewire(name)
+        start_job(s, "discover", lambda job: _after_rewire(s, job, avail[name][0]))
+        hours = settings.drift_window // 60
+        return S.BreakResult(ok=True, message=f"{avail[name][0]}. Skipping ahead {hours} simulated hours so there is "
+                                              "data from after the change, then checking the graph.")
+    raise ApiError(422, "unknown_kind", f"Unknown kind '{body.kind}'.")
+
+
+def _after_rewire(s: Session, job, label: str) -> None:
+    """Run the system on with the change in place (published as ticks), then look for what changed."""
+    deadline = time.monotonic() + 300
+    while s._discover_busy and time.monotonic() < deadline:   # a scheduled re-learn is running: let it finish
+        time.sleep(0.5)
+    s._discover_busy = True
+    was_paused, s.paused = s.paused, True   # the live loop waits, so the ticks stay in order
+    try:
+        job.status, job.message = "running", "Running the changed system forward"
+        s.publish("job", job.event())
+        for k in range(settings.drift_window):
+            with s.lock:
+                s.sim.step(1)
+                t = s.sim.t - 1
+            s.publish("tick", s.tick_payload(t))
+            if k % 60 == 59:
+                job.progress = 0.7 * (k + 1) / settings.drift_window
+                s.publish("job", job.event())
+        s.paused = was_paused
+        job.progress, job.message = 0.75, "Checking the graph against the newest data"
+        s.publish("job", job.event())
+        s.rediscover(f"after: {label.split(':')[0].lower()}")
+        try:
+            s.last_risk = s.compute_risk()
+            s.publish("risk", S.RiskEvent(t=s.sim.t - 1, risk=s.last_risk, horizon_steps=s.spec.failure.horizon_steps))
+        except Exception as exc:  # noqa: BLE001 - the graph update is the point; risk follows on the next tick
+            log.warning("risk_failed", error=str(exc))
+        job.status, job.progress, job.message = "done", 1.0, "Graph checked"
+        s.publish("job", job.event())
+    finally:
+        s.paused = was_paused
+        s._discover_busy = False
 
 
 app.include_router(r)

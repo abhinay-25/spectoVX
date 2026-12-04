@@ -529,6 +529,21 @@ export interface components {
              * @default manual
              */
             trigger: string;
+            /**
+             * Added
+             * @description Edge ids not in the previous revision.
+             */
+            added?: string[];
+            /**
+             * Removed
+             * @description Edge ids of the previous revision that are gone.
+             */
+            removed?: string[];
+            /**
+             * Change Note
+             * @description What changed since the previous revision, in words.
+             */
+            change_note?: string | null;
         };
         /** Change */
         Change: {
@@ -624,7 +639,7 @@ export interface components {
              * @default discovered
              * @enum {string}
              */
-            origin: "discovered" | "knowledge" | "definition";
+            origin: "discovered" | "knowledge" | "definition" | "recent";
         };
         /** ErrorBody */
         ErrorBody: {
@@ -658,6 +673,13 @@ export interface components {
             id: string;
             /** Label */
             label: string;
+            /**
+             * Kind
+             * @description inject_fault: something goes wrong for a while; rewire: the system starts working differently for good (a new cause-and-effect link).
+             * @default inject_fault
+             * @enum {string}
+             */
+            kind: "inject_fault" | "rewire";
         };
         /** FaultSummary */
         FaultSummary: {

@@ -119,8 +119,9 @@ export const api = {
     if (MODE === 'fixtures') return []
     return http('GET', `/sessions/${sid}/faults`)
   },
-  async breakIt(sid: string, fault: string): Promise<string> {
-    return (await http<{ message: string }>('POST', `/sessions/${sid}/break`, { kind: 'inject_fault', params: { fault, delay: 1 } })).message
+  async breakIt(sid: string, id: string, kind: 'inject_fault' | 'rewire' = 'inject_fault'): Promise<string> {
+    const params = kind === 'rewire' ? { rewire: id } : { fault: id, delay: 1 }
+    return (await http<{ message: string }>('POST', `/sessions/${sid}/break`, { kind, params })).message
   },
   /** Register a system spec (JSON is valid YAML). Live mode only. */
   async createSystem(spec: object): Promise<string> {

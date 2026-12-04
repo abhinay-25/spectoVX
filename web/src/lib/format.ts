@@ -21,6 +21,9 @@ export function stepsAsTime(steps: number, timeStep = '1min'): string {
   const sec = steps * Number(m[1]) * (unit.startsWith('s') ? 1 : unit === 'h' ? 3600 : unit === 'd' ? 86400 : 60)
   if (sec % 86400 === 0 && sec >= 86400) return `${sec / 86400} d`
   if (sec % 3600 === 0 && sec >= 3600) return `${sec / 3600} h`
+  const one = (x: number) => (Math.round(x * 10) / 10).toString()
+  if (sec >= 2 * 86400) return `${one(sec / 86400)} d`   // long spans need not be exact
+  if (sec >= 2 * 3600) return `${one(sec / 3600)} h`
   if (sec % 60 === 0) return `${sec / 60} min`
   return `${sec} s`
 }

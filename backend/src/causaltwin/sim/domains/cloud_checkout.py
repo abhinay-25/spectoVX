@@ -58,6 +58,10 @@ class CloudCheckoutSim(StructuralSimulator):
         "traffic_surge": "Traffic surge",
         "host_contention_burst": "Noisy neighbour on the hosts (hidden)",
     }
+    REWIRES: ClassVar[dict[str, tuple[str, TrueEdge]]] = {
+        "payment_on_web_hosts": ("The payment service is moved onto the web servers, so it slows when they are busy",
+                                 TrueEdge("web_cpu_pct", "payment_latency_ms", 1, "rewired")),
+    }
     _LEVERS: ClassVar[dict[str, list[str]]] = {
         "payment_provider_slowdown": ["payment_replicas"],
         "bad_deploy_query": ["db_pool_size", "cache_ttl_s"],
@@ -218,6 +222,8 @@ class CloudCheckoutSim(StructuralSimulator):
         cap = g("payment_replicas", t - 1, pr) * PAY_RPS_PER_REPLICA / degr
         rho = CHECKOUT_SHARE * g("traffic_rps", t - 1, traffic) / cap
         pay = (60 + 40 * _queue(rho, 0.95)) * math.exp(0.05 * z[6])
+        if self.rewired("payment_on_web_hosts", t):   # payment now shares CPU with the web tier
+            pay += 4.0 * max(0.0, g("web_cpu_pct", t - 1, cpu) - 30.0)
         pay = self.set("payment_latency_ms", t, pay)
 
         # user-facing p99 and errors
@@ -233,7 +239,7 @@ class CloudCheckoutSim(StructuralSimulator):
         return options[min(int(u * len(options)), len(options) - 1)]
 
     # ---- ground truth ----------------------------------------------------------------------------
-    def truth(self) -> TrueGraph:
+    def _truth(self) -> TrueGraph:
         E = TrueEdge
         return TrueGraph(
             latent=["host_contention"],

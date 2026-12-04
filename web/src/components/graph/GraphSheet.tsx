@@ -19,14 +19,14 @@ function TitleBlock({ g, timeStep }: { g: CausalGraph; timeStep?: string }) {
     ['Data', `${stepsAsTime(g.data_window.n_steps, timeStep)} to ${clockTime(g.data_window.end)}`],
     ['Re-tests', nBoot ? `${nBoot} resamples` : 'not yet'],
     ['Stability', nBoot ? pct(g.overall_stability) : '–'],
-    ['Last change', g.trigger],
+    ['Last change', g.change_note && g.change_note !== 'No cause links changed.' ? g.change_note : g.trigger],
   ]
   return (
     <dl className="absolute right-3 bottom-3 z-10 hidden grid-cols-[auto_auto] border border-ink bg-sheet text-xs min-[1200px]:grid" aria-label="Graph details">
       {rows.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="border-b border-r border-rule px-2 py-0.5 text-ink-2">{k}</dt>
-          <dd className="num m-0 border-b border-rule px-2 py-0.5">{v}</dd>
+          <dd className="num m-0 max-w-[280px] border-b border-rule px-2 py-0.5">{v}</dd>
         </div>
       ))}
     </dl>
@@ -129,6 +129,8 @@ function Sheet() {
   }, [playing, schedule.total, setPlaying])
 
   const recPath = useMemo(() => new Set(rec?.options[0]?.path_edge_ids ?? []), [rec])
+  // links new in this revision glow briefly (not on the first graph, where everything is new)
+  const added = useMemo(() => new Set(graph && graph.rev > 1 ? graph.added ?? [] : []), [graph])
   // label only the strongest look-alike by default; more appear when a node is selected
   const topCorr = useMemo(() => graph?.edges.filter((e) => e.kind === 'correlation_only')
     .sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))[0]?.id, [graph])
@@ -168,19 +170,21 @@ function Sheet() {
         || (Math.abs(e.strength) >= 0.1 && (e.n_boot === 0 || e.stability >= 0.5)))
       .map((e) => {
         const onPath = focus?.path.has(e.id) ?? false
+        const fresh = added.has(e.id) && e.kind !== 'correlation_only'
         const data: LinkData = {
           kind: e.kind, lag: e.lag, strength: e.strength, stability: e.stability, nBoot: e.n_boot, origin: e.origin,
           dim: playing ? !schedule.path.has(e.id) && e.kind !== 'causal' : focus ? !onPath : false,
           emphasis: onPath && acting.has(e.source) ? 'act' : onPath ? 'path' : null,
           pulse: schedule.pulses.get(e.id),
-          showLabel: onPath || (!focus && e.id === topCorr)
+          fresh,
+          showLabel: onPath || (!focus && e.id === topCorr) || (!focus && e.origin === 'recent')
             || (!!focus && (e.kind === 'correlation_only' || e.kind === 'hidden_confounder') && (e.source === selectedNode || e.target === selectedNode)),
           points: layout.routes.get(e.id),
           timeStep: spec.data?.time_step,
         }
         return { id: e.id, source: e.source, target: e.target, type: 'link', data, focusable: false }
       })
-  }, [graph, layout, showCorr, showWeak, recPath, focus, acting, topCorr, selectedNode, schedule, playing, spec.data])
+  }, [graph, layout, showCorr, showWeak, recPath, focus, acting, topCorr, selectedNode, schedule, playing, spec.data, added])
 
   return (
     <section id="graph" aria-label="Causal graph" className="relative m-4 mr-0 flex min-h-0 flex-col border border-rule bg-sheet">
