@@ -696,6 +696,8 @@ export interface components {
             fixable_by_a_lever: number;
             /** Causal Monitor Prevented */
             causal_monitor_prevented?: number | null;
+            /** Granger Prevented */
+            granger_prevented?: number | null;
         };
         /** GraphRevision */
         GraphRevision: {
@@ -757,6 +759,14 @@ export interface components {
              * @default false
              */
             causal_monitor_abstained: boolean;
+            /** Granger Failing */
+            granger_failing?: number | null;
+            /** Granger Levers */
+            granger_levers?: string[];
+            /** Granger Changes */
+            granger_changes?: {
+                [key: string]: unknown;
+            }[];
         };
         /**
          * InterventionEvidence
@@ -1057,6 +1067,8 @@ export interface components {
             };
             /** @description Engine consulted every few minutes and allowed to answer 'not yet'; the ML baseline acts whenever asked, so it is unchanged. */
             causal_monitoring?: components["schemas"]["Stats"] | null;
+            /** @description Second baseline: Granger root cause, same protocol as the ML one. */
+            granger?: components["schemas"]["Stats"] | null;
         };
         /** Scoreboard */
         Scoreboard: {
@@ -1120,6 +1132,16 @@ export interface components {
             abstain_rate?: number | null;
             /** Mean Time To Recommendation S */
             mean_time_to_recommendation_s?: number | null;
+            /**
+             * Mean Cost
+             * @description Mean total cost of the changes made per incident.
+             */
+            mean_cost?: number | null;
+            /**
+             * Cost Per Prevented
+             * @description Total cost of all changes / incidents prevented.
+             */
+            cost_per_prevented?: number | null;
         };
         /** SystemSummary */
         SystemSummary: {

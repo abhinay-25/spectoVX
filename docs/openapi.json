@@ -2022,6 +2022,17 @@
               }
             ],
             "title": "Causal Monitor Prevented"
+          },
+          "granger_prevented": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granger Prevented"
           }
         },
         "additionalProperties": false,
@@ -2180,6 +2191,32 @@
             "type": "boolean",
             "title": "Causal Monitor Abstained",
             "default": false
+          },
+          "granger_failing": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granger Failing"
+          },
+          "granger_levers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Granger Levers"
+          },
+          "granger_changes": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Granger Changes"
           }
         },
         "additionalProperties": false,
@@ -2914,6 +2951,17 @@
               }
             ],
             "description": "Engine consulted every few minutes and allowed to answer 'not yet'; the ML baseline acts whenever asked, so it is unchanged."
+          },
+          "granger": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Stats"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Second baseline: Granger root cause, same protocol as the ML one."
           }
         },
         "additionalProperties": false,
@@ -3084,6 +3132,30 @@
               }
             ],
             "title": "Mean Time To Recommendation S"
+          },
+          "mean_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Cost",
+            "description": "Mean total cost of the changes made per incident."
+          },
+          "cost_per_prevented": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Prevented",
+            "description": "Total cost of all changes / incidents prevented."
           }
         },
         "additionalProperties": false,

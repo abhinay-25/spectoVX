@@ -25,21 +25,41 @@
       "fixable": {
         "causal": {
           "mean_reduction": 0.855,
-          "prevented": 0.857
+          "prevented": 0.857,
+          "mean_cost": 0.761,
+          "cost_per_prevented": 0.888
         },
         "ml": {
           "mean_reduction": 0.463,
-          "prevented": 0.429
+          "prevented": 0.429,
+          "mean_cost": 1.223,
+          "cost_per_prevented": 2.854
+        },
+        "granger": {
+          "mean_reduction": 0.791,
+          "prevented": 0.714,
+          "mean_cost": 1.025,
+          "cost_per_prevented": 1.435
         }
       },
       "all": {
         "causal": {
           "mean_reduction": 0.338,
-          "prevented": 0.316
+          "prevented": 0.316,
+          "mean_cost": 0.413,
+          "cost_per_prevented": 1.308
         },
         "ml": {
           "mean_reduction": 0.178,
-          "prevented": 0.158
+          "prevented": 0.158,
+          "mean_cost": 1.067,
+          "cost_per_prevented": 6.76
+        },
+        "granger": {
+          "mean_reduction": 0.303,
+          "prevented": 0.263,
+          "mean_cost": 0.911,
+          "cost_per_prevented": 3.462
         }
       }
     },
@@ -54,7 +74,7 @@
       "truly_related": 3,
       "systems_with_a_flag": 3
     },
-    "mean_seconds_per_system": 26.7,
+    "mean_seconds_per_system": 26.4,
     "ci95": {
       "causal_prevented": [
         0.105,
@@ -81,14 +101,16 @@
           "ancestral_precision": 0.962,
           "recall": 0.873,
           "causal_prevented": 0.25,
-          "ml_prevented": 0.167
+          "ml_prevented": 0.167,
+          "granger_prevented": 0.25
         },
         "without": {
           "n": 7,
           "ancestral_precision": 0.897,
           "recall": 0.816,
           "causal_prevented": 0.429,
-          "ml_prevented": 0.143
+          "ml_prevented": 0.143,
+          "granger_prevented": 0.286
         }
       },
       "heavy_tails": {
@@ -97,14 +119,16 @@
           "ancestral_precision": 0.865,
           "recall": 0.753,
           "causal_prevented": 0.375,
-          "ml_prevented": 0.125
+          "ml_prevented": 0.125,
+          "granger_prevented": 0.375
         },
         "without": {
           "n": 11,
           "ancestral_precision": 0.992,
           "recall": 0.924,
           "causal_prevented": 0.273,
-          "ml_prevented": 0.182
+          "ml_prevented": 0.182,
+          "granger_prevented": 0.182
         }
       },
       "interactions": {
@@ -113,14 +137,16 @@
           "ancestral_precision": 0.881,
           "recall": 0.652,
           "causal_prevented": 0.286,
-          "ml_prevented": 0.143
+          "ml_prevented": 0.143,
+          "granger_prevented": 0.143
         },
         "without": {
           "n": 12,
           "ancestral_precision": 0.972,
           "recall": 0.968,
           "causal_prevented": 0.333,
-          "ml_prevented": 0.167
+          "ml_prevented": 0.167,
+          "granger_prevented": 0.333
         }
       },
       "long_delays": {
@@ -129,14 +155,16 @@
           "ancestral_precision": 0.963,
           "recall": 0.889,
           "causal_prevented": 0.4,
-          "ml_prevented": 0.2
+          "ml_prevented": 0.2,
+          "granger_prevented": 0.3
         },
         "without": {
           "n": 9,
           "ancestral_precision": 0.911,
           "recall": 0.81,
           "causal_prevented": 0.222,
-          "ml_prevented": 0.111
+          "ml_prevented": 0.111,
+          "granger_prevented": 0.222
         }
       },
       "missing": {
@@ -145,14 +173,16 @@
           "ancestral_precision": 0.935,
           "recall": 0.856,
           "causal_prevented": 0.4,
-          "ml_prevented": 0.2
+          "ml_prevented": 0.2,
+          "granger_prevented": 0.3
         },
         "without": {
           "n": 9,
           "ancestral_precision": 0.942,
           "recall": 0.846,
           "causal_prevented": 0.222,
-          "ml_prevented": 0.111
+          "ml_prevented": 0.111,
+          "granger_prevented": 0.222
         }
       },
       "regime_change": {
@@ -161,14 +191,16 @@
           "ancestral_precision": 0.911,
           "recall": 0.824,
           "causal_prevented": 0.3,
-          "ml_prevented": 0.2
+          "ml_prevented": 0.2,
+          "granger_prevented": 0.3
         },
         "without": {
           "n": 9,
           "ancestral_precision": 0.969,
           "recall": 0.882,
           "causal_prevented": 0.333,
-          "ml_prevented": 0.111
+          "ml_prevented": 0.111,
+          "granger_prevented": 0.222
         }
       },
       "scales": {
@@ -177,14 +209,16 @@
           "ancestral_precision": 0.932,
           "recall": 0.793,
           "causal_prevented": 0.167,
-          "ml_prevented": 0.167
+          "ml_prevented": 0.167,
+          "granger_prevented": 0.167
         },
         "without": {
           "n": 7,
           "ancestral_precision": 0.949,
           "recall": 0.952,
           "causal_prevented": 0.571,
-          "ml_prevented": 0.143
+          "ml_prevented": 0.143,
+          "granger_prevented": 0.429
         }
       },
       "time_step": {
@@ -193,14 +227,16 @@
           "ancestral_precision": 0.898,
           "recall": 0.82,
           "causal_prevented": 0.143,
-          "ml_prevented": 0.143
+          "ml_prevented": 0.143,
+          "granger_prevented": 0.143
         },
         "without": {
           "n": 12,
           "ancestral_precision": 0.962,
           "recall": 0.87,
           "causal_prevented": 0.417,
-          "ml_prevented": 0.167
+          "ml_prevented": 0.167,
+          "granger_prevented": 0.333
         }
       }
     }
@@ -228,7 +264,7 @@
       "ml_reduction": 1.0,
       "causal_loop_failing": 0,
       "ml_loop_failing": 0,
-      "seconds": 35.4,
+      "seconds": 34.6,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -237,7 +273,11 @@
         "regime_change",
         "scales",
         "time_step"
-      ]
+      ],
+      "granger_loop_failing": 0,
+      "causal_loop_cost": 0.4432,
+      "ml_loop_cost": 0.7761,
+      "granger_loop_cost": 0.7761
     },
     {
       "seed": 6001,
@@ -256,7 +296,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 17.0,
+      "seconds": 17.5,
       "unexplained_flags": 1,
       "unexplained_truly_related": 1,
       "traits": [
@@ -264,7 +304,11 @@
         "long_delays",
         "missing",
         "scales"
-      ]
+      ],
+      "granger_loop_failing": 58,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 1.1426,
+      "granger_loop_cost": 0.3882
     },
     {
       "seed": 6002,
@@ -288,14 +332,18 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 0,
       "ml_loop_failing": 3,
-      "seconds": 19.0,
+      "seconds": 19.3,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
         "interactions",
         "long_delays",
         "missing"
-      ]
+      ],
+      "granger_loop_failing": 58,
+      "causal_loop_cost": 1.1208,
+      "ml_loop_cost": 1.1208,
+      "granger_loop_cost": 0.4248
     },
     {
       "seed": 6003,
@@ -314,7 +362,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 52,
       "ml_loop_failing": 52,
-      "seconds": 27.9,
+      "seconds": 26.6,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -322,7 +370,11 @@
         "missing",
         "scales",
         "time_step"
-      ]
+      ],
+      "granger_loop_failing": 52,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 1.1278,
+      "granger_loop_cost": 0.5581
     },
     {
       "seed": 6004,
@@ -341,7 +393,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 28,
       "ml_loop_failing": 28,
-      "seconds": 29.1,
+      "seconds": 28.1,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -352,7 +404,11 @@
         "regime_change",
         "scales",
         "time_step"
-      ]
+      ],
+      "granger_loop_failing": 28,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 2.0258,
+      "granger_loop_cost": 0.768
     },
     {
       "seed": 6006,
@@ -371,14 +427,18 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 16.2,
+      "seconds": 14.7,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
         "regime_change",
         "scales",
         "time_step"
-      ]
+      ],
+      "granger_loop_failing": 58,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 0.5713,
+      "granger_loop_cost": 0.5713
     },
     {
       "seed": 6007,
@@ -399,7 +459,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 43,
       "ml_loop_failing": 58,
-      "seconds": 20.7,
+      "seconds": 19.4,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -408,7 +468,11 @@
         "regime_change",
         "scales",
         "time_step"
-      ]
+      ],
+      "granger_loop_failing": 57,
+      "causal_loop_cost": 1.9733,
+      "ml_loop_cost": 0.8456,
+      "granger_loop_cost": 1.1277
     },
     {
       "seed": 6008,
@@ -427,13 +491,17 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 14.9,
+      "seconds": 13.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
         "interactions",
         "scales"
-      ]
+      ],
+      "granger_loop_failing": 58,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 0.1884,
+      "granger_loop_cost": 0.0737
     },
     {
       "seed": 6009,
@@ -456,14 +524,18 @@
       "ml_reduction": 1.0,
       "causal_loop_failing": 0,
       "ml_loop_failing": 53,
-      "seconds": 25.1,
+      "seconds": 24.4,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
         "heavy_tails",
         "long_delays",
         "missing"
-      ]
+      ],
+      "granger_loop_failing": 0,
+      "causal_loop_cost": 0.9374,
+      "ml_loop_cost": 1.7985,
+      "granger_loop_cost": 0.9375
     },
     {
       "seed": 6010,
@@ -482,14 +554,18 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 28.9,
+      "seconds": 28.3,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
         "feedback",
         "heavy_tails",
         "regime_change"
-      ]
+      ],
+      "granger_loop_failing": 58,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 1.448,
+      "granger_loop_cost": 1.0358
     },
     {
       "seed": 6011,
@@ -512,14 +588,18 @@
       "ml_reduction": 0.224,
       "causal_loop_failing": 1,
       "ml_loop_failing": 45,
-      "seconds": 41.7,
+      "seconds": 40.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
         "feedback",
         "long_delays",
         "missing"
-      ]
+      ],
+      "granger_loop_failing": 1,
+      "causal_loop_cost": 0.5062,
+      "ml_loop_cost": 1.6908,
+      "granger_loop_cost": 0.5062
     },
     {
       "seed": 6012,
@@ -542,7 +622,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 29.6,
+      "seconds": 28.1,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -550,7 +630,11 @@
         "long_delays",
         "regime_change",
         "time_step"
-      ]
+      ],
+      "granger_loop_failing": 26,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 0.1784,
+      "granger_loop_cost": 0.9362
     },
     {
       "seed": 6013,
@@ -574,7 +658,7 @@
       "ml_reduction": 1.0,
       "causal_loop_failing": 0,
       "ml_loop_failing": 0,
-      "seconds": 53.7,
+      "seconds": 54.8,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -583,7 +667,11 @@
         "missing",
         "regime_change",
         "scales"
-      ]
+      ],
+      "granger_loop_failing": 0,
+      "causal_loop_cost": 0.8955,
+      "ml_loop_cost": 1.6337,
+      "granger_loop_cost": 1.6298
     },
     {
       "seed": 6014,
@@ -602,7 +690,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 17.7,
+      "seconds": 18.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -610,7 +698,11 @@
         "long_delays",
         "missing",
         "scales"
-      ]
+      ],
+      "granger_loop_failing": 58,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 0.574,
+      "granger_loop_cost": 1.2561
     },
     {
       "seed": 6015,
@@ -629,7 +721,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 27.7,
+      "seconds": 27.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -638,7 +730,11 @@
         "missing",
         "regime_change",
         "scales"
-      ]
+      ],
+      "granger_loop_failing": 56,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 0.772,
+      "granger_loop_cost": 1.4422
     },
     {
       "seed": 6016,
@@ -659,7 +755,7 @@
       "ml_reduction": 0.036,
       "causal_loop_failing": 23,
       "ml_loop_failing": 24,
-      "seconds": 23.0,
+      "seconds": 26.0,
       "unexplained_flags": 1,
       "unexplained_truly_related": 1,
       "traits": [
@@ -669,7 +765,11 @@
         "regime_change",
         "scales",
         "time_step"
-      ]
+      ],
+      "granger_loop_failing": 23,
+      "causal_loop_cost": 0.5487,
+      "ml_loop_cost": 0.414,
+      "granger_loop_cost": 0.5751
     },
     {
       "seed": 6017,
@@ -688,12 +788,16 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 12.0,
+      "seconds": 12.3,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
         "feedback"
-      ]
+      ],
+      "granger_loop_failing": 58,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 0.872,
+      "granger_loop_cost": 1.4593
     },
     {
       "seed": 6018,
@@ -712,7 +816,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 57,
       "ml_loop_failing": 57,
-      "seconds": 28.8,
+      "seconds": 30.0,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0,
       "traits": [
@@ -722,7 +826,11 @@
         "long_delays",
         "missing",
         "scales"
-      ]
+      ],
+      "granger_loop_failing": 57,
+      "causal_loop_cost": 0,
+      "ml_loop_cost": 1.7358,
+      "granger_loop_cost": 0.8833
     },
     {
       "seed": 6019,
@@ -745,14 +853,18 @@
       "ml_reduction": -0.149,
       "causal_loop_failing": 0,
       "ml_loop_failing": 56,
-      "seconds": 38.2,
+      "seconds": 38.4,
       "unexplained_flags": 1,
       "unexplained_truly_related": 1,
       "traits": [
         "heavy_tails",
         "interactions",
         "regime_change"
-      ]
+      ],
+      "granger_loop_failing": 0,
+      "causal_loop_cost": 1.4247,
+      "ml_loop_cost": 1.3639,
+      "granger_loop_cost": 1.9628
     }
   ],
   "errors": []

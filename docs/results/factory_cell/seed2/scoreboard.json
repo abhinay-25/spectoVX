@@ -21,14 +21,18 @@
       "mean_failure_reduction": 0.954,
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.958,
+      "mean_cost": 0.272,
+      "cost_per_prevented": 0.284,
       "abstain_rate": 0.0,
-      "mean_time_to_recommendation_s": 9.67
+      "mean_time_to_recommendation_s": 8.73
     },
     "baseline": {
       "prevented_rate": 1.0,
       "mean_failure_reduction": 0.998,
       "wrong_lever_rate": 0.0,
-      "acted_rate": 1.0
+      "acted_rate": 1.0,
+      "mean_cost": 0.322,
+      "cost_per_prevented": 0.322
     },
     "by_fault": {
       "ambient_heatwave": {
@@ -36,6 +40,7 @@
         "causal_prevented": 6,
         "ml_prevented": 6,
         "causal_monitor_prevented": 6,
+        "granger_prevented": 6,
         "fixable_by_a_lever": 6
       },
       "dull_tool": {
@@ -43,6 +48,7 @@
         "causal_prevented": 10,
         "ml_prevented": 10,
         "causal_monitor_prevented": 10,
+        "granger_prevented": 10,
         "fixable_by_a_lever": 10
       },
       "pump_degradation": {
@@ -50,6 +56,7 @@
         "causal_prevented": 7,
         "ml_prevented": 8,
         "causal_monitor_prevented": 8,
+        "granger_prevented": 8,
         "fixable_by_a_lever": 8
       }
     },
@@ -58,7 +65,17 @@
       "mean_failure_reduction": 0.998,
       "wrong_lever_rate": 0.0,
       "acted_rate": 1.0,
+      "mean_cost": 0.303,
+      "cost_per_prevented": 0.303,
       "abstain_rate": 0.0
+    },
+    "granger": {
+      "prevented_rate": 1.0,
+      "mean_failure_reduction": 1.0,
+      "wrong_lever_rate": 0.0,
+      "acted_rate": 1.0,
+      "mean_cost": 0.267,
+      "cost_per_prevented": 0.267
     }
   },
   "incidents": [
@@ -84,11 +101,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.7266
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 7.07,
+      "causal_time_s": 5.86,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -99,14 +117,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -121,10 +141,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.7266
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "ambient_heatwave",
@@ -148,11 +191,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.8004
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 7.4,
+      "causal_time_s": 6.37,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -163,14 +207,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -185,10 +231,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.8004
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -213,7 +282,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0599
         },
         {
           "attempt": 2,
@@ -222,11 +292,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0807
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 11.92,
+      "causal_time_s": 10.8,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -237,14 +308,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3500.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0667
         }
       ],
       "causal_monitor_failing": 0,
@@ -260,7 +333,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0599
         },
         {
           "attempt": 2,
@@ -269,10 +343,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0807
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -296,11 +393,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1148
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 11.17,
+      "causal_time_s": 9.77,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -311,14 +409,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -333,7 +433,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1148
         },
         {
           "attempt": 2,
@@ -342,10 +443,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 12
+          "minutes_after_page": 12,
+          "cost": 0.0403
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "ambient_heatwave",
@@ -371,11 +495,12 @@
           },
           "predicted_risk": 0.175,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.5175
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.36,
+      "causal_time_s": 8.09,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm"
@@ -386,14 +511,16 @@
           "changes": {
             "coolant_flow_lpm": 27.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1442
         },
         {
           "attempt": 2,
           "changes": {
             "coolant_flow_lpm": 30.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0288
         }
       ],
       "causal_monitor_failing": 0,
@@ -411,7 +538,8 @@
           },
           "predicted_risk": 0.175,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.5175
         },
         {
           "attempt": 2,
@@ -420,10 +548,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 20
+          "minutes_after_page": 20,
+          "cost": 0.0458
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -447,11 +598,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0813
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.29,
+      "causal_time_s": 7.92,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -462,14 +614,16 @@
           "changes": {
             "spindle_speed_rpm": 6458.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.113
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3311.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1399
         }
       ],
       "causal_monitor_failing": 0,
@@ -484,7 +638,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0813
         },
         {
           "attempt": 2,
@@ -493,10 +648,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 20
+          "minutes_after_page": 20,
+          "cost": 0.0497
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -520,7 +698,8 @@
           },
           "predicted_risk": 0.075,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0556
         },
         {
           "attempt": 2,
@@ -529,11 +708,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.1513
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.69,
+      "causal_time_s": 9.56,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -544,14 +724,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 1,
@@ -566,7 +748,8 @@
           },
           "predicted_risk": 0.075,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0556
         },
         {
           "attempt": 2,
@@ -575,10 +758,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.1513
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -603,7 +809,8 @@
           },
           "predicted_risk": 0.095,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.061
         },
         {
           "attempt": 2,
@@ -612,11 +819,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.1444
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.65,
+      "causal_time_s": 9.25,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -627,14 +835,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 1,
@@ -650,7 +860,8 @@
           },
           "predicted_risk": 0.095,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.061
         },
         {
           "attempt": 2,
@@ -659,10 +870,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.1444
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -687,7 +921,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0614
         },
         {
           "attempt": 2,
@@ -696,11 +931,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0311
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.03,
+      "causal_time_s": 7.51,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -711,14 +947,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -734,7 +972,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0614
         },
         {
           "attempt": 2,
@@ -743,10 +982,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0311
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -770,11 +1032,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1181
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.04,
+      "causal_time_s": 8.01,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -785,14 +1048,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -807,7 +1072,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1181
         },
         {
           "attempt": 2,
@@ -816,10 +1082,33 @@
           },
           "predicted_risk": 0.2,
           "abstain_flag": false,
-          "minutes_after_page": 24
+          "minutes_after_page": 24,
+          "cost": 0.055
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -843,11 +1132,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1081
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.51,
+      "causal_time_s": 9.11,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -858,14 +1148,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -880,7 +1172,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1081
         },
         {
           "attempt": 2,
@@ -889,10 +1182,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 16
+          "minutes_after_page": 16,
+          "cost": 0.0579
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -916,11 +1232,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0563
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 12.05,
+      "causal_time_s": 11.04,
       "ml_failing": 2,
       "ml_levers": [
         "coolant_flow_lpm"
@@ -931,14 +1248,16 @@
           "changes": {
             "coolant_flow_lpm": 13.583333333333334
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0152
         },
         {
           "attempt": 2,
           "changes": {
             "coolant_flow_lpm": 28.583333333333336
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1442
         }
       ],
       "causal_monitor_failing": 0,
@@ -953,7 +1272,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0563
         },
         {
           "attempt": 2,
@@ -962,10 +1282,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 8
+          "minutes_after_page": 8,
+          "cost": 0.0667
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -989,11 +1332,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.118
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.44,
+      "causal_time_s": 9.0,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm"
@@ -1004,14 +1348,16 @@
           "changes": {
             "coolant_flow_lpm": 27.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1442
         },
         {
           "attempt": 2,
           "changes": {
             "coolant_flow_lpm": 30.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0288
         }
       ],
       "causal_monitor_failing": 0,
@@ -1027,7 +1373,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.118
         },
         {
           "attempt": 2,
@@ -1036,10 +1383,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 24
+          "minutes_after_page": 24,
+          "cost": 0.1392
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -1063,11 +1433,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1336
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.4,
+      "causal_time_s": 8.83,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1078,14 +1449,16 @@
           "changes": {
             "spindle_speed_rpm": 7042.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.087
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3042.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1778
         }
       ],
       "causal_monitor_failing": 0,
@@ -1100,7 +1473,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1336
         },
         {
           "attempt": 2,
@@ -1109,10 +1483,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 8
+          "minutes_after_page": 8,
+          "cost": 0.0309
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -1136,11 +1533,12 @@
           },
           "predicted_risk": 0.095,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0498
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 8.73,
+      "causal_time_s": 8.38,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1151,14 +1549,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -1173,10 +1573,33 @@
           },
           "predicted_risk": 0.095,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0498
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "ambient_heatwave",
@@ -1202,11 +1625,12 @@
           },
           "predicted_risk": 0.075,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.5175
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.96,
+      "causal_time_s": 8.98,
       "ml_failing": 1,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1218,14 +1642,16 @@
           "changes": {
             "coolant_flow_lpm": 27.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1442
         },
         {
           "attempt": 2,
           "changes": {
             "feed_rate": 0.05
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.8571
         }
       ],
       "causal_monitor_failing": 0,
@@ -1243,7 +1669,8 @@
           },
           "predicted_risk": 0.075,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.5175
         },
         {
           "attempt": 2,
@@ -1252,10 +1679,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 24
+          "minutes_after_page": 24,
+          "cost": 0.0535
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -1279,11 +1729,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.4286
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.92,
+      "causal_time_s": 9.87,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1295,14 +1746,16 @@
           "changes": {
             "coolant_flow_lpm": 27.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1442
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         }
       ],
       "causal_monitor_failing": 0,
@@ -1317,10 +1770,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.4286
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -1344,11 +1820,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0556
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.56,
+      "causal_time_s": 8.59,
       "ml_failing": 0,
       "ml_levers": [
         "feed_rate",
@@ -1360,14 +1837,16 @@
           "changes": {
             "feed_rate": 0.05
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.8571
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         }
       ],
       "causal_monitor_failing": 0,
@@ -1382,7 +1861,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0556
         },
         {
           "attempt": 2,
@@ -1391,10 +1871,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 16
+          "minutes_after_page": 16,
+          "cost": 0.0056
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "ambient_heatwave",
@@ -1418,11 +1921,12 @@
           },
           "predicted_risk": 0.105,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.8571
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 7.29,
+      "causal_time_s": 7.03,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1433,14 +1937,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -1455,10 +1961,33 @@
           },
           "predicted_risk": 0.105,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.8571
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -1483,7 +2012,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0334
         },
         {
           "attempt": 2,
@@ -1492,11 +2022,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.1204
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 13.12,
+      "causal_time_s": 12.92,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1507,14 +2038,16 @@
           "changes": {
             "spindle_speed_rpm": 5292.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1648
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1019
         }
       ],
       "causal_monitor_failing": 0,
@@ -1530,7 +2063,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0334
         },
         {
           "attempt": 2,
@@ -1539,10 +2073,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.1204
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "ambient_heatwave",
@@ -1566,11 +2123,12 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.8322
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 7.91,
+      "causal_time_s": 6.71,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1581,14 +2139,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -1603,10 +2163,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.8322
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "dull_tool",
@@ -1630,11 +2213,12 @@
           },
           "predicted_risk": 0.085,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0778
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 12.31,
+      "causal_time_s": 11.23,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1646,14 +2230,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "coolant_flow_lpm": 27.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1442
         }
       ],
       "causal_monitor_failing": 0,
@@ -1668,7 +2254,8 @@
           },
           "predicted_risk": 0.085,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0778
         },
         {
           "attempt": 2,
@@ -1677,10 +2264,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 20
+          "minutes_after_page": 20,
+          "cost": 0.0293
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -1696,7 +2306,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 7.07,
+      "causal_time_s": 6.62,
       "ml_failing": 0,
       "ml_levers": [
         "coolant_flow_lpm",
@@ -1708,14 +2318,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "coolant_flow_lpm": 27.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.1442
         }
       ],
       "causal_monitor_failing": 1,
@@ -1730,7 +2342,8 @@
           },
           "predicted_risk": 0.08,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0289
         },
         {
           "attempt": 2,
@@ -1739,10 +2352,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 12
+          "minutes_after_page": 12,
+          "cost": 0.0963
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     },
     {
       "fault": "pump_degradation",
@@ -1766,11 +2402,12 @@
           },
           "predicted_risk": 0.11,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1442
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 9.16,
+      "causal_time_s": 7.98,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -1781,14 +2418,16 @@
           "changes": {
             "spindle_speed_rpm": 5000.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1778
         },
         {
           "attempt": 2,
           "changes": {
             "spindle_speed_rpm": 3000.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0889
         }
       ],
       "causal_monitor_failing": 0,
@@ -1803,7 +2442,8 @@
           },
           "predicted_risk": 0.11,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.1442
         },
         {
           "attempt": 2,
@@ -1812,14 +2452,37 @@
           },
           "predicted_risk": 0.19,
           "abstain_flag": false,
-          "minutes_after_page": 16
+          "minutes_after_page": 16,
+          "cost": 0.0288
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "spindle_speed_rpm"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "spindle_speed_rpm": 5000.0
+          },
+          "method": "granger",
+          "cost": 0.1778
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "spindle_speed_rpm": 3000.0
+          },
+          "method": "granger",
+          "cost": 0.0889
+        }
+      ]
     }
   ],
   "runtime_s": {
-    "graph": 4.3,
-    "total": 751.5
+    "graph": 3.7,
+    "total": 679.8
   }
 }

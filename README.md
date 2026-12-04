@@ -97,11 +97,11 @@ then `python scripts/update_readme_results.py` fills these tables from `docs/res
 
 | Domain | History (seed) | Incidents that hurt | Prevented: causal vs ML | Failing minutes avoided | Wrong lever | Mean cost of the changes |
 |---|---|---|---|---|---|---|
-| cloud_checkout | 1 | 20 | **65%** vs 0% | **69%** vs 0% | **11%** vs 100% | – |
-| cloud_checkout | 2 | 12 | 8% vs **42%** | **47%** vs 45% | **0%** vs 46% | – |
-| cloud_checkout | 3 | 17 | **29%** vs 6% | **39%** vs 1% | **0%** vs 88% | – |
-| factory_cell | 1 | 12 | 42% vs **92%** | 49% vs **92%** | 0% vs 0% | – |
-| factory_cell | 2 | 24 | 96% vs **100%** | 95% vs **100%** | 0% vs 0% | – |
+| cloud_checkout | 1 | 20 | **65%** vs 0% | **69%** vs 0% | **11%** vs 100% | 0.69 vs **0.36** |
+| cloud_checkout | 2 | 12 | 8% vs **42%** | **47%** vs 45% | **0%** vs 46% | 0.71 vs **0.11** |
+| cloud_checkout | 3 | 17 | **29%** vs 6% | **39%** vs 1% | **0%** vs 88% | **0.53** vs 0.66 |
+| factory_cell | 1 | 12 | 42% vs **92%** | 49% vs **92%** | 0% vs 0% | **0.03** vs 0.26 |
+| factory_cell | 2 | 24 | 96% vs **100%** | 95% vs **100%** | 0% vs 0% | **0.27** vs 0.32 |
 
 **Monitoring protocol**: each method is consulted every 4 minutes for 40 minutes after the page and may make at most two changes. The engine may answer "not yet" until its risk forecast crosses the target (this is how the live control room works). The ML baseline proposes a fix whenever it is asked, so its numbers are the same as above.
 
@@ -113,7 +113,17 @@ then `python scripts/update_readme_results.py` fills these tables from `docs/res
 | factory_cell | 1 | 12 | 92% vs 92% | **97%** vs 92% | 0% vs 0% |
 | factory_cell | 2 | 24 | 100% vs 100% | 100% vs 100% | 0% vs 0% |
 
-All runs on the same code (commit `8a4f3c9`). Better value in bold. Outcomes measured in the simulator over the hour after the page, against doing nothing from the same moment.
+**Second baseline: Granger root cause** (the lever with the strongest Granger evidence on the failure metric, moved its full allowed step the way its coefficients say; paged protocol, same two attempts).
+
+| Domain | History (seed) | Prevented: causal vs Granger | Failing minutes avoided | Wrong lever | Mean cost of the changes |
+|---|---|---|---|---|---|
+| cloud_checkout | 1 | **65%** vs 0% | **69%** vs -105% | **11%** vs 80% | **0.69** vs 0.88 |
+| cloud_checkout | 2 | 8% vs **50%** | 47% vs **51%** | **0%** vs 46% | 0.71 vs **0.10** |
+| cloud_checkout | 3 | **29%** vs 0% | **39%** vs -31% | **0%** vs 100% | **0.53** vs 1.42 |
+| factory_cell | 1 | 42% vs **100%** | 49% vs **100%** | 0% vs 0% | **0.03** vs 0.27 |
+| factory_cell | 2 | 96% vs **100%** | 95% vs **100%** | 0% vs 0% | 0.27 vs 0.27 |
+
+All runs on the same code (commit `74a2a52`). Better value in bold. Outcomes measured in the simulator over the hour after the page, against doing nothing from the same moment.
 <!-- /SCOREBOARD -->
 
 ### Generalisation: systems nobody designed
@@ -152,7 +162,7 @@ Granger root cause moves its lever by the full allowed step every time; the engi
 | 7000 | 20 | 0 | 0.94 | 0.81 | **20%** vs 15% | **34%** vs 30% |
 | **All** | 59 | 0 | 0.93 | 0.81 | **25%** vs 14% | **37%** vs 24% |
 
-95% bootstrap intervals over systems: causal prevented 15%–37%, ML 5%–22%, lead +5% to +20%. All incidents count, including those no single lever can fix (the engine is expected to abstain).
+95% bootstrap intervals over systems: causal prevented 15%–37%, ML 5%–22%, lead +5% to +20%. Granger root cause, same loop: prevented 25%, minutes avoided 38%. Mean cost of the changes: causal 0.51, ML 1.01, Granger 0.81. All incidents count, including those no single lever can fix (the engine is expected to abstain).
 
 | Complication | Systems with it | Ancestral precision with / without | Causal prevented with / without | ML prevented with / without |
 |---|---|---|---|---|
@@ -182,10 +192,10 @@ On the unchanged demo runs the same check also caught 3 real links that the firs
 <!-- BENCHMARK -->
 | Variables | Discovery (s) | Model fit (s) | Recommendation (s) | Precision | Recall | Ancestral precision |
 |---|---|---|---|---|---|---|
-| 10 | 1.7 | 4.9 | 1.4 | 0.85 | 0.90 | 0.85 |
-| 20 | 21.6 | 11.6 | 2.4 | 0.83 | 0.78 | 0.86 |
-| 30 | 42.8 | 18.6 | 6.6 | 0.77 | 0.86 | 0.83 |
-| 40 | 83.3 | 23.3 | 16.0 | 0.85 | 0.89 | 0.88 |
+| 10 | 1.7 | 4.4 | 1.6 | 0.85 | 0.90 | 0.85 |
+| 20 | 20.9 | 10.9 | 3.5 | 0.83 | 0.78 | 0.86 |
+| 30 | 41.0 | 16.0 | 6.3 | 0.77 | 0.86 | 0.83 |
+| 40 | 78.3 | 23.2 | 15.0 | 0.85 | 0.89 | 0.88 |
 
 Random systems, 3 per size, same history length; machine: x86_64, Linux.
 <!-- /BENCHMARK -->

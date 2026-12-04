@@ -297,6 +297,8 @@ class Stats(_M):
     acted_rate: float = Field(ge=0, le=1)
     abstain_rate: float | None = None
     mean_time_to_recommendation_s: float | None = None
+    mean_cost: float | None = Field(None, description="Mean total cost of the changes made per incident.")
+    cost_per_prevented: float | None = Field(None, description="Total cost of all changes / incidents prevented.")
 
 
 class FaultSummary(_M):
@@ -305,6 +307,7 @@ class FaultSummary(_M):
     ml_prevented: int
     fixable_by_a_lever: int
     causal_monitor_prevented: int | None = None
+    granger_prevented: int | None = None
 
 
 class ScoreSummary(_M):
@@ -314,6 +317,7 @@ class ScoreSummary(_M):
     by_fault: dict[str, FaultSummary]
     causal_monitoring: Stats | None = Field(None, description="Engine consulted every few minutes and allowed to "
                                             "answer 'not yet'; the ML baseline acts whenever asked, so it is unchanged.")
+    granger: Stats | None = Field(None, description="Second baseline: Granger root cause, same protocol as the ML one.")
 
 
 class IncidentRow(_M):
@@ -334,6 +338,9 @@ class IncidentRow(_M):
     causal_monitor_levers: list[str] = Field(default_factory=list)
     causal_monitor_changes: list[dict] = Field(default_factory=list)
     causal_monitor_abstained: bool = False
+    granger_failing: int | None = None
+    granger_levers: list[str] = Field(default_factory=list)
+    granger_changes: list[dict] = Field(default_factory=list)
 
 
 class Scoreboard(_M):

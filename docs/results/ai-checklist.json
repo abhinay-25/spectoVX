@@ -3,16 +3,16 @@
   "scenarios": {
     "payment_slowdown_dinner": {
       "median_seconds": {
-        "prepare_s": 0.05,
-        "graph_cold_s": 30.34,
+        "prepare_s": 0.04,
+        "graph_cold_s": 26.35,
         "graph_cached_s": 0.0,
-        "equations_s": 13.54,
-        "ensemble_s": 1.75,
-        "recommend_s": 5.52,
-        "ml_baseline_s": 0.41,
+        "equations_s": 12.61,
+        "ensemble_s": 1.83,
+        "recommend_s": 5.32,
+        "ml_baseline_s": 0.42,
         "verify_s": 0.01,
-        "end_to_end_cold_s": 50.32,
-        "end_to_end_cached_s": 20.85
+        "end_to_end_cold_s": 46.98,
+        "end_to_end_cached_s": 19.82
       },
       "fix": {
         "payment_replicas": [
@@ -29,15 +29,15 @@
     "bad_deploy": {
       "median_seconds": {
         "prepare_s": 0.04,
-        "graph_cold_s": 16.44,
+        "graph_cold_s": 16.33,
         "graph_cached_s": 0.0,
-        "equations_s": 13.53,
-        "ensemble_s": 3.63,
-        "recommend_s": 11.41,
-        "ml_baseline_s": 0.57,
+        "equations_s": 12.88,
+        "ensemble_s": 3.31,
+        "recommend_s": 9.7,
+        "ml_baseline_s": 0.51,
         "verify_s": 0.01,
-        "end_to_end_cold_s": 45.79,
-        "end_to_end_cached_s": 29.35
+        "end_to_end_cold_s": 42.52,
+        "end_to_end_cached_s": 25.98
       },
       "fix": {
         "db_pool_size": [
@@ -57,16 +57,16 @@
     },
     "cache_storm": {
       "median_seconds": {
-        "prepare_s": 0.05,
-        "graph_cold_s": 20.3,
+        "prepare_s": 0.04,
+        "graph_cold_s": 16.8,
         "graph_cached_s": 0.0,
-        "equations_s": 13.08,
-        "ensemble_s": 1.76,
-        "recommend_s": 5.94,
-        "ml_baseline_s": 0.82,
+        "equations_s": 12.42,
+        "ensemble_s": 1.71,
+        "recommend_s": 5.77,
+        "ml_baseline_s": 0.77,
         "verify_s": 0.01,
-        "end_to_end_cold_s": 40.55,
-        "end_to_end_cached_s": 20.96
+        "end_to_end_cold_s": 37.23,
+        "end_to_end_cached_s": 19.82
       },
       "fix": {
         "db_pool_size": [
@@ -87,8 +87,8 @@
   },
   "history_rows": 10090,
   "variables_and_events": 15,
-  "retests_10_s": 127.1,
-  "peak_memory_mb": 316,
+  "retests_10_s": 117.7,
+  "peak_memory_mb": 319,
   "machine": {
     "cpu": "x86_64",
     "logical_cpus": 2,

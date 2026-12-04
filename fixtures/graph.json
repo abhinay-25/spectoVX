@@ -2,7 +2,7 @@
   "_fixture": true,
   "system_id": "cloud_checkout",
   "rev": 2,
-  "created_at": "2026-12-04T12:01:25+00:00",
+  "created_at": "2026-12-04T16:34:02+00:00",
   "data_window": {
     "start": "2026-12-01 19:50:00",
     "end": "2026-12-08 19:49:00",
@@ -120,7 +120,8 @@
       "alt_lags": [
         4
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "traffic_rps__web_cpu_pct__0",
@@ -133,7 +134,8 @@
       "n_boot": 20,
       "p_value": 7.454579622816898e-272,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "traffic_rps__payment_latency_ms__1",
@@ -149,7 +151,8 @@
         2,
         3
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "traffic_rps__error_rate_pct__1",
@@ -164,7 +167,8 @@
       "alt_lags": [
         2
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "web_replicas__web_cpu_pct__0",
@@ -177,7 +181,14 @@
       "n_boot": 20,
       "p_value": 0.0,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": {
+        "tested": 51,
+        "agreed": 46,
+        "opposed": 3,
+        "from_fixes": 0,
+        "verdict": "confirmed"
+      }
     },
     {
       "id": "web_replicas__p99_latency_ms__0",
@@ -192,7 +203,14 @@
       "alt_lags": [
         4
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": {
+        "tested": 51,
+        "agreed": 37,
+        "opposed": 0,
+        "from_fixes": 0,
+        "verdict": "confirmed"
+      }
     },
     {
       "id": "payment_replicas__payment_latency_ms__1",
@@ -208,7 +226,14 @@
         2,
         3
       ],
-      "origin": "knowledge"
+      "origin": "knowledge",
+      "tests": {
+        "tested": 7,
+        "agreed": 2,
+        "opposed": 0,
+        "from_fixes": 0,
+        "verdict": null
+      }
     },
     {
       "id": "db_pool_size__db_latency_ms__1",
@@ -223,7 +248,14 @@
       "alt_lags": [
         2
       ],
-      "origin": "knowledge"
+      "origin": "knowledge",
+      "tests": {
+        "tested": 7,
+        "agreed": 1,
+        "opposed": 0,
+        "from_fixes": 0,
+        "verdict": null
+      }
     },
     {
       "id": "cache_ttl_s__cache_hit_rate__1",
@@ -238,7 +270,14 @@
       "alt_lags": [
         2
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": {
+        "tested": 8,
+        "agreed": 8,
+        "opposed": 0,
+        "from_fixes": 0,
+        "verdict": "confirmed"
+      }
     },
     {
       "id": "web_cpu_pct__p99_latency_ms__0",
@@ -251,7 +290,8 @@
       "n_boot": 20,
       "p_value": 3.633537113850158e-107,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "cache_hit_rate__db_latency_ms__1",
@@ -266,7 +306,8 @@
       "alt_lags": [
         3
       ],
-      "origin": "knowledge"
+      "origin": "knowledge",
+      "tests": null
     },
     {
       "id": "db_latency_ms__p99_latency_ms__0",
@@ -281,7 +322,8 @@
       "alt_lags": [
         2
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "payment_latency_ms__p99_latency_ms__0",
@@ -294,7 +336,8 @@
       "n_boot": 20,
       "p_value": 0.0,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "payment_latency_ms__error_rate_pct__1",
@@ -307,7 +350,8 @@
       "n_boot": 20,
       "p_value": 9.022981257052788e-12,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "p99_latency_ms__error_rate_pct__1",
@@ -323,7 +367,8 @@
         2,
         3
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "error_rate_pct__db_pool_size__2",
@@ -339,7 +384,8 @@
         3,
         4
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "error_rate_pct__db_latency_ms__1",
@@ -352,7 +398,8 @@
       "n_boot": 20,
       "p_value": 4.888546539763244e-11,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "cache_flush__cache_hit_rate__0",
@@ -365,7 +412,8 @@
       "n_boot": 20,
       "p_value": 0.0,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "cache_flush__db_latency_ms__1",
@@ -378,7 +426,8 @@
       "n_boot": 20,
       "p_value": 1.5381283220905213e-85,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "campaign_start__traffic_rps__0",
@@ -391,7 +440,8 @@
       "n_boot": 20,
       "p_value": 0.0,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "campaign_start__web_cpu_pct__0",
@@ -406,7 +456,8 @@
       "alt_lags": [
         2
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "campaign_start__p99_latency_ms__0",
@@ -422,7 +473,8 @@
         1,
         2
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "provider_degradation__payment_latency_ms__0",
@@ -438,7 +490,8 @@
         4,
         5
       ],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "provider_degradation__p99_latency_ms__0",
@@ -451,7 +504,8 @@
       "n_boot": 20,
       "p_value": 2.4500184559415903e-12,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "web_replicas__payment_latency_ms__0__corr",
@@ -464,7 +518,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "traffic_rps__p99_latency_ms__0__corr",
@@ -477,7 +532,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "web_replicas__db_latency_ms__0__corr",
@@ -490,7 +546,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "cache_ttl_s__db_latency_ms__2__corr",
@@ -503,7 +560,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "web_replicas__db_pool_size__5__corr",
@@ -516,7 +574,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "db_pool_size__traffic_rps__0__corr",
@@ -529,7 +588,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     },
     {
       "id": "p99_latency_ms__failure__0",
@@ -542,7 +602,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "definition"
+      "origin": "definition",
+      "tests": null
     },
     {
       "id": "error_rate_pct__failure__0",
@@ -555,7 +616,8 @@
       "n_boot": 0,
       "p_value": null,
       "alt_lags": [],
-      "origin": "definition"
+      "origin": "definition",
+      "tests": null
     },
     {
       "id": "web_cpu_pct__db_latency_ms__0__hidden",
@@ -568,9 +630,13 @@
       "n_boot": 0,
       "p_value": 0.000722878888937462,
       "alt_lags": [],
-      "origin": "discovered"
+      "origin": "discovered",
+      "tests": null
     }
   ],
   "overall_stability": 0.879,
-  "trigger": "re-tested 20 times"
+  "trigger": "re-tested 20 times",
+  "added": [],
+  "removed": [],
+  "change_note": "No cause links changed."
 }

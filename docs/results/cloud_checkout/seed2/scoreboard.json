@@ -21,14 +21,18 @@
       "mean_failure_reduction": 0.468,
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.917,
+      "mean_cost": 0.708,
+      "cost_per_prevented": 8.501,
       "abstain_rate": 0.0,
-      "mean_time_to_recommendation_s": 18.96
+      "mean_time_to_recommendation_s": 18.16
     },
     "baseline": {
       "prevented_rate": 0.417,
       "mean_failure_reduction": 0.453,
       "wrong_lever_rate": 0.455,
-      "acted_rate": 1.0
+      "acted_rate": 1.0,
+      "mean_cost": 0.108,
+      "cost_per_prevented": 0.26
     },
     "by_fault": {
       "bad_deploy_query": {
@@ -36,6 +40,7 @@
         "causal_prevented": 1,
         "ml_prevented": 4,
         "causal_monitor_prevented": 2,
+        "granger_prevented": 4,
         "fixable_by_a_lever": 4
       },
       "cache_flush_storm": {
@@ -43,6 +48,7 @@
         "causal_prevented": 0,
         "ml_prevented": 1,
         "causal_monitor_prevented": 0,
+        "granger_prevented": 2,
         "fixable_by_a_lever": 2
       },
       "payment_provider_slowdown": {
@@ -50,6 +56,7 @@
         "causal_prevented": 0,
         "ml_prevented": 0,
         "causal_monitor_prevented": 1,
+        "granger_prevented": 0,
         "fixable_by_a_lever": 1
       },
       "traffic_surge": {
@@ -57,6 +64,7 @@
         "causal_prevented": 0,
         "ml_prevented": 0,
         "causal_monitor_prevented": 0,
+        "granger_prevented": 0,
         "fixable_by_a_lever": 4
       }
     },
@@ -65,7 +73,17 @@
       "mean_failure_reduction": 0.518,
       "wrong_lever_rate": 0.091,
       "acted_rate": 1.0,
+      "mean_cost": 0.743,
+      "cost_per_prevented": 2.972,
       "abstain_rate": 0.0
+    },
+    "granger": {
+      "prevented_rate": 0.5,
+      "mean_failure_reduction": 0.509,
+      "wrong_lever_rate": 0.455,
+      "acted_rate": 1.0,
+      "mean_cost": 0.095,
+      "cost_per_prevented": 0.191
     }
   },
   "incidents": [
@@ -90,7 +108,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0003
         },
         {
           "attempt": 2,
@@ -99,11 +118,12 @@
           },
           "predicted_risk": 0.035,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0082
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 23.36,
+      "causal_time_s": 22.42,
       "ml_failing": 20,
       "ml_levers": [
         "db_pool_size"
@@ -114,14 +134,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 56.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.06
         }
       ],
       "causal_monitor_failing": 23,
@@ -137,7 +159,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0003
         },
         {
           "attempt": 2,
@@ -146,10 +169,33 @@
           },
           "predicted_risk": 0.035,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0082
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "bad_deploy_query",
@@ -173,7 +219,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0491
         },
         {
           "attempt": 2,
@@ -182,11 +229,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0714
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.61,
+      "causal_time_s": 18.93,
       "ml_failing": 4,
       "ml_levers": [
         "db_pool_size"
@@ -197,14 +245,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0273
         }
       ],
       "causal_monitor_failing": 37,
@@ -220,7 +270,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0491
         },
         {
           "attempt": 2,
@@ -229,10 +280,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0714
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 4,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "traffic_surge",
@@ -255,7 +329,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0218
         },
         {
           "attempt": 2,
@@ -264,11 +339,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 21.43,
+      "causal_time_s": 20.66,
       "ml_failing": 46,
       "ml_levers": [
         "db_pool_size"
@@ -279,14 +355,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 50.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0682
         }
       ],
       "causal_monitor_failing": 15,
@@ -302,7 +380,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0218
         },
         {
           "attempt": 2,
@@ -311,10 +390,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 45,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "traffic_surge",
@@ -337,7 +439,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0395
         },
         {
           "attempt": 2,
@@ -346,11 +449,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 19.98,
+      "causal_time_s": 17.62,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -361,14 +465,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 50.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0682
         }
       ],
       "causal_monitor_failing": 10,
@@ -384,7 +490,8 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0395
         },
         {
           "attempt": 2,
@@ -393,10 +500,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 45,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "traffic_surge",
@@ -416,7 +546,8 @@
           },
           "predicted_risk": 0.015,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0082
         },
         {
           "attempt": 2,
@@ -425,11 +556,12 @@
           },
           "predicted_risk": 0.055,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0082
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 21.85,
+      "causal_time_s": 18.63,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size"
@@ -440,14 +572,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 50.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0682
         }
       ],
       "causal_monitor_failing": 58,
@@ -462,7 +596,8 @@
           },
           "predicted_risk": 0.015,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0082
         },
         {
           "attempt": 2,
@@ -471,10 +606,33 @@
           },
           "predicted_risk": 0.055,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0082
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 58,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "bad_deploy_query",
@@ -498,7 +656,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0218
         },
         {
           "attempt": 2,
@@ -507,11 +666,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.001
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.89,
+      "causal_time_s": 19.56,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -522,14 +682,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0273
         }
       ],
       "causal_monitor_failing": 58,
@@ -545,7 +707,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0218
         },
         {
           "attempt": 2,
@@ -554,10 +717,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.001
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "bad_deploy_query",
@@ -580,11 +766,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0491
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 20.28,
+      "causal_time_s": 19.29,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -595,14 +782,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0273
         }
       ],
       "causal_monitor_failing": 5,
@@ -618,7 +807,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0491
         },
         {
           "attempt": 2,
@@ -628,10 +818,33 @@
           },
           "predicted_risk": 0.37,
           "abstain_flag": true,
-          "minutes_after_page": 8
+          "minutes_after_page": 8,
+          "cost": 0.0491
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "traffic_surge",
@@ -654,7 +867,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0641
         },
         {
           "attempt": 2,
@@ -663,11 +877,12 @@
           },
           "predicted_risk": 0.045,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.97,
+      "causal_time_s": 14.63,
       "ml_failing": 26,
       "ml_levers": [
         "db_pool_size"
@@ -678,14 +893,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0273
         }
       ],
       "causal_monitor_failing": 4,
@@ -701,7 +918,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0641
         },
         {
           "attempt": 2,
@@ -710,10 +928,33 @@
           },
           "predicted_risk": 0.045,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 26,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "bad_deploy_query",
@@ -736,7 +977,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0491
         },
         {
           "attempt": 2,
@@ -745,11 +987,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0464
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 19.49,
+      "causal_time_s": 18.07,
       "ml_failing": 4,
       "ml_levers": [
         "db_pool_size"
@@ -760,14 +1003,16 @@
           "changes": {
             "db_pool_size": 100.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0682
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0273
         }
       ],
       "causal_monitor_failing": 4,
@@ -782,7 +1027,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0491
         },
         {
           "attempt": 2,
@@ -791,10 +1037,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0464
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 4,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -816,11 +1085,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.0909
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 19.89,
+      "causal_time_s": 17.46,
       "ml_failing": 36,
       "ml_levers": [
         "db_pool_size"
@@ -831,14 +1101,16 @@
           "changes": {
             "db_pool_size": 89.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0532
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0423
         }
       ],
       "causal_monitor_failing": 3,
@@ -853,7 +1125,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.0909
         },
         {
           "attempt": 2,
@@ -862,10 +1135,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 16
+          "minutes_after_page": 16,
+          "cost": 0.3636
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 36,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "cache_flush_storm",
@@ -879,7 +1175,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 13.49,
+      "causal_time_s": 15.52,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size"
@@ -890,14 +1186,16 @@
           "changes": {
             "db_pool_size": 78.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0382
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0573
         }
       ],
       "causal_monitor_failing": 9,
@@ -912,7 +1210,8 @@
           },
           "predicted_risk": 0.185,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0023
         },
         {
           "attempt": 2,
@@ -921,10 +1220,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 12
+          "minutes_after_page": 12,
+          "cost": 0.0004
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 0,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     },
     {
       "fault": "traffic_surge",
@@ -947,7 +1269,8 @@
           },
           "predicted_risk": 0.045,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0627
         },
         {
           "attempt": 2,
@@ -956,11 +1279,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.4545
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.31,
+      "causal_time_s": 15.18,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size"
@@ -971,14 +1295,16 @@
           "changes": {
             "db_pool_size": 78.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0382
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 120.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.0573
         }
       ],
       "causal_monitor_failing": 19,
@@ -994,7 +1320,8 @@
           },
           "predicted_risk": 0.045,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0627
         },
         {
           "attempt": 2,
@@ -1003,14 +1330,37 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.4545
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 58,
+      "granger_levers": [
+        "db_pool_size"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "db_pool_size": 100.0
+          },
+          "method": "granger",
+          "cost": 0.0682
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "db_pool_size": 120.0
+          },
+          "method": "granger",
+          "cost": 0.0273
+        }
+      ]
     }
   ],
   "runtime_s": {
-    "graph": 16.0,
-    "total": 521.3
+    "graph": 14.9,
+    "total": 500.7
   }
 }

@@ -90,3 +90,10 @@ def test_contract_doc_lists_every_route():
     assert len(paths) >= 17
     missing = [p for p in paths if p.removeprefix("/api/v1") not in doc]
     assert not missing, f"missing from docs/api-contract.md: {missing}"
+
+
+def test_published_results_load_through_the_api_schema():
+    """Every result file in docs/results must validate against the API's schema (the Results page reads them)."""
+    from causaltwin.api.main import load_results
+    b = load_results(ROOT / "docs" / "results")
+    assert b.scoreboards and b.generalization and b.hard and b.drift

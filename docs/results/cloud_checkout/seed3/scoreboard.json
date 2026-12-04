@@ -21,14 +21,18 @@
       "mean_failure_reduction": 0.389,
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.529,
+      "mean_cost": 0.527,
+      "cost_per_prevented": 1.791,
       "abstain_rate": 0.235,
-      "mean_time_to_recommendation_s": 15.42
+      "mean_time_to_recommendation_s": 18.8
     },
     "baseline": {
       "prevented_rate": 0.059,
       "mean_failure_reduction": 0.006,
       "wrong_lever_rate": 0.882,
-      "acted_rate": 1.0
+      "acted_rate": 1.0,
+      "mean_cost": 0.659,
+      "cost_per_prevented": 11.209
     },
     "by_fault": {
       "bad_deploy_query": {
@@ -36,6 +40,7 @@
         "causal_prevented": 1,
         "ml_prevented": 0,
         "causal_monitor_prevented": 1,
+        "granger_prevented": 0,
         "fixable_by_a_lever": 2
       },
       "cache_flush_storm": {
@@ -43,6 +48,7 @@
         "causal_prevented": 1,
         "ml_prevented": 1,
         "causal_monitor_prevented": 1,
+        "granger_prevented": 0,
         "fixable_by_a_lever": 4
       },
       "payment_provider_slowdown": {
@@ -50,6 +56,7 @@
         "causal_prevented": 3,
         "ml_prevented": 0,
         "causal_monitor_prevented": 4,
+        "granger_prevented": 0,
         "fixable_by_a_lever": 9
       },
       "traffic_surge": {
@@ -57,6 +64,7 @@
         "causal_prevented": 0,
         "ml_prevented": 0,
         "causal_monitor_prevented": 0,
+        "granger_prevented": 0,
         "fixable_by_a_lever": 2
       }
     },
@@ -65,7 +73,17 @@
       "mean_failure_reduction": 0.576,
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.765,
+      "mean_cost": 0.665,
+      "cost_per_prevented": 1.884,
       "abstain_rate": 0.235
+    },
+    "granger": {
+      "prevented_rate": 0.0,
+      "mean_failure_reduction": -0.312,
+      "wrong_lever_rate": 1.0,
+      "acted_rate": 1.0,
+      "mean_cost": 1.416,
+      "cost_per_prevented": 24.072
     }
   },
   "incidents": [
@@ -89,11 +107,12 @@
           },
           "predicted_risk": 0.005,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0627
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.88,
+      "causal_time_s": 18.01,
       "ml_failing": 35,
       "ml_levers": [
         "web_replicas"
@@ -104,14 +123,16 @@
           "changes": {
             "web_replicas": 23.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0714
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 13.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.7143
         }
       ],
       "causal_monitor_failing": 0,
@@ -126,10 +147,33 @@
           },
           "predicted_risk": 0.005,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0627
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 36,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 12.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 2.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -154,7 +198,8 @@
           },
           "predicted_risk": 0.175,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.8194
         },
         {
           "attempt": 2,
@@ -164,11 +209,12 @@
           },
           "predicted_risk": 0.33,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0709
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 19.85,
+      "causal_time_s": 19.98,
       "ml_failing": 45,
       "ml_levers": [
         "web_replicas"
@@ -179,14 +225,16 @@
           "changes": {
             "web_replicas": 17.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.7143
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 27.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.7143
         }
       ],
       "causal_monitor_failing": 4,
@@ -204,7 +252,8 @@
           },
           "predicted_risk": 0.175,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.8194
         },
         {
           "attempt": 2,
@@ -214,10 +263,33 @@
           },
           "predicted_risk": 0.33,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0709
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 17.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 7.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -231,7 +303,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 12.27,
+      "causal_time_s": 12.43,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size",
@@ -243,14 +315,16 @@
           "changes": {
             "db_pool_size": 10.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0545
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 16.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.6429
         }
       ],
       "causal_monitor_failing": 3,
@@ -265,10 +339,33 @@
           },
           "predicted_risk": 0.28,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 15.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 5.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -290,11 +387,12 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 20.27,
+      "causal_time_s": 26.69,
       "ml_failing": 45,
       "ml_levers": [
         "web_replicas"
@@ -305,14 +403,16 @@
           "changes": {
             "web_replicas": 19.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.2143
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 18.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0714
         }
       ],
       "causal_monitor_failing": 32,
@@ -327,10 +427,33 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 12.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 2.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -352,7 +475,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         },
         {
           "attempt": 2,
@@ -361,11 +485,12 @@
           },
           "predicted_risk": 0.13,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 20.18,
+      "causal_time_s": 27.28,
       "ml_failing": 27,
       "ml_levers": [
         "web_replicas"
@@ -376,14 +501,16 @@
           "changes": {
             "web_replicas": 30.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.2143
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 20.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.7143
         }
       ],
       "causal_monitor_failing": 3,
@@ -398,7 +525,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         },
         {
           "attempt": 2,
@@ -407,10 +535,33 @@
           },
           "predicted_risk": 0.13,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 1.8182
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 39,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 17.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 7.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "cache_flush_storm",
@@ -424,7 +575,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.92,
+      "causal_time_s": 17.22,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size",
@@ -436,14 +587,16 @@
           "changes": {
             "db_pool_size": 66.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0218
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 27.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.1429
         }
       ],
       "causal_monitor_failing": 8,
@@ -459,7 +612,8 @@
           },
           "predicted_risk": 0.03,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0082
         },
         {
           "attempt": 2,
@@ -468,10 +622,33 @@
           },
           "predicted_risk": 0.1,
           "abstain_flag": true,
-          "minutes_after_page": 12
+          "minutes_after_page": 12,
+          "cost": 0.0007
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 22,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 15.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 5.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -493,11 +670,12 @@
           },
           "predicted_risk": 0.035,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.8182
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.58,
+      "causal_time_s": 19.42,
       "ml_failing": 7,
       "ml_levers": [
         "db_pool_size",
@@ -509,14 +687,16 @@
           "changes": {
             "web_replicas": 16.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.5714
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 89.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0532
         }
       ],
       "causal_monitor_failing": 0,
@@ -532,7 +712,8 @@
           },
           "predicted_risk": 0.035,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.8182
         },
         {
           "attempt": 2,
@@ -541,10 +722,33 @@
           },
           "predicted_risk": 0.23,
           "abstain_flag": true,
-          "minutes_after_page": 12
+          "minutes_after_page": 12,
+          "cost": 0.4286
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 11,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 14.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 4.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -566,11 +770,12 @@
           },
           "predicted_risk": 0.145,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.8182
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.28,
+      "causal_time_s": 20.43,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -581,14 +786,16 @@
           "changes": {
             "db_pool_size": 10.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0545
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 27.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0232
         }
       ],
       "causal_monitor_failing": 0,
@@ -603,10 +810,33 @@
           },
           "predicted_risk": 0.145,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 1.8182
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 12.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 2.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -620,7 +850,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 15.28,
+      "causal_time_s": 17.45,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -631,20 +861,44 @@
           "changes": {
             "db_pool_size": 10.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0545
         },
         {
           "attempt": 2,
           "changes": {
             "db_pool_size": 27.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0232
         }
       ],
       "causal_monitor_failing": 38,
       "causal_monitor_levers": [],
       "causal_monitor_changes": [],
-      "causal_monitor_abstained": true
+      "causal_monitor_abstained": true,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 12.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 2.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -667,7 +921,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         },
         {
           "attempt": 2,
@@ -676,11 +931,12 @@
           },
           "predicted_risk": 0.14,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0341
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.21,
+      "causal_time_s": 23.5,
       "ml_failing": 33,
       "ml_levers": [
         "web_replicas"
@@ -691,14 +947,16 @@
           "changes": {
             "web_replicas": 21.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.2857
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 30.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.6429
         }
       ],
       "causal_monitor_failing": 20,
@@ -714,7 +972,8 @@
           },
           "predicted_risk": 0.0,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         },
         {
           "attempt": 2,
@@ -723,10 +982,33 @@
           },
           "predicted_risk": 0.14,
           "abstain_flag": true,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0341
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 55,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 15.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 5.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "traffic_surge",
@@ -740,7 +1022,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 14.9,
+      "causal_time_s": 17.17,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -751,20 +1033,44 @@
           "changes": {
             "web_replicas": 20.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.7143
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 16.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.2857
         }
       ],
       "causal_monitor_failing": 58,
       "causal_monitor_levers": [],
       "causal_monitor_changes": [],
-      "causal_monitor_abstained": true
+      "causal_monitor_abstained": true,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 20.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 10.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "bad_deploy_query",
@@ -787,11 +1093,12 @@
           },
           "predicted_risk": 0.06,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0614
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.22,
+      "causal_time_s": 22.83,
       "ml_failing": 33,
       "ml_levers": [
         "web_replicas"
@@ -802,14 +1109,16 @@
           "changes": {
             "web_replicas": 30.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.2143
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 20.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.7143
         }
       ],
       "causal_monitor_failing": 0,
@@ -824,10 +1133,33 @@
           },
           "predicted_risk": 0.06,
           "abstain_flag": true,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.0614
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 34,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 17.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 7.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "cache_flush_storm",
@@ -841,7 +1173,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.65,
+      "causal_time_s": 15.33,
       "ml_failing": 38,
       "ml_levers": [
         "web_replicas"
@@ -852,14 +1184,16 @@
           "changes": {
             "web_replicas": 22.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.2143
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 16.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.4286
         }
       ],
       "causal_monitor_failing": 4,
@@ -874,10 +1208,33 @@
           },
           "predicted_risk": 0.14,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0682
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 40,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 9.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 2.0
+          },
+          "method": "granger",
+          "cost": 0.5
+        }
+      ]
     },
     {
       "fault": "cache_flush_storm",
@@ -891,7 +1248,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 12.14,
+      "causal_time_s": 13.08,
       "ml_failing": 15,
       "ml_levers": [
         "db_pool_size",
@@ -903,14 +1260,16 @@
           "changes": {
             "db_pool_size": 59.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0123
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 16.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.4286
         }
       ],
       "causal_monitor_failing": 8,
@@ -926,7 +1285,8 @@
           },
           "predicted_risk": 0.085,
           "abstain_flag": false,
-          "minutes_after_page": 4
+          "minutes_after_page": 4,
+          "cost": 0.0218
         },
         {
           "attempt": 2,
@@ -935,10 +1295,33 @@
           },
           "predicted_risk": 0.015,
           "abstain_flag": true,
-          "minutes_after_page": 12
+          "minutes_after_page": 12,
+          "cost": 0.0007
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 34,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 12.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 2.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "traffic_surge",
@@ -952,7 +1335,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 11.82,
+      "causal_time_s": 15.76,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size",
@@ -964,20 +1347,44 @@
           "changes": {
             "db_pool_size": 10.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.0545
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 20.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.7143
         }
       ],
       "causal_monitor_failing": 56,
       "causal_monitor_levers": [],
       "causal_monitor_changes": [],
-      "causal_monitor_abstained": true
+      "causal_monitor_abstained": true,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 20.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 10.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "bad_deploy_query",
@@ -992,7 +1399,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 12.35,
+      "causal_time_s": 14.59,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -1003,20 +1410,44 @@
           "changes": {
             "web_replicas": 15.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.5
         },
         {
           "attempt": 2,
           "changes": {
             "web_replicas": 5.0
           },
-          "method": "model_search"
+          "method": "model_search",
+          "cost": 0.7143
         }
       ],
       "causal_monitor_failing": 58,
       "causal_monitor_levers": [],
       "causal_monitor_changes": [],
-      "causal_monitor_abstained": true
+      "causal_monitor_abstained": true,
+      "granger_failing": 58,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 12.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 2.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     },
     {
       "fault": "payment_provider_slowdown",
@@ -1038,11 +1469,12 @@
           },
           "predicted_risk": 0.085,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.4,
+      "causal_time_s": 18.51,
       "ml_failing": 21,
       "ml_levers": [
         "web_replicas"
@@ -1053,7 +1485,8 @@
           "changes": {
             "web_replicas": 30.0
           },
-          "method": "shap_direction"
+          "method": "shap_direction",
+          "cost": 0.2143
         }
       ],
       "causal_monitor_failing": 20,
@@ -1068,14 +1501,37 @@
           },
           "predicted_risk": 0.085,
           "abstain_flag": false,
-          "minutes_after_page": 0
+          "minutes_after_page": 0,
+          "cost": 0.3636
         }
       ],
-      "causal_monitor_abstained": false
+      "causal_monitor_abstained": false,
+      "granger_failing": 37,
+      "granger_levers": [
+        "web_replicas"
+      ],
+      "granger_changes": [
+        {
+          "attempt": 1,
+          "changes": {
+            "web_replicas": 17.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        },
+        {
+          "attempt": 2,
+          "changes": {
+            "web_replicas": 7.0
+          },
+          "method": "granger",
+          "cost": 0.7143
+        }
+      ]
     }
   ],
   "runtime_s": {
-    "graph": 21.4,
-    "total": 798.0
+    "graph": 21.3,
+    "total": 933.9
   }
 }
