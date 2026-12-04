@@ -11,7 +11,7 @@ Base URL: `/api/v1`. All times ISO-8601 UTC. All errors: `{ "error": { "code": s
 - `GET  /systems/{system_id}` → `SystemSpec`
 - `GET  /systems/{system_id}/scenarios` → `[{ id, name, description, fault }]` (simulator domains only)
 - `POST /systems/{system_id}/sessions` body `{ scenario_id, seed }` → `{ session_id }` — starts a simulated run (history + live).
-- `POST /systems/{system_id}/data` (CSV upload, multipart) → `{ session_id, rows, columns, warnings[] }`
+- `POST /systems/{system_id}/data` (multipart: `file` = readings CSV; optional `events` = event log CSV with `time, event` rows at any moments, placed on the readings' grid; columns read less often than the time step are held between readings) → `{ session_id, rows, columns, warnings[] }`
 
 ## Live stream
 - `GET /sessions/{sid}/stream` (SSE). Events:

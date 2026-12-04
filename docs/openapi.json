@@ -1477,6 +1477,19 @@
             "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File"
+          },
+          "events": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "binary",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events"
           }
         },
         "type": "object",

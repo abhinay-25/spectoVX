@@ -135,10 +135,11 @@ export const api = {
     return (await http<{ id: string }>('POST', '/systems', spec)).id
   },
   /** Upload history for a registered system; the server cleans it and starts learning. */
-  async upload(systemId: string, csv: string): Promise<UploadResult> {
+  async upload(systemId: string, csv: string, eventLog?: string): Promise<UploadResult> {
     if (MODE === 'fixtures') throw new ApiError(409, { code: 'needs_live', message: 'Learning from your data needs the live server.' } as ApiErrorBody)
     const form = new FormData()
     form.append('file', new Blob([csv], { type: 'text/csv' }), 'data.csv')
+    if (eventLog) form.append('events', new Blob([eventLog], { type: 'text/csv' }), 'events.csv')
     const res = await fetch(`${BASE}/systems/${systemId}/data`, { method: 'POST', body: form })
     const json = await res.json().catch(() => ({}))
     if (!res.ok) throw new ApiError(res.status, ((json as { error?: ApiErrorBody }).error ?? { code: 'http_' + res.status, message: res.statusText }) as ApiErrorBody)

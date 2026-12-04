@@ -489,6 +489,8 @@ export interface components {
              * Format: binary
              */
             file: string;
+            /** Events */
+            events?: string | null;
         };
         /** BreakRequest */
         BreakRequest: {

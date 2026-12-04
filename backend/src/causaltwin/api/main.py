@@ -20,6 +20,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from causaltwin.api import convert
 from causaltwin.api import schemas as S
+from causaltwin.api.heterogeneous import hold_slow_columns, merge_event_log
 from causaltwin.api.session import JOBS, POOL, ApiError, Session, start_job
 from causaltwin.api.settings import settings
 from causaltwin.engine.discovery import FAILURE_NODE
@@ -250,11 +251,11 @@ def read_table(raw: bytes, max_rows: int, max_mb: float) -> tuple[pd.DataFrame, 
     notes: list[str] = []
     tcol = next((c for c in df.columns if c.lower() in TIME_NAMES), None)
     if tcol is None and len(df.columns) and df[df.columns[0]].dtype == object:
-        parsed = pd.to_datetime(df[df.columns[0]], errors="coerce")
+        parsed = pd.to_datetime(df[df.columns[0]], errors="coerce", format="mixed")
         if parsed.notna().mean() > 0.95:
             tcol = df.columns[0]
     if tcol is not None:
-        t = pd.to_datetime(df[tcol], errors="coerce")
+        t = pd.to_datetime(df[tcol], errors="coerce", format="mixed")
         if t.isna().mean() > 0.05:
             raise ApiError(422, "invalid_time", f"Column '{tcol}' does not hold readable timestamps.",
                            field=tcol, hint="Use ISO times such as 2026-12-04 20:00:00.")
@@ -268,10 +269,17 @@ def read_table(raw: bytes, max_rows: int, max_mb: float) -> tuple[pd.DataFrame, 
 
 
 @r.post("/systems/{system_id}/data", response_model=S.UploadResult)
-async def upload_data(system_id: str, file: UploadFile = File(...)):
+async def upload_data(system_id: str, file: UploadFile = File(...), events: UploadFile | None = File(None)):
+    """Readings (one table) and, optionally, an event log (time, event) that is placed on the readings' grid."""
     spec = _system(system_id)
     raw = await file.read()
     df, notes = read_table(raw, settings.max_upload_rows, settings.max_upload_mb)
+    df, held = hold_slow_columns(df, spec)
+    notes += held
+    if events is not None:
+        log, log_notes = read_table(await events.read(), 10**6, settings.max_upload_mb)
+        df, ev_notes = merge_event_log(df, log, spec)
+        notes += [n for n in log_notes if not n.startswith("kept the latest")] + ev_notes
     from causaltwin.engine.ingest import prepare
     prep = prepare(spec, df)  # validates columns and length early
     prep.warnings[:0] = notes

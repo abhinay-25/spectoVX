@@ -38,7 +38,7 @@ def create_session(system_id: str, body: S.SessionCreate): _todo()
 
 
 @router.post("/systems/{system_id}/data", response_model=S.UploadResult, responses=_R)
-def upload_data(system_id: str, file: UploadFile = File(...)): _todo()
+def upload_data(system_id: str, file: UploadFile = File(...), events: UploadFile | None = File(None)): _todo()
 
 
 @router.get("/sessions/{sid}/stream", responses=_R)

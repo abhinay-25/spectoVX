@@ -43,6 +43,7 @@ export function YourData() {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<{ message: string; hint?: string | null } | null>(null)
   const [example, setExample] = useState(false)
+  const [eventLog, setEventLog] = useState<{ name: string; text: string; events: string[]; rows: number } | null>(null)
 
   const stats = useMemo(() => (table ? columnStats(table) : []), [table])
   const timeCol = stats.findIndex((s) => s.isTime)
@@ -77,6 +78,21 @@ export function YourData() {
   const pickFile = (f: File | undefined) => {
     if (!f) return
     f.text().then((t) => load(t, f.name)).catch(() => setError({ message: 'Could not read that file.' }))
+  }
+  const pickLog = (f: File | undefined) => {
+    if (!f) return
+    f.text().then((t) => {
+      const lt = parseCsv(t)
+      const h = lt.header.map((x) => x.trim().toLowerCase())
+      const ec = h.findIndex((x) => ['event', 'events', 'name', 'type', 'kind'].includes(x))
+      const col = ec >= 0 ? ec : Math.min(1, lt.header.length - 1)
+      const events = [...new Set(lt.rows.map((r) => (r[col] ?? '').trim()).filter(Boolean))].slice(0, 30)
+      if (!h.some((x) => ['time', 'timestamp', 'date', 'datetime', 'ts'].includes(x)) || !events.length) {
+        setError({ message: 'An event log needs a time column and an event column.', hint: 'Two columns: time, event.' })
+        return
+      }
+      setEventLog({ name: f.name, text: t, events, rows: lt.rows.length })
+    }).catch(() => setError({ message: 'Could not read that file.' }))
   }
   const useExample = async () => {
     const res = await fetch(`${import.meta.env.BASE_URL}${EXAMPLE}`)
@@ -125,6 +141,9 @@ export function YourData() {
         return v
       })
       const events = keep.filter((j) => cols[j].role === 'event').map((j) => ({ id: ids[j], label: stats[j].name, effect_window: 10 }))
+      for (const ev of eventLog?.events ?? []) {   // events from the log: the server places them on the grid
+        if (!events.some((e) => e.label.toLowerCase() === ev.toLowerCase())) events.push({ id: toId(ev, taken), label: ev, effect_window: 10 })
+      }
       const anyOf = conds.filter((c) => c.col >= 0 && ids[c.col] && Number.isFinite(num(c.value)))
         .map((c) => ({ var: ids[c.col], op: c.op, value: num(c.value) }))
       const systemId = toId(name, new Set()) + '_data'
@@ -139,7 +158,7 @@ export function YourData() {
       const csv = [header.join(','), ...lines].join('\n')
       await api.createSystem(spec)
       setBusy('Cleaning the data and starting to learn')
-      const up = await api.upload(systemId, csv)
+      const up = await api.upload(systemId, csv, eventLog?.text)
       qc.invalidateQueries({ queryKey: ['spec', systemId] })
       enterUpload(systemId, up.session_id, { name, rows: up.rows, warnings: up.warnings })
     } catch (e) {
@@ -177,6 +196,16 @@ export function YourData() {
         <button type="button" onClick={useExample} className="mt-2 text-sm underline underline-offset-2">
           Use an example: a CNC machine during a coolant pump failure
         </button>
+        {table && timeCol >= 0 && (
+          <label className="mt-3 flex cursor-pointer flex-col items-start gap-0.5 border border-dashed border-rule bg-sheet px-5 py-3 hover:border-ink-2">
+            <span>{eventLog ? `Event log: ${eventLog.name}` : 'Add an event log (optional)'}</span>
+            <span className="text-sm text-ink-2">
+              {eventLog ? `${eventLog.rows} events of ${eventLog.events.length} kinds: ${eventLog.events.slice(0, 6).join(', ')}${eventLog.events.length > 6 ? '…' : ''}`
+                : 'Deploys, alarms, shift changes: two columns, time and event, at any moments. They are placed on the readings’ time grid.'}
+            </span>
+            <input type="file" accept=".csv,.tsv,.txt,text/csv" className="sr-only" onChange={(e) => pickLog(e.target.files?.[0])} />
+          </label>
+        )}
       </section>
 
       {table && (
