@@ -66,7 +66,7 @@ export function WhatIf() {
               <div className="flex justify-between text-sm">
                 <label id={`lbl-${v.id}`}>{v.label}</label>
                 <span className="num">
-                  {pending[v.id] !== undefined ? <><span className="text-ink-2">{fmt(current)} to </span><span className="text-act">{fmt(value)}</span></> : fmt(value)}
+                  {pending[v.id] !== undefined ? <><span className="text-ink-2">{fmt(current)} to </span><span className="text-act-ink">{fmt(value)}</span></> : fmt(value)}
                   <span className="text-ink-2"> {v.unit}</span>
                 </span>
               </div>

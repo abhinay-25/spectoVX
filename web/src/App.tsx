@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { api, subscribe } from './api/client'
+import { api, MODE, subscribe } from './api/client'
 import { TopBar } from './components/TopBar'
 import { GraphSheet } from './components/graph/GraphSheet'
 import { Timeline } from './components/Timeline'
@@ -37,11 +37,13 @@ function useSession() {
       }
     }, setStreamStatus)
   }, [sessionId, addTick, setRisk, setGraph, setStreamStatus, qc])
-  // the server answers "not ready" (409) while it learns: keep asking every few seconds until it is
+  // live: the stream delivers the graph when it is ready (and on connect), and says when learning is done; only then
+  // ask for it, so the browser never logs "not ready" answers. Recorded: ask straight away.
+  const job = useApp((st) => st.job)
   const graph = useQuery({
-    queryKey: ['graph', sessionId], queryFn: () => api.graph(sessionId!), enabled: !!sessionId,
-    retry: (n, err) => (err as { status?: number }).status === 409 || n < 2, retryDelay: 3000,
-    refetchInterval: current ? false : 4000,
+    queryKey: ['graph', sessionId], queryFn: () => api.graph(sessionId!),
+    enabled: !!sessionId && (MODE === 'fixtures' || job?.status === 'done') && !current,
+    retry: (n, err) => (err as { status?: number }).status === 409 && n < 5, retryDelay: 3000,
   })
   useEffect(() => { if (graph.data) setGraph(graph.data) }, [graph.data, setGraph])
 }

@@ -72,10 +72,16 @@ export function FixPanel() {
   }
   return (
     <section aria-label="Recommended fix" className="border-t border-rule py-4">
-      <h2 className="text-sm text-ink-2">Recommended fix</h2>
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-sm text-ink-2">Recommended fix</h2>
+        <button type="button" disabled={find.isPending || !!playing} onClick={() => find.mutate()}
+          className="text-sm text-ink-2 underline underline-offset-2 disabled:opacity-50">
+          {find.isPending ? 'Asking…' : 'Ask again'}
+        </button>
+      </div>
       {best ? (
         <>
-          <p className="mt-1 text-xl text-act">{changesText(best)}</p>
+          <p className="mt-1 text-xl text-act-ink">{changesText(best)}</p>
           <p className="num mt-1 text-sm">
             Risk {pct(best.risk_before)} <span className="text-ink-2">to</span> {pct(best.risk_after)}
             <span className="text-ink-2"> in {stepsAsTime(spec.data?.failure.horizon_steps ?? 15, spec.data?.time_step)}. Cost {best.cost.toFixed(2)}</span>
@@ -91,6 +97,11 @@ export function FixPanel() {
           {best.extrapolation && <p className="mt-1 text-sm text-risk">This setting is outside anything seen in the data.</p>}
         </>
       ) : null}
+      {!best && !rec.abstain && (
+        <p className="mt-1 text-sm">
+          The risk is under the {pct(rec.target_risk)} target right now, so no change is needed. Ask again if it rises.
+        </p>
+      )}
       {rec.abstain && (
         <div className="mt-2 border-l-2 border-ink-2 pl-3 text-sm">
           <p>{rec.abstain_reason}</p>
@@ -106,7 +117,7 @@ export function FixPanel() {
       <div className={`mt-3 flex flex-wrap gap-2 ${uploaded ? 'hidden' : ''}`}>
         {best && (
           <button type="button" disabled={apply.isPending || !!playing} onClick={() => apply.mutate('causal')}
-            className="rounded-[var(--radius-ctl)] bg-act px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+            className="rounded-[var(--radius-ctl)] bg-act-ink px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
             Apply fix
           </button>
         )}

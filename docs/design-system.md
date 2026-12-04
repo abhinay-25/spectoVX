@@ -18,8 +18,9 @@ This is deliberately not the dark-mode-plus-neon dashboard, not cream-and-serif,
 | `--cause` | `#1F4FD1` | Real causal edge, causal recommendation |
 | `--corr` | `#9AA6B2` | Correlation-only edge (always dashed 4 3), the ML baseline's claims |
 | `--act` | `#F2610C` | Intervention: the fix, sliders being moved, the pulse |
+| `--act-ink` | `#B93D0A` | Intervention as text, and the Apply button behind white text (WCAG AA: 4.7:1 on film, 5.6:1 under white) |
 | `--risk` | `#B3261E` | Failure and failure risk only |
-| `--ok` | `#2E7D4F` | Verified "failure prevented" only |
+| `--ok` | `#2A7047` | Verified "failure prevented" only |
 | inferred | hatch pattern of `--ink-2` at 45°, 6px | Anything AI-inferred or low confidence; never a solid fill |
 
 Check contrast for text (AA). Check `--cause` vs `--act` and `--risk` vs `--ok` with a colour-blind simulator;
