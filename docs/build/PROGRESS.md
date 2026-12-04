@@ -53,15 +53,14 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-04 14:30 IST
-- Done today (afternoon): messy-data hardening (23 tests); robust CSV upload; T22 Your data (spec builder, example
-  CSV); Break-it mode; refutation checks on the top fix (placebo, half-data); unexplained-link check (hidden cause or
-  missed link, validated on truth); computed ML-vs-causal text (causal forecast of the ML fix); live-mode graph bug
-  fixed (React Flow measurements); durations follow the spec time step; engine wording domain-free.
-- All results on engine 7cd7929 (scripts/run_final_results.sh): identical decisions to c1a22d9 on every scoreboard
-  and random system; random systems: 8 unexplained-link flags, all 8 truly related; benchmark refreshed.
-- Tests: 141 fast pass (CI green), 7 slow pass. Fixtures re-recorded. Recorded page republished.
-- Next: repo clean-up (plan in the reply to the human), deploy (needs an account), submission deck PDF + video.
+- Date/time: 2026-12-04 17:00 IST
+- Done: final QA (fresh clone, WCAG contrast fixes, no unnamed controls, 0 console errors live, determinism, links),
+  Docker images built and API checked in CI (found and fixed missing libgomp1), README GIF of the fix, demo script,
+  media prompts, submission text with measured AI checklist (3 scenarios), first graph without waiting for re-tests
+  (38 s instead of ~215 s fresh), accurate not-enough-evidence wording, repo tidy (build files in docs/build).
+- All results on engine 8a4f3c9; fixtures re-recorded (re-tested revision); recorded page republished.
+- T19 cut (the human's choice). Only T18's deck and video remain: they need the human's name and IDs.
+- Next: deck as a Slides artifact from docs/deck-outline.md + docs/results; video from docs/demo-script.md.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).
