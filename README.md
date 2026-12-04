@@ -43,6 +43,11 @@ Or everything at once: `docker compose up --build`.
 6. **Invent a system** (live mode): the server makes up a system nobody designed (random wiring, delays,
    nonlinear effects, levers, failure rule), runs its history and starts an incident. The engine learns it from
    scratch, and an answer key shows how its graph compares with the hidden wiring it never saw.
+7. **Your data**: drop in a CSV (or use the example machine history), say which columns you can change and when the
+   system counts as failing, and the engine learns your system. Text values, gaps, duplicates, irregular timestamps
+   and any separator are handled; anything it cannot use is named with the fix.
+8. **Break something** (live mode): inject a fault into the running system and watch the risk climb and the engine
+   respond. **Download incident report** turns a session into a postmortem.
 
 These numbers come from the session recorded from the real engine in `fixtures/` (`scripts/record_session.py`).
 
@@ -50,7 +55,7 @@ These numbers come from the session recorded from the real engine in `fixtures/`
 
 | What | Result | Reproduce |
 |---|---|---|
-| Discovery vs hidden ground truth (demo history) | strict precision 0.55, recall 0.67; **91% of found links are real effects** (direct or indirect) | `uv run python -m causaltwin.evaluate.truth_score` |
+| Discovery vs hidden ground truth (demo history) | strict precision 0.52, recall 0.65; **91% of found links are real effects** (direct or indirect) | `uv run python -m causaltwin.evaluate.truth_score` |
 | What-if accuracy, demo incident (do nothing / payment fix / ML's lever) | engine 1.00 / 0.00 / 1.00, simulator truth 1.00 / 0.03 / 1.00 | `uv run pytest -m slow -k whatif` |
 | ML baseline | predicts failure with AUC 0.86, picks the wrong lever | `uv run pytest -k baseline` |
 | Impact scoreboard (cloud: 3 histories; factory: 2) | table below | `uv run python -m causaltwin.evaluate.scoreboard --domain cloud_checkout --seed 1` |
@@ -115,7 +120,10 @@ All runs on the same code (commit `c1a22d9`). Better value in bold. Outcomes mea
 Random systems, 3 per size, same history length; machine: x86_64, Linux.
 <!-- /BENCHMARK -->
 
-**Honest limits.** Three "capacity knob affects its own latency" links are given as engineering knowledge
+**Honest limits.** Discovery uses a linear independence test: when an effect runs through a nonlinear mediator it
+can also draw a shortcut link (8 of the 9 extra links on the cloud history are such real indirect effects; strict
+precision 0.52, ancestral 0.91). PCMCI+ assumes no hidden causes: a weak hidden factor is flagged as an unexplained
+link, a moderate one shows as "linked, direction unknown", a strong one is drawn as a direct link. Three "capacity knob affects its own latency" links are given as engineering knowledge
 (rarely-changed knobs cannot be identified reliably from observational data; five discovery methods were tried).
 They are labelled in the UI and excluded from discovery scores. The first fix can be undersized; the closed loop
 corrects it by moving the same lever at least as far again. A slowly degrading hidden part (the factory's coolant
@@ -154,10 +162,10 @@ Plain-language walkthrough with file pointers: **[docs/HOW_IT_WORKS.md](docs/HOW
 ## Judging criteria
 | Criterion | Where to look |
 |---|---|
-| Technical implementation (25%) | causal discovery with priors and bootstrap confidence, structural model selected on multi-step accuracy, robust minimum-cost search, root-cause localisation, typed API with SSE, CI, 100+ tests |
+| Technical implementation (25%) | causal discovery with priors and bootstrap confidence, structural model selected on multi-step accuracy, robust minimum-cost search, root-cause localisation, refutation checks on every fix (placebo, half-data), unexplained-link check, messy-data hardening, typed API with SSE, CI, 140+ tests |
 | Innovation & originality (20%) | ML-vs-causal side by side; closed loop that learns both which links to trust and how far to move a lever when a fix falls short; honest abstain; active-incident mode; pulse along real causal delays; invent-a-system playground with an answer key |
 | Problem solving & impact (20%) | the scoreboards (two domains, several histories) and the generalisation test on random systems: prevented incidents, minutes avoided and wrong-lever rate against a strong ML baseline, judged by ground truth, including where ML wins |
-| User experience (15%) | control-room UI, story mode, what-if sliders with forecast bands, colour = meaning, keyboard + reduced motion |
+| User experience (15%) | control-room UI, story mode, what-if sliders with forecast bands, bring-your-own-data builder, break-it mode, incident report, colour = meaning, keyboard + reduced motion |
 | Scalability & feasibility (10%) | domain = YAML spec; the unchanged engine runs a factory cell and systems nobody designed; API-first; honest limits |
 | Presentation (10%) | `docs/HOW_IT_WORKS.md`, this README, demo video |
 

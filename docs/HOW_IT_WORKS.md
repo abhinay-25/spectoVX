@@ -47,7 +47,11 @@ brings risk under 20%. A fix must still work if the model is somewhat wrong (we 
 with a pessimistic member of an ensemble of models trained on resampled history).
 **It abstains** (says "not enough evidence" with a next step) when no option works, confidence is low, or the
 setting was never seen in the data.
-**Active-incident mode:** if checkout is failing *now* but the model expects it to recover by itself, we do not
+**Before showing the top fix, it tries to knock it down.** Placebo: scramble the lever's history (in blocks) and
+refit the equations on its path; a real effect should mostly vanish. Halves: refit on each half of history; the fix
+should still help in both (a half in which the lever hardly moved is skipped, not failed). If a check fails,
+confidence drops and the engine says why. A link you gave as knowledge is reported, never overruled.
+**Active-incident mode:** if the system is failing *now* but the model expects it to recover by itself, we do not
 believe that (in the past, people always stepped in, so history never shows "nobody acts"). The engine then finds
 where the fire is (which variable is abnormal for this time of day, upstream of failure) and recommends the lever
 that acts on it most directly, as a mitigation.
@@ -80,7 +84,20 @@ Random size, wiring, delays, nonlinear effects, levers, costs and failure rule; 
 against the exact wiring, and each incident is replayed both as a single recommendation and as a closed loop. The
 **Invent a system** button does the same live in the browser, with an answer key the engine never sees.
 
-### 12. Incident report — `web/src/lib/report.ts`
+### 12. Unexplained links — `engine/hidden.py`
+If the graph says two variables do not affect each other, what each one's equation leaves unexplained should not
+move together. When it does, something outside the graph links them: a hidden common cause (a factor not in the
+data) or a link discovery missed. Shown as a dotted line, never used to recommend. On the cloud simulator it finds
+the hidden noisy-neighbour factor (web CPU and DB latency) on two of three histories; on random systems every pair
+it flagged was genuinely related in the true wiring.
+
+### 13. Your own data — `web/src/components/YourData.tsx`, `engine/ingest.py`
+Upload a CSV, mark which columns you can change and when the system counts as failing. Text values, thousands
+separators, yes/no events, infinities, gaps, duplicates, unsorted or jittered timestamps and finer sampling are
+cleaned (and reported); coarser sampling and unusable columns are refused with the fix. There is no simulator behind
+your data, so the fix is not "applied": the engine tells you to test it in a controlled way first.
+
+### 14. Incident report — `web/src/lib/report.ts`
 One click turns the session into a postmortem: what failed, the causal path, what the ML model would have done,
 the fix, the verified outcome, what was learned, and the audit trail. Every number comes from the session.
 
