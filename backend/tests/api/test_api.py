@@ -227,7 +227,7 @@ def test_rewire_is_noticed_as_a_new_link_and_undone_by_reset(client):
     """Change how an invented system works; the twin redraws its graph with the true new link, marked recent."""
     sid = client.post("/api/v1/playground", json={"seed": 1003, "n_vars": 8}).json()["session_id"]
     first = _wait_graph(client, sid)
-    rw = [f for f in client.get(f"/api/v1/sessions/{sid}/faults").json() if f["kind"] == "rewire"][0]
+    rw = next(f for f in client.get(f"/api/v1/sessions/{sid}/faults").json() if f["kind"] == "rewire")
     ok = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {"rewire": rw["id"]}})
     assert ok.status_code == 200
     again = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "rewire", "params": {"rewire": rw["id"]}})

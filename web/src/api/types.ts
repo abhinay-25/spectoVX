@@ -640,6 +640,7 @@ export interface components {
              * @enum {string}
              */
             origin: "discovered" | "knowledge" | "definition" | "recent";
+            tests?: components["schemas"]["InterventionEvidence"] | null;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -754,6 +755,35 @@ export interface components {
              * @default false
              */
             causal_monitor_abstained: boolean;
+        };
+        /**
+         * InterventionEvidence
+         * @description Changes to a lever treated as experiments on this link (see engine/interventions.py).
+         */
+        InterventionEvidence: {
+            /**
+             * Tested
+             * @description Clean past lever changes (and verified fixes) that tested this link.
+             */
+            tested: number;
+            /**
+             * Agreed
+             * @description The effect moved the way the link says.
+             */
+            agreed: number;
+            /**
+             * Opposed
+             * @description The effect moved the other way. The rest showed no visible move.
+             */
+            opposed: number;
+            /**
+             * From Fixes
+             * @description How many of the tests were fixes verified in this session.
+             * @default 0
+             */
+            from_fixes: number;
+            /** Verdict */
+            verdict?: ("confirmed" | "contradicted") | null;
         };
         /** InterventionOption */
         InterventionOption: {

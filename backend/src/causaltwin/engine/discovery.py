@@ -35,6 +35,7 @@ class GraphEdge:
     origin: str = "discovered"    # discovered | knowledge | definition
     stability: float = 0.0
     n_boot: int = 0
+    tests: dict | None = None     # evidence by intervention (engine/interventions.py), set by the API layer
 
     @property
     def id(self) -> str:

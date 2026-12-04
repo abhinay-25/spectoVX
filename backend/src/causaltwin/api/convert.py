@@ -18,7 +18,8 @@ def graph(g: DiscoveredGraph, rev: int, created_at: str, trigger: str, added: li
     edges = [
         S.Edge(id=e.id, source=e.source, target=e.target, lag=e.lag, kind=e.kind, strength=float(e.strength),
                stability=float(min(max(e.stability, 0.0), 1.0)), n_boot=int(e.n_boot),
-               p_value=None if e.p_value is None else float(e.p_value), alt_lags=list(e.alt_lags), origin=e.origin)
+               p_value=None if e.p_value is None else float(e.p_value), alt_lags=list(e.alt_lags), origin=e.origin,
+               tests=S.InterventionEvidence(**e.tests) if e.tests else None)
         for e in g.edges
     ]
     nodes = [S.Node(**n) for n in g.nodes]

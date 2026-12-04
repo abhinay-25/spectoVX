@@ -28,6 +28,7 @@ from causaltwin.engine.discovery import DiscoveredGraph, GraphEdge, discover
 from causaltwin.engine.drift import augment, new_links
 from causaltwin.engine.hidden import unexplained_links
 from causaltwin.engine.ingest import Prepared, prepare, prepare_like
+from causaltwin.engine.interventions import LinkTests, from_verified_fix, natural_experiments
 from causaltwin.engine.learn import EdgeReliability, MoveMemory
 from causaltwin.engine.recommend import Recommender
 from causaltwin.engine.scm import StructuralModel, risk
@@ -120,6 +121,7 @@ class Session:
     _risk_busy: bool = False
     _discover_busy: bool = False
     recent_links: list = field(default_factory=list)   # engine.drift.NewLink: links that appeared lately
+    fix_tests: dict = field(default_factory=dict)      # edge id -> engine.interventions.LinkTests, from verified fixes
     last_seen: float = field(default_factory=time.monotonic)   # last request or open stream for this session
     _task: asyncio.Task | None = None
     _loop: asyncio.AbstractEventLoop | None = None
@@ -197,7 +199,16 @@ class Session:
         p = prepare_like(self.prep, df)
         return self.model.with_data(p), [m.with_data(p) for m in self.ensemble]
 
-    def add_revision(self, g: DiscoveredGraph, trigger: str) -> Revision:
+    def add_revision(self, g: DiscoveredGraph, trigger: str, note: str | None = None) -> Revision:
+        tested = natural_experiments(self.spec, self.prep, g) if self.prep is not None else {}
+        for e in g.edges:
+            n, f = tested.get(e.id), self.fix_tests.get(e.id)
+            if n is None and f is None:
+                e.tests = None
+                continue
+            both = LinkTests(*(getattr(n, k, 0) + getattr(f, k, 0) for k in ("tested", "agreed", "opposed")))
+            e.tests = {"tested": both.tested, "agreed": both.agreed, "opposed": both.opposed,
+                       "from_fixes": f.tested if f else 0, "verdict": both.verdict}
         with self.lock:
             prev = self.revisions[-1].graph if self.revisions else None
             if prev is not None:  # keep confidence from the bootstrap for edges that persist
@@ -214,10 +225,24 @@ class Session:
             old = {e.id for e in prev.edges} if prev is not None else set()
             added, removed = (sorted(ids - old), sorted(old - ids)) if prev is not None else ([], [])
             rev = Revision(len(self.revisions) + 1, convert.now_iso(), g, trigger, added, removed,
-                           _change_note(self.spec, g, added, removed) if prev is not None else None)
+                           note or (_change_note(self.spec, g, added, removed) if prev is not None else None))
             self.revisions.append(rev)
         self.publish("graph", rev.api())
         return rev
+
+    def record_fix_test(self, changes: dict[str, float], path_edge_ids: list[str], o) -> None:
+        """A verified change is an experiment on the links it moved: record it and publish the graph again."""
+        if not o.means_with or not o.means_without or not self.revisions:
+            return
+        g = copy.deepcopy(self.graph)
+        on_path = set(path_edge_ids)
+        edges = [e for e in g.edges if e.source in changes or e.id in on_path]
+        sds = {v: float(self.prep.raw[v].std()) for v in self.prep.names} if self.prep is not None else {}
+        agreed = from_verified_fix(edges, o.means_with, o.means_without, sds, self.fix_tests)
+        n = len([e for e in edges if e.id in self.fix_tests])
+        note = (f"The change just verified tested {n} link{'s' if n != 1 else ''}; {len(agreed)} moved as predicted."
+                if n else None)
+        self.add_revision(g, "fix verified", note)
 
     def rediscover(self, trigger: str) -> None:
         hist = self.history()
@@ -340,8 +365,8 @@ class Session:
             self.sim.restore(self._snapshot)
             self.reliability = EdgeReliability()
             self.moves = MoveMemory()
-            undo = bool(self.recent_links)
-            self.recent_links = []
+            undo = bool(self.recent_links or self.fix_tests)
+            self.recent_links, self.fix_tests = [], {}
         if self.prep is not None:
             self.refit_on_latest()
         if undo and self.revisions:   # the rewire is undone with the rest: so is the link it added

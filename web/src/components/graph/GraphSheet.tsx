@@ -46,6 +46,7 @@ function Legend({ kinds }: { kinds: Set<string> }) {
       {item(line('var(--color-corr)', '4 3'), 'Only correlated')}
       {kinds.has('undirected') && item(line('var(--color-ink-2)'), 'Linked, direction unknown (or a shared hidden cause)')}
       {kinds.has('hidden_confounder') && item(line('var(--color-ink-2)', '1 3'), 'Unexplained link: hidden cause or missed link')}
+      {kinds.has('confirmed') && item(<span className="grid size-[14px] place-items-center rounded-full border border-ok bg-sheet text-[9px] leading-none text-ok" aria-hidden>✓</span>, 'Confirmed by past changes to a lever')}
       {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="var(--color-sheet)" stroke="var(--color-ink)" /><line x1={1} x2={13} y1={7} y2={7} stroke="var(--color-ink)" /></svg>, 'You can change it')}
       {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="none" stroke="var(--color-ink)" /><circle cx={7} cy={7} r={4} fill="none" stroke="var(--color-ink)" /></svg>, 'Outside your control')}
     </div>
@@ -177,6 +178,7 @@ function Sheet() {
           emphasis: onPath && acting.has(e.source) ? 'act' : onPath ? 'path' : null,
           pulse: schedule.pulses.get(e.id),
           fresh,
+          tests: e.tests ?? undefined,
           showLabel: onPath || (!focus && e.id === topCorr) || (!focus && e.origin === 'recent')
             || (!!focus && (e.kind === 'correlation_only' || e.kind === 'hidden_confounder') && (e.source === selectedNode || e.target === selectedNode)),
           points: layout.routes.get(e.id),
@@ -193,7 +195,7 @@ function Sheet() {
           <h2 className="text-base font-medium">What causes failure</h2>
           <IncidentBanner />
         </div>
-        <Legend kinds={new Set(graph?.edges.map((e) => e.kind) ?? [])} />
+        <Legend kinds={new Set([...(graph?.edges.map((e) => e.kind) ?? []), ...(graph?.edges.some((e) => e.tests?.verdict === 'confirmed') ? ['confirmed'] : [])])} />
         <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-ink-2">
           <input type="checkbox" checked={showCorr} onChange={(e) => setShowCorr(e.target.checked)} className="accent-[var(--color-cause)]" />
           Show correlations

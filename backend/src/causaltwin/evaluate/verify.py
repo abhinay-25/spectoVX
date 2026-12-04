@@ -21,15 +21,19 @@ class Outcome:
     reduction: float                 # share of failing minutes avoided vs doing nothing
     p99_trace: list[float]
     failing_trace: list[int]
+    means_with: dict[str, float] | None = None      # each variable's mean over the hour, with the fix
+    means_without: dict[str, float] | None = None   # and doing nothing (only when both runs were made here)
 
 
 def outcome(sim: StructuralSimulator, now: int, changes: dict[str, float], minutes: int = OBSERVE_MINUTES,
             settle: int = SETTLE, baseline_failing: int | None = None) -> Outcome:
     """Restore-safe: the simulator is returned to its state at call time."""
     snap = sim.snapshot()
+    without = None
     if baseline_failing is None:
         sim.run_until(now + minutes)
         baseline_failing = int(sim.failing(now + settle, now + minutes).sum())
+        without = sim.history(now + settle, now + minutes).mean().to_dict()
         sim.restore(snap)
     if changes:
         sim.apply_intervention(changes, at=now)
@@ -37,11 +41,12 @@ def outcome(sim: StructuralSimulator, now: int, changes: dict[str, float], minut
     fail = sim.failing(now + settle, now + minutes)
     h = sim.history(now, now + minutes)
     p99 = h[sim.spec.failure_vars[0]].round(1).tolist()
+    with_ = h.iloc[settle:].mean().to_dict()
     sim.restore(snap)
     k = int(fail.sum())
     red = 1.0 - k / baseline_failing if baseline_failing else 0.0
     return Outcome(dict(changes), baseline_failing, k, k <= PREVENTED_MAX_FAILING, round(red, 3), p99,
-                   [int(x) for x in fail])
+                   [int(x) for x in fail], with_ if without is not None else None, without)
 
 
 def effective_levers(sim: StructuralSimulator, now: int, minutes: int = OBSERVE_MINUTES,

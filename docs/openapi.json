@@ -1843,6 +1843,16 @@
             ],
             "title": "Origin",
             "default": "discovered"
+          },
+          "tests": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterventionEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2177,6 +2187,55 @@
           "ml_changes"
         ],
         "title": "IncidentRow"
+      },
+      "InterventionEvidence": {
+        "properties": {
+          "tested": {
+            "type": "integer",
+            "title": "Tested",
+            "description": "Clean past lever changes (and verified fixes) that tested this link."
+          },
+          "agreed": {
+            "type": "integer",
+            "title": "Agreed",
+            "description": "The effect moved the way the link says."
+          },
+          "opposed": {
+            "type": "integer",
+            "title": "Opposed",
+            "description": "The effect moved the other way. The rest showed no visible move."
+          },
+          "from_fixes": {
+            "type": "integer",
+            "title": "From Fixes",
+            "description": "How many of the tests were fixes verified in this session.",
+            "default": 0
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "confirmed",
+                  "contradicted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tested",
+          "agreed",
+          "opposed"
+        ],
+        "title": "InterventionEvidence",
+        "description": "Changes to a lever treated as experiments on this link (see engine/interventions.py)."
       },
       "InterventionOption": {
         "properties": {

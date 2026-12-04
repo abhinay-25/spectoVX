@@ -76,6 +76,15 @@ class UploadResult(_M):
 
 
 # ---- graph ---------------------------------------------------------------------------------------
+class InterventionEvidence(_M):
+    """Changes to a lever treated as experiments on this link (see engine/interventions.py)."""
+    tested: int = Field(description="Clean past lever changes (and verified fixes) that tested this link.")
+    agreed: int = Field(description="The effect moved the way the link says.")
+    opposed: int = Field(description="The effect moved the other way. The rest showed no visible move.")
+    from_fixes: int = Field(0, description="How many of the tests were fixes verified in this session.")
+    verdict: Literal["confirmed", "contradicted"] | None = None
+
+
 class Edge(_M):
     id: str
     source: str
@@ -88,6 +97,7 @@ class Edge(_M):
     p_value: float | None = None
     alt_lags: list[int] = []
     origin: Literal["discovered", "knowledge", "definition", "recent"] = "discovered"
+    tests: InterventionEvidence | None = None
 
 
 class Node(_M):

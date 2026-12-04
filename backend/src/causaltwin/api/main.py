@@ -411,6 +411,10 @@ async def post_verify(sid: str, body: S.VerifyRequest):
             for a in s.audit:
                 if a["recommendation_id"] == rec.id:
                     a["outcome"] = {"prevented": o.prevented, "reduction": o.reduction}
+        try:
+            s.record_fix_test(body.changes, rec.options[0].path_edge_ids if rec is not None and rec.options else [], o)
+        except Exception as exc:  # noqa: BLE001 - the verified outcome stands even if the graph update fails
+            log.warning("fix_test_failed", error=str(exc))
         cost = sum(s.spec.var(k).cost_per_unit * abs(v - float(s.sim.history(now - 1, now)[k].iloc[-1]))
                    / s.spec.var(k).range for k, v in body.changes.items())
         return S.VerifyResult(option=body.option, prevented=o.prevented,

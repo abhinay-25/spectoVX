@@ -53,12 +53,15 @@ function Sure({ o }: { o: InterventionOption }) {
   const edges = o.path_edge_ids.map((id) => g?.edges.find((e) => e.id === id)).filter(Boolean)
   const tested = edges.filter((e) => e!.origin === 'discovered' && e!.n_boot > 0)
   const weakest = tested.length ? tested.reduce((a, b) => (a!.stability < b!.stability ? a : b)) : null
+  const links = edges.filter((e) => e!.origin !== 'definition')
+  const confirmed = links.filter((e) => e!.tests?.verdict === 'confirmed')
   return (
     <p className="text-sm">
       <span className="text-ink-2">How sure we are: </span>
       {pct(o.confidence)}
       {weakest && <span className="text-ink-2">. Weakest link holds in {Math.round(weakest.stability * weakest.n_boot)} of {weakest.n_boot} re-tests</span>}
-      {edges.some((e) => e!.origin === 'knowledge') && <span className="text-ink-2">; one link is from your knowledge</span>}.
+      {edges.some((e) => e!.origin === 'knowledge') && <span className="text-ink-2">; one link is from your knowledge</span>}
+      {confirmed.length > 0 && <span className="text-ink-2">; {confirmed.length === links.length ? 'every link' : `${confirmed.length} of ${links.length} links`} on this path confirmed by past changes to a lever</span>}.
     </p>
   )
 }
@@ -145,7 +148,9 @@ export function FixPanel() {
       ) : null}
       {!best && !rec.abstain && (
         <p className="mt-1 text-sm">
-          The risk is under the {pct(rec.target_risk)} target right now, so no change is needed. Ask again if it rises.
+          {risk && risk.risk > rec.target_risk
+            ? <>When asked, the risk was under the {pct(rec.target_risk)} target. It has risen to {pct(risk.risk)} since: ask again.</>
+            : <>The risk is under the {pct(rec.target_risk)} target right now, so no change is needed. Ask again if it rises.</>}
         </p>
       )}
       {rec.abstain && (

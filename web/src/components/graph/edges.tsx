@@ -17,6 +17,7 @@ export type LinkData = {
   emphasis?: 'path' | 'act' | null
   showLabel?: boolean
   fresh?: boolean      // not in the previous revision of the graph
+  tests?: { tested: number; agreed: number; opposed: number; from_fixes?: number; verdict?: 'confirmed' | 'contradicted' | null }
   timeStep?: string
 }
 
@@ -118,6 +119,9 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
   const how = d.origin === 'knowledge' ? 'your knowledge' : d.origin === 'definition' ? 'definition'
     : d.origin === 'recent' ? 'new lately'
     : d.nBoot ? `${Math.round(d.stability * d.nBoot)}/${d.nBoot}` : 'not re-tested'
+  const t = d.tests
+  const moved = t ? t.agreed + t.opposed : 0
+  const tested = t && moved ? `, ${t.agreed} of ${moved} lever changes agree` : ''
   return (
     <>
       <BaseEdge id={p.id} path={path} markerEnd={marker}
@@ -135,7 +139,16 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
               color: d.kind === 'correlation_only' || d.kind === 'hidden_confounder' ? 'var(--color-ink-2)' : 'var(--color-ink)' }}>
             {d.kind === 'correlation_only' ? `r ${d.strength.toFixed(2)}, not a cause`
               : d.kind === 'hidden_confounder' ? `r ${d.strength.toFixed(2)}, unexplained`
-              : `${stepsAsTime(d.lag, d.timeStep)}, ${how}`}
+              : `${stepsAsTime(d.lag, d.timeStep)}, ${how}${tested}`}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+      {!d.showLabel && !d.dim && t?.verdict && (
+        <EdgeLabelRenderer>
+          <div className={`nodrag nopan pointer-events-none absolute grid size-[15px] place-items-center rounded-full border bg-sheet text-[9px] leading-none ${t.verdict === 'confirmed' ? 'border-ok text-ok' : 'border-risk text-risk'}`}
+            style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)` }}
+            title={`${t.agreed} of ${moved} changes to the lever moved this the predicted way`} aria-hidden>
+            {t.verdict === 'confirmed' ? '✓' : '✗'}
           </div>
         </EdgeLabelRenderer>
       )}
