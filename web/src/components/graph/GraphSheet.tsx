@@ -1,20 +1,22 @@
-import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, type Edge as RFEdge, type Node as RFNode } from '@xyflow/react'
+import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, type Edge as RFEdge, type Node as RFNode, type NodeChangeset } from '@xyflow/react'
 import '@xyflow/react/dist/base.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CausalGraph } from '../../api/models'
-import { clockTime, pct } from '../../lib/format'
+import { clockTime, pct, stepsAsTime } from '../../lib/format'
 import { useApp } from '../../state/store'
 import { SvgDefs, type LinkData, type Pulse } from './edges'
 import { IncidentBanner } from '../IncidentBanner'
 import { edgeTypes, nodeTypes } from './types'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '../../api/client'
 import { ancestorsOf, layoutGraph, pathEdges } from './layout'
 import type { BubbleData } from './nodes'
 
-function TitleBlock({ g }: { g: CausalGraph }) {
+function TitleBlock({ g, timeStep }: { g: CausalGraph; timeStep?: string }) {
   const nBoot = Math.max(0, ...g.edges.map((e) => e.n_boot))
   const rows: [string, string][] = [
     ['Revision', String(g.rev)],
-    ['Data', `${g.data_window.n_steps.toLocaleString()} min to ${clockTime(g.data_window.end)}`],
+    ['Data', `${stepsAsTime(g.data_window.n_steps, timeStep)} to ${clockTime(g.data_window.end)}`],
     ['Re-tests', nBoot ? `${nBoot} resamples` : 'not yet'],
     ['Stability', nBoot ? pct(g.overall_stability) : '–'],
     ['Last change', g.trigger],
@@ -51,11 +53,24 @@ function Legend({ kinds }: { kinds: Set<string> }) {
 }
 
 function Sheet() {
-  const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying, job } = useApp()
+  const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying, job, systemId } = useApp()
+  const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
   const [showCorr, setShowCorr] = useState(true)
   const [showWeak, setShowWeak] = useState(false)
   const [layout, setLayout] = useState<Awaited<ReturnType<typeof layoutGraph>> | null>(null)
   const prevPos = useRef<Map<string, { x: number; y: number }> | undefined>(undefined)
+  // React Flow measures each node once and shows it only when measured; nodes here are rebuilt from live data every
+  // tick, so keep the measurements and hand them back, or rebuilt nodes stay hidden
+  const [measured, setMeasured] = useState<Record<string, { width: number; height: number }>>({})
+  const onNodesChange = useCallback((changes: NodeChangeset<RFNode>) => {
+    const dims = changes.getByType('dimensions').filter((c) => c.dimensions)
+    if (!dims.length) return
+    setMeasured((m) => {
+      const next = { ...m }
+      for (const c of dims) next[c.id] = c.dimensions!
+      return next
+    })
+  }, [])
 
   useEffect(() => {
     if (!graph) return
@@ -134,9 +149,10 @@ function Sheet() {
         type: n.role === 'event' ? 'event' : n.role === 'failure' ? 'failure' : 'bubble',
         ariaLabel: `${n.label}${value !== undefined && n.role !== 'event' ? `: ${value}` : ''}`,
         draggable: false,
+        measured: measured[n.id],
       }
     })
-  }, [graph, layout, latest, recentEvents, focus, acting, risk, schedule.lever])
+  }, [graph, layout, latest, recentEvents, focus, acting, risk, schedule.lever, measured])
 
   const edges: RFEdge[] = useMemo(() => {
     if (!graph || !layout) return []
@@ -156,10 +172,11 @@ function Sheet() {
           showLabel: onPath || (!focus && e.id === topCorr)
             || (!!focus && e.kind === 'correlation_only' && (e.source === selectedNode || e.target === selectedNode)),
           points: layout.routes.get(e.id),
+          timeStep: spec.data?.time_step,
         }
         return { id: e.id, source: e.source, target: e.target, type: 'link', data, focusable: false }
       })
-  }, [graph, layout, showCorr, showWeak, recPath, focus, acting, topCorr, selectedNode, schedule, playing])
+  }, [graph, layout, showCorr, showWeak, recPath, focus, acting, topCorr, selectedNode, schedule, playing, spec.data])
 
   return (
     <section id="graph" aria-label="Causal graph" className="relative m-4 mr-0 flex min-h-0 flex-col border border-rule bg-sheet">
@@ -192,8 +209,8 @@ function Sheet() {
             {job?.status === 'failed' && <p className="mt-1 text-sm text-risk">Learning failed: {job.message}</p>}
           </div>
         )}
-        {graph && (
-          <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
+        {graph && layout && (   // mount once the layout exists, so the first fit sees the real nodes
+          <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange}
             fitView fitViewOptions={{ padding: { top: 0.06, left: 0.16, bottom: 0.1, right: 0.09 } }} minZoom={0.4} maxZoom={1.6}
             nodesConnectable={false} elementsSelectable
             onNodeClick={(_, n) => select(selectedNode === n.id ? null : n.id)}
@@ -202,7 +219,7 @@ function Sheet() {
             <Background variant={BackgroundVariant.Lines} gap={24} color="var(--color-grid)" />
           </ReactFlow>
         )}
-        {graph && <TitleBlock g={graph} />}
+        {graph && <TitleBlock g={graph} timeStep={spec.data?.time_step} />}
       </div>
     </section>
   )

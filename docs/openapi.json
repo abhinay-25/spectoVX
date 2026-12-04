@@ -1172,6 +1172,59 @@
         }
       }
     },
+    "/api/v1/sessions/{sid}/faults": {
+      "get": {
+        "summary": "Faults",
+        "operationId": "faults_api_v1_sessions__sid__faults_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FaultOption"
+                  },
+                  "title": "Response Faults Api V1 Sessions  Sid  Faults Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/sessions/{sid}/break": {
       "post": {
         "summary": "Break It",
@@ -1822,6 +1875,25 @@
           "observed_max"
         ],
         "title": "Extrapolation"
+      },
+      "FaultOption": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "FaultOption"
       },
       "FaultSummary": {
         "properties": {

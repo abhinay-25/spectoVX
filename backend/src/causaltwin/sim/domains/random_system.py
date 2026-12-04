@@ -8,6 +8,7 @@ must discover everything from data. Ground truth is exact, so discovery and ever
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import ClassVar
 
 import numpy as np
 import yaml
@@ -42,6 +43,7 @@ class RandomSystemSim(StructuralSimulator):
 
     LATENT = ("shock",)
     FAULTS = ("shock",)
+    FAULT_LABELS: ClassVar[dict[str, str]] = {"shock": "A hidden shock hits the system"}
 
     def __init__(self, spec: SystemSpec, links: list[Link], order: list[str], fault_node: str,
                  event_target: str, **kw):

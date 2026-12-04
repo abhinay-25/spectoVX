@@ -1,3 +1,4 @@
+import { stepsAsTime } from '../../lib/format'
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, getSmoothStepPath, type EdgeProps } from '@xyflow/react'
 import { memo, useEffect, useRef } from 'react'
 
@@ -15,6 +16,7 @@ export type LinkData = {
   dim?: boolean
   emphasis?: 'path' | 'act' | null
   showLabel?: boolean
+  timeStep?: string
 }
 
 /** Orthogonal polyline with softly rounded corners through ELK's route. */
@@ -128,7 +130,7 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
           <div className="nodrag nopan num pointer-events-none absolute border border-rule bg-sheet px-1 text-[11px] leading-4"
             style={{ transform: `translate(-50%, -50%) translate(${lx}px, ${ly}px)`,
               color: d.kind === 'correlation_only' ? 'var(--color-ink-2)' : 'var(--color-ink)' }}>
-            {d.kind === 'correlation_only' ? `r ${d.strength.toFixed(2)}, not a cause` : `${d.lag} min, ${how}`}
+            {d.kind === 'correlation_only' ? `r ${d.strength.toFixed(2)}, not a cause` : `${stepsAsTime(d.lag, d.timeStep)}, ${how}`}
           </div>
         </EdgeLabelRenderer>
       )}

@@ -185,3 +185,13 @@ def test_bring_your_own_csv_semicolons_and_any_time_name(client):
     # no simulator behind uploaded data: verifying a fix needs a controlled test, and the API says so
     v = client.post(f"/api/v1/sessions/{up['session_id']}/verify", json={"option": "causal", "changes": {}})
     assert v.status_code == 409
+
+
+def test_break_it_lists_faults_and_validates_names(client):
+    sid = client.post("/api/v1/playground", json={"seed": 77, "n_vars": 6}).json()["session_id"]
+    faults = client.get(f"/api/v1/sessions/{sid}/faults").json()
+    assert faults == [{"id": "shock", "label": "A hidden shock hits the system"}]
+    r = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "inject_fault", "params": {"fault": "meteor"}})
+    assert r.status_code == 422 and r.json()["error"]["field"] == "params.fault"
+    ok = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "inject_fault", "params": {"fault": "shock"}})
+    assert ok.status_code == 200 and ok.json()["message"].startswith("A hidden shock")

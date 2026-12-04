@@ -12,3 +12,15 @@ export function fmt(value: number, unit = ''): string {
 }
 
 export const clockTime = (iso: string) => iso.slice(11, 16)
+
+/** A number of spec time steps as plain time: (15, "1min") gives "15 min", (12, "1h") gives "12 h". */
+export function stepsAsTime(steps: number, timeStep = '1min'): string {
+  const m = timeStep.trim().match(/^(\d+(?:\.\d+)?)\s*(s|sec|min|m|h|d)$/i)
+  if (!m) return `${steps} steps`
+  const unit = m[2].toLowerCase()
+  const sec = steps * Number(m[1]) * (unit.startsWith('s') ? 1 : unit === 'h' ? 3600 : unit === 'd' ? 86400 : 60)
+  if (sec % 86400 === 0 && sec >= 86400) return `${sec / 86400} d`
+  if (sec % 3600 === 0 && sec >= 3600) return `${sec / 3600} h`
+  if (sec % 60 === 0) return `${sec / 60} min`
+  return `${sec} s`
+}

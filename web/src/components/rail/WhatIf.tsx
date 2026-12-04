@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api/client'
 import type { WhatIfResult } from '../../api/models'
-import { fmt, pct } from '../../lib/format'
+import { fmt, pct, stepsAsTime } from '../../lib/format'
 import { useApp } from '../../state/store'
 
 function useDebounced<T>(value: T, ms: number) {
@@ -12,7 +12,7 @@ function useDebounced<T>(value: T, ms: number) {
   return v
 }
 
-function BandChart({ w, variable, label, unit, threshold }: { w: WhatIfResult; variable: string; label: string; unit: string; threshold: number }) {
+function BandChart({ w, variable, label, unit, threshold, timeStep }: { w: WhatIfResult; variable: string; label: string; unit: string; threshold: number; timeStep?: string }) {
   const b = w.forecasts[variable]
   if (!b) return null
   const W = 340, H = 110, pad = 26
@@ -27,7 +27,7 @@ function BandChart({ w, variable, label, unit, threshold }: { w: WhatIfResult; v
       <polygon points={area} fill="var(--color-act)" opacity={0.15} />
       <polyline points={b.p50.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="var(--color-act)" strokeWidth={2} />
       <text x={pad} y={H - 2} fontSize={10} fill="var(--color-ink-2)">now</text>
-      <text x={W - 6} y={H - 2} textAnchor="end" fontSize={10} fill="var(--color-ink-2)">+{b.t.length} min</text>
+      <text x={W - 6} y={H - 2} textAnchor="end" fontSize={10} fill="var(--color-ink-2)">+{stepsAsTime(b.t.length, timeStep)}</text>
       <text x={pad - 4} y={y(0) + 3} textAnchor="end" fontSize={10} fill="var(--color-ink-2)">0</text>
     </svg>
   )
@@ -89,7 +89,7 @@ export function WhatIf() {
           {wi.data && (
             <>
               <p className="num text-sm">Risk {pct(wi.data.risk_before)} <span className="text-ink-2">to</span> {pct(wi.data.risk_after)}</p>
-              {cond && <BandChart w={wi.data} variable={cond.var} label={condVar?.label ?? cond.var} unit={condVar?.unit ?? ''} threshold={cond.value} />}
+              {cond && <BandChart w={wi.data} variable={cond.var} label={condVar?.label ?? cond.var} unit={condVar?.unit ?? ''} threshold={cond.value} timeStep={spec.data?.time_step} />}
               {wi.data.extrapolation.length > 0 && (
                 <p className="text-sm text-risk">Outside the data: {wi.data.extrapolation.map((e) => `${e.var} ${e.value} (seen ${e.observed_min}–${e.observed_max})`).join(', ')}.</p>
               )}

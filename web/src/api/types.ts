@@ -382,6 +382,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{sid}/faults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faults */
+        get: operations["faults_api_v1_sessions__sid__faults_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{sid}/break": {
         parameters: {
             query?: never;
@@ -612,6 +629,13 @@ export interface components {
             observed_min: number;
             /** Observed Max */
             observed_max: number;
+        };
+        /** FaultOption */
+        FaultOption: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /** FaultSummary */
         FaultSummary: {
@@ -1989,6 +2013,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TruthScore"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    faults_api_v1_sessions__sid__faults_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultOption"][];
                 };
             };
             /** @description Not Found */

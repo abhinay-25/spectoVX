@@ -24,7 +24,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T12 | Control-room panels | must | done | gauge, fix panel, ML vs causal, what-if sliders + band, timeline |
 | T13 | Signature moment: apply fix pulse | must | done | lag-timed pulse; ML pulse stops halfway |
 | T14 | Story mode, results view, states, accessibility | should | done | Walk me through it; Results page (domains, seeds, generalisation); incident banner |
-| T15 | Second domain, Break-it mode, CSV upload | should/stretch | partly done | factory domain done (engine unchanged); Break-it cut; CSV upload moved to T22 |
+| T15 | Second domain, Break-it mode, CSV upload | should/stretch | done | factory domain; Break-it menu (live); CSV upload = T22 |
 | T16 | Credibility and scale: refuters, hidden confounder, benchmark | should/stretch | partly done | 40-system generalisation test replaces it; refuters cut; LPCMCI and scale chart moved to T24/T25 |
 | T17 | README, demo script, final QA | must | in progress | README auto-filled from docs/results; deploy not required by the form |
 | T18 | Submission pack: deck (PDF on Drive), form text, AI checklist numbers, video ≤ 5 min | must | todo | |

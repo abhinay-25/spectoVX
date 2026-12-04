@@ -1,6 +1,7 @@
 import { useApp } from '../../state/store'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../api/client'
+import { stepsAsTime } from '../../lib/format'
 
 const TARGET = 0.2
 const R = 70
@@ -14,11 +15,18 @@ function arc(from: number, to: number) {
 /** Failure risk for the next horizon. Red only above the target line. */
 export function RiskGauge() {
   const risk = useApp((s) => s.risk)
+  const last = useApp((s) => s.ticks[s.ticks.length - 1])
   const systemId = useApp((s) => s.systemId)
   const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
   const what = (spec.data?.failure.label ?? 'failure').toLowerCase()
   const r = risk?.risk ?? null
   const over = r !== null && r > TARGET
+  // the failure rule holds at the latest reading: say so, whatever the forecast for the coming minutes
+  const failingNow = !!spec.data && !!last && spec.data.failure.any_of.some((c) => {
+    const v = last.values[c.var]
+    return v !== undefined && (c.op.startsWith('>') ? v > c.value : v < c.value)
+  })
+  const horizon = stepsAsTime(risk?.horizon_steps ?? spec.data?.failure.horizon_steps ?? 15, spec.data?.time_step)
   return (
     <section aria-label="Failure risk" className="pb-4">
       <h2 className="text-sm text-ink-2">Failure risk</h2>
@@ -37,9 +45,15 @@ export function RiskGauge() {
             fill={over ? 'var(--color-risk)' : 'var(--color-ink)'}>{r === null ? '–' : `${Math.round(r * 100)}%`}</text>
         </svg>
         <p className="mb-2 text-sm text-ink-2">
-          chance of {what}<br />in the next {risk?.horizon_steps ?? spec.data?.failure.horizon_steps ?? 15} min.<br />Target: under {TARGET * 100}%.
+          chance of {what}<br />in the next {horizon}.<br />Target: under {TARGET * 100}%.
         </p>
       </div>
+      {failingNow && r !== null && !over && (
+        <p className="mt-1 border-l-2 border-risk pl-3 text-sm" role="status">
+          <span className="text-risk">Failing right now.</span> The forecast says it clears within {horizon}; history
+          cannot confirm that, so the fix panel still looks for a change that helps.
+        </p>
+      )}
     </section>
   )
 }

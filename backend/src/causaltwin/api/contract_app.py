@@ -111,6 +111,10 @@ def playground(body: S.PlaygroundCreate): _todo()
 def truth_score(sid: str): _todo()
 
 
+@router.get("/sessions/{sid}/faults", response_model=list[S.FaultOption], responses=_R)
+def faults(sid: str): _todo()
+
+
 @router.post("/sessions/{sid}/break", response_model=S.BreakResult, responses=_R)
 def break_it(sid: str, body: S.BreakRequest): _todo()
 

@@ -5,7 +5,7 @@
 import type { SystemSpec } from './spec'
 import type {
   BaselineResult, CausalGraph, GraphRevision, Recommendation, ResultsBundle, ScenarioSummary, StreamEvent,
-  SystemSummary, VerifyResult, WhatIfResult, ApiErrorBody, PlaygroundCreated, TruthScore, UploadResult,
+  SystemSummary, VerifyResult, WhatIfResult, ApiErrorBody, PlaygroundCreated, TruthScore, UploadResult, FaultOption,
 } from './models'
 
 export const MODE: 'fixtures' | 'live' = import.meta.env.VITE_API_MODE === 'live' ? 'live' : 'fixtures'
@@ -113,6 +113,14 @@ export const api = {
   async reset(sid: string): Promise<void> {
     if (MODE === 'fixtures') { await latency(); return }
     await http('POST', `/sessions/${sid}/reset`)
+  },
+  /** Faults Break-it mode can inject into this session (live simulated sessions only). */
+  async faults(sid: string): Promise<FaultOption[]> {
+    if (MODE === 'fixtures') return []
+    return http('GET', `/sessions/${sid}/faults`)
+  },
+  async breakIt(sid: string, fault: string): Promise<string> {
+    return (await http<{ message: string }>('POST', `/sessions/${sid}/break`, { kind: 'inject_fault', params: { fault, delay: 1 } })).message
   },
   /** Register a system spec (JSON is valid YAML). Live mode only. */
   async createSystem(spec: object): Promise<string> {

@@ -519,6 +519,16 @@ def truth_score(sid: str):
                         missed=[list(e) for e in sc.missed], extra=[list(e) for e in sc.extra])
 
 
+@r.get("/sessions/{sid}/faults", response_model=list[S.FaultOption])
+def list_faults(sid: str):
+    """Faults that Break-it mode can inject into this session's simulator (none for uploaded data)."""
+    s = _session(sid)
+    if s.sim is None:
+        return []
+    labels = getattr(s.sim, "FAULT_LABELS", {})
+    return [S.FaultOption(id=f, label=labels.get(f, f.replace("_", " ").capitalize())) for f in s.sim.FAULTS]
+
+
 @r.post("/sessions/{sid}/break", response_model=S.BreakResult)
 def break_it(sid: str, body: S.BreakRequest):
     s = _session(sid)
@@ -526,11 +536,16 @@ def break_it(sid: str, body: S.BreakRequest):
         raise ApiError(409, "no_simulator", "Break-it mode needs a simulator.")
     if body.kind == "inject_fault":
         name = body.params.get("fault")
-        delay = int(body.params.get("delay", 1))
-        duration = int(body.params.get("duration", 60))
+        if name not in s.sim.FAULTS:
+            raise ApiError(422, "unknown_fault", f"No fault '{name}' in this system.", field="params.fault",
+                           hint=f"Known: {list(s.sim.FAULTS)}")
+        delay = max(0, int(body.params.get("delay", 1)))
+        duration = min(240, max(5, int(body.params.get("duration", 60))))
+        severity = float(body.params.get("severity", 1.2)) * getattr(s.sim, "fault_scale", 1.0)
         with s.lock:
-            s.sim.inject_fault(name, at=s.sim.t + delay, duration=duration)
-        return S.BreakResult(ok=True, message=f"Fault '{name}' starts in {delay} min and lasts {duration} min.")
+            s.sim.inject_fault(name, at=s.sim.t + delay, duration=duration, severity=severity)
+        label = getattr(s.sim, "FAULT_LABELS", {}).get(name, name)
+        return S.BreakResult(ok=True, message=f"{label}: starts in {delay} min and lasts {duration} min.")
     raise ApiError(501, "not_implemented", "Changing hidden rules is not available yet.",
                    hint="Use inject_fault for now.")
 

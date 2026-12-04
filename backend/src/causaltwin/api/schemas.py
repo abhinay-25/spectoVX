@@ -322,6 +322,11 @@ class OkMessage(_M):
     message: str
 
 
+class FaultOption(_M):
+    id: str
+    label: str
+
+
 class BreakRequest(_M):
     kind: Literal["inject_fault", "rewire"]
     params: dict

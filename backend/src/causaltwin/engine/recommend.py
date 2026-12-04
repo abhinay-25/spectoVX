@@ -14,6 +14,7 @@ import uuid
 from dataclasses import dataclass, field
 
 import numpy as np
+import pandas as pd
 
 from causaltwin.engine.discovery import FAILURE_NODE, DiscoveredGraph, GraphEdge
 from causaltwin.engine.scm import Rollout, StructuralModel, risk
@@ -27,6 +28,16 @@ SAFETY = 0.5               # size fixes to reach half the target risk: an engine
 ACTIVE_WINDOW, ACTIVE_MIN = 3, 2   # failing in >= 2 of the last 3 minutes = an incident is active now
 ANOMALY_Z = 4.0            # robust z-score above which a variable counts as abnormal right now
 SHORT_STEPS = 4            # in active-incident mode, levers are judged on their near-term effect
+
+
+def _duration(steps: int, time_step: str) -> str:
+    """A delay in the spec's own time unit: 2 steps of "1min" is "2 min", of "1h" is "2 h"."""
+    sec = round(pd.Timedelta(time_step).total_seconds() * steps)
+    if sec and sec % 86400 == 0:
+        return f"{sec // 86400} d"
+    if sec and sec % 3600 == 0:
+        return f"{sec // 3600} h"
+    return f"{sec // 60} min" if sec % 60 == 0 else f"{sec} s"
 
 
 @dataclass
@@ -226,7 +237,7 @@ class Recommender:
                 continue
             how = "from your knowledge" if e.origin == "knowledge" else (
                 f"{round(e.stability * e.n_boot)}/{e.n_boot}" if e.n_boot else "not yet re-tested")
-            parts.append(f"{label.get(e.target, e.target).lower()} ({e.lag} min, {how})")
+            parts.append(f"{label.get(e.target, e.target).lower()} ({_duration(e.lag, self.spec.time_step)}, {how})")
         return " → ".join(parts)
 
     # ---- search ------------------------------------------------------------------------------------

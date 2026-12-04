@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api, MODE } from '../../api/client'
 import { applyFix } from '../../state/actions'
 import type { InterventionOption } from '../../api/models'
-import { fmt, pct } from '../../lib/format'
+import { fmt, pct, stepsAsTime } from '../../lib/format'
 import { buildReport, downloadText } from '../../lib/report'
 import { useApp } from '../../state/store'
 
@@ -78,7 +78,7 @@ export function FixPanel() {
           <p className="mt-1 text-xl text-act">{changesText(best)}</p>
           <p className="num mt-1 text-sm">
             Risk {pct(best.risk_before)} <span className="text-ink-2">to</span> {pct(best.risk_after)}
-            <span className="text-ink-2"> in 15 min. Cost {best.cost.toFixed(2)}</span>
+            <span className="text-ink-2"> in {stepsAsTime(spec.data?.failure.horizon_steps ?? 15, spec.data?.time_step)}. Cost {best.cost.toFixed(2)}</span>
           </p>
           <p className="mt-2 text-sm"><span className="text-ink-2">Why this fix: </span>{best.explanation}</p>
           <Sure o={best} />

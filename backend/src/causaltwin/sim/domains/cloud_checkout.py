@@ -51,6 +51,13 @@ class CloudCheckoutSim(StructuralSimulator):
         "traffic_surge",
         "host_contention_burst",
     )
+    FAULT_LABELS: ClassVar[dict[str, str]] = {
+        "payment_provider_slowdown": "Payment provider slows down",
+        "bad_deploy_query": "Bad deploy with a slow database query",
+        "cache_flush_storm": "Cache is flushed again and again",
+        "traffic_surge": "Traffic surge",
+        "host_contention_burst": "Noisy neighbour on the hosts (hidden)",
+    }
     _LEVERS: ClassVar[dict[str, list[str]]] = {
         "payment_provider_slowdown": ["payment_replicas"],
         "bad_deploy_query": ["db_pool_size", "cache_ttl_s"],

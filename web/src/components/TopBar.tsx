@@ -32,6 +32,46 @@ function Picker({ label, value, items, onChange }: {
   )
 }
 
+/** Break-it mode: inject a fault into the live simulator and watch the engine notice and respond. */
+function BreakIt() {
+  const { sessionId, setRec, setBaseline, setVerify } = useApp()
+  const [note, setNote] = useState<string | null>(null)
+  const faults = useQuery({ queryKey: ['faults', sessionId], queryFn: () => api.faults(sessionId!), enabled: !!sessionId })
+  if (!faults.data?.length) return null
+  const pick = async (id: string) => {
+    try {
+      setNote(await api.breakIt(sessionId!, id))
+      setRec(null); setBaseline(null); setVerify('causal', null); setVerify('baseline', null)   // the old advice is stale now
+    } catch (e) {
+      setNote(`Could not break it: ${(e as Error).message}`)
+    }
+    setTimeout(() => setNote(null), 8000)
+  }
+  return (
+    <>
+      <Select.Root value="" onValueChange={pick}>
+        <Select.Trigger aria-label="Break something"
+          className="flex items-center gap-2 border border-risk/50 bg-sheet px-3 py-1 text-sm text-risk rounded-[var(--radius-ctl)] hover:border-risk">
+          <Select.Value placeholder="Break something" />
+          <Select.Icon aria-hidden>▾</Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Content position="popper" sideOffset={4} className="border border-rule bg-sheet text-sm">
+            <Select.Viewport className="p-1">
+              {faults.data.map((f) => (
+                <Select.Item key={f.id} value={f.id} className="cursor-pointer px-3 py-1 outline-none data-[highlighted]:bg-film">
+                  <Select.ItemText>{f.label}</Select.ItemText>
+                </Select.Item>
+              ))}
+            </Select.Viewport>
+          </Select.Content>
+        </Select.Portal>
+      </Select.Root>
+      {note && <span className="text-sm text-risk" role="status">{note}</span>}
+    </>
+  )
+}
+
 export function TopBar() {
   const { systemId, scenarioId, live, setLive, streamStatus, view, setView, setStory, sessionId, resetLive, playground,
     enterPlayground, leavePlayground, uploaded } = useApp()
@@ -65,7 +105,7 @@ export function TopBar() {
   const systemItems = (systems.data ?? []).filter((s) => (s.has_simulator && !s.id.startsWith('random_')) || s.id === systemId)
   const scenarios = useQuery({ queryKey: ['scenarios', systemId], queryFn: () => api.scenarios(systemId), enabled: !playground && !uploaded })
   return (
-    <header className="flex items-center gap-4 whitespace-nowrap border-b border-rule px-5 py-2.5">
+    <header className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 whitespace-nowrap border-b border-rule px-5 py-2.5">
       <h1 className="text-lg font-semibold tracking-tight">CausalTwin</h1>
       <Picker label="System" value={systemId} items={systemItems} onChange={pickSystem} />
       {uploaded
@@ -88,8 +128,9 @@ export function TopBar() {
           </button>
         ))}
       </nav>
-      <div className="ml-auto flex items-center gap-3 text-sm">
+      <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
         {view === 'room' && !uploaded && !playground && <button type="button" onClick={() => setStory(0)} className="underline underline-offset-2">Walk me through it</button>}
+        {view === 'room' && !uploaded && MODE === 'live' && <BreakIt />}
         {view === 'room' && !uploaded && <button type="button" onClick={reset} className="text-ink-2 underline underline-offset-2">Reset scenario</button>}
         {MODE === 'fixtures' && <span className="text-ink-2">Recorded session</span>}
         {!uploaded && (

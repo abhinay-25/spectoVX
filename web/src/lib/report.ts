@@ -4,7 +4,7 @@
  */
 import type { BaselineResult, CausalGraph, Recommendation, TickEvent, VerifyResult } from '../api/models'
 import type { SystemSpec } from '../api/spec'
-import { clockTime, fmt, pct } from './format'
+import { clockTime, fmt, pct, stepsAsTime } from './format'
 
 export interface ReportInput {
   spec: SystemSpec
@@ -69,7 +69,7 @@ export function buildReport(x: ReportInput): string {
         if (e!.origin === 'definition') continue
         const how = e!.origin === 'knowledge' ? 'given as engineering knowledge'
           : e!.n_boot ? `held in ${Math.round(e!.stability * e!.n_boot)} of ${e!.n_boot} re-tests` : 'not yet re-tested'
-        add(`- ${label(e!.source)} affects ${label(e!.target)} after ${e!.lag} min (${how}).`)
+        add(`- ${label(e!.source)} affects ${label(e!.target)} after ${stepsAsTime(e!.lag, x.spec.time_step)} (${how}).`)
       }
     }
   } else {
@@ -97,7 +97,7 @@ export function buildReport(x: ReportInput): string {
   if (best) {
     add(`Recommended: ${Object.entries(best.changes).map(([k, c]) => `${label(k)} ${fmt(c.from)} to ${fmt(c.to)}`).join(', ')}.`)
     add(`Forecast: failure risk ${pct(best.risk_before)} to ${pct(best.risk_after)} over the next ` +
-      `${x.spec.failure.horizon_steps} min. Cost ${best.cost.toFixed(2)}. Confidence ${pct(best.confidence)}.`)
+      `${stepsAsTime(x.spec.failure.horizon_steps, x.spec.time_step)}. Cost ${best.cost.toFixed(2)}. Confidence ${pct(best.confidence)}.`)
     if (best.extrapolation) add('Caveat: the recommended setting is outside the range seen in the data.')
   } else {
     add('No fix recommended.')

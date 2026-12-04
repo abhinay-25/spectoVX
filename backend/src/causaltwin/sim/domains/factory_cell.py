@@ -30,6 +30,11 @@ def _bump(m: int, centre: float, width: float) -> float:
 class FactoryCellSim(StructuralSimulator):
     LATENT = ("pump_health",)
     FAULTS = ("pump_degradation", "ambient_heatwave", "dull_tool")
+    FAULT_LABELS: ClassVar[dict[str, str]] = {
+        "pump_degradation": "Coolant pump wears out (hidden)",
+        "ambient_heatwave": "Heatwave on the shop floor",
+        "dull_tool": "Tool goes dull",
+    }
     _LEVERS: ClassVar[dict[str, list[str]]] = {
         "pump_degradation": ["coolant_flow_lpm", "spindle_speed_rpm", "feed_rate"],
         "ambient_heatwave": ["coolant_flow_lpm", "spindle_speed_rpm", "feed_rate"],
