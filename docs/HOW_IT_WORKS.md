@@ -59,11 +59,30 @@ replicas (they rise because the autoscaler reacts to load) and says "reduce them
 
 ### 9. Check and learn — `evaluate/verify.py`, `engine/learn.py`
 In the simulator we apply the fix from the exact same moment and compare the next hour with doing nothing.
-Each link used gets a success/failure record, and future confidence goes up or down.
+Each outcome teaches two things. First, each link the fix relied on gets a success/failure record, so future
+confidence in it goes up or down. Second, if a change fell short of its forecast, the model has just been shown to be
+over-optimistic about that lever right now, and a few new minutes of data will not change its mind. So the next
+change to that lever, in the same direction, is at least as large again (like a thermostat that doubles its step
+when the room does not warm). If the model now prefers another lever or the other direction, that still wins.
+The recommendation says when this happened, and the incident report lists it.
 
 ### 10. Proof at scale — `evaluate/scoreboard.py`
-Dozens of random incidents. Both methods get the same two attempts. A lever counts as "correct" only if, tried
-alone in the true simulator, it avoids at least half the failing minutes.
+Dozens of random incidents on two domains and several histories. A lever counts as "correct" only if, tried alone
+in the true simulator, it avoids at least half the failing minutes. Two protocols are reported:
+- **Paged**: both methods are asked 8 minutes after the fault starts and again 4 minutes later.
+- **Monitoring**: both are consulted every 4 minutes for 40 minutes, at most two changes. The engine may say
+  "not yet" (as the live risk gauge does). The ML model proposes a fix whenever it is asked, so its numbers do not
+  change. This matters for slow faults: a coolant pump that wears out shows nothing at the page and fails 17-20
+  minutes later, so "no failure in the next 15 minutes" is true at the page and wrong an hour later.
+
+### 11. Systems nobody designed — `sim/domains/random_system.py`, `evaluate/generalization.py`
+Random size, wiring, delays, nonlinear effects, levers, costs and failure rule; no hints. Discovery is graded
+against the exact wiring, and each incident is replayed both as a single recommendation and as a closed loop. The
+**Invent a system** button does the same live in the browser, with an answer key the engine never sees.
+
+### 12. Incident report — `web/src/lib/report.ts`
+One click turns the session into a postmortem: what failed, the causal path, what the ML model would have done,
+the fix, the verified outcome, what was learned, and the audit trail. Every number comes from the session.
 
 ### The simulator (where ground truth comes from) — `sim/`
 A small, realistic model of a food-delivery checkout: daily traffic, an autoscaler, on-call engineers who react,
@@ -79,15 +98,21 @@ runs random incidents on several histories, including ones where we lose.
 says how sure it is, and runs offline at zero token cost.
 
 **"Is it really general?"** The engine reads a YAML spec; nothing in `engine/` mentions clouds or payments.
-A second domain (factory machine) uses the same engine unchanged.
+A second domain (factory machine) uses the same engine unchanged, and so do 40 random systems nobody designed
+(press **Invent a system** to make a new one).
+
+**"Where does it lose?"** On some histories the ML model happens to blame a real lever and sizes it boldly (cloud
+history 2), and under the paged protocol the engine stays silent on slow hidden faults that have not shown symptoms
+yet (factory history 1). Both are in the published tables, next to the monitoring results.
 
 **"Which links did you give it?"** Three "capacity knob → its latency" facts, labelled "from your knowledge" in
 the UI and excluded from the accuracy scores. We tried five methods to discover them first; rarely-changed knobs
 cannot be identified reliably from observational data. That is an honest limitation of causal discovery.
 
-**"Does it scale?"** See the benchmark (discovery time vs number of variables) and the README's honest limits.
+**"Does it scale?"** Discovery cost grows with the number of variables and the lag window; see the README's honest
+limits.
 For thousands of metrics: discover per service, then across services.
 
-**"What did you build vs use?"** Libraries: Tigramite (PCMCI+), scikit-learn, LightGBM, SHAP, DoWhy, FastAPI,
+**"What did you build vs use?"** Libraries: Tigramite (PCMCI+), scikit-learn, LightGBM, SHAP, FastAPI,
 React, React Flow, ELK. Everything else (spec, simulator, recommender, active-incident logic, learning loop,
 scoreboard, UI) was built for this hackathon, with AI-assisted development (disclosed in the README).

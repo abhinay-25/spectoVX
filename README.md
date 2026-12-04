@@ -93,8 +93,11 @@ All runs on the same code (commit `fab9203`). Better value in bold. Each method 
 
 **Honest limits.** Three "capacity knob affects its own latency" links are given as engineering knowledge
 (rarely-changed knobs cannot be identified reliably from observational data; five discovery methods were tried).
-They are labelled in the UI and excluded from discovery scores. The first fix can be undersized and the closed loop
-corrects it. DB saturation faults are predicted less accurately than payment faults. Discovery cost grows with the
+They are labelled in the UI and excluded from discovery scores. The first fix can be undersized; the closed loop
+corrects it by moving the same lever at least as far again. A slowly degrading hidden part (the factory's coolant
+pump) is invisible until its symptoms show, so when asked once at the page the engine can rightly forecast no
+failure in the next 15 minutes and stay silent; watching every few minutes, it acts as the failure begins (see the
+monitoring table). DB saturation faults are predicted less accurately than payment faults. Discovery cost grows with the
 number of variables; for thousands of metrics, discover per service and then across services.
 
 ## How it works
