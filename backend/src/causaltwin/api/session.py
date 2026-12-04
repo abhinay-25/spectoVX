@@ -5,6 +5,7 @@ CPU-heavy engine work runs in worker threads; the asyncio loop only steps the si
 from __future__ import annotations
 
 import asyncio
+import copy
 import hashlib
 import threading
 import time
@@ -70,7 +71,8 @@ def cached_discovery(spec: SystemSpec, prep: Prepared, n_boot: int) -> Discovere
     path = _graph_cache_path(f"{spec.id}_{h}_{n_boot}")
     if path.exists():
         return joblib.load(path)
-    g = discover(spec, prep=prep)
+    # re-tests start from the (cached) plain discovery instead of discovering again
+    g = copy.deepcopy(cached_discovery(spec, prep, 0)) if n_boot else discover(spec, prep=prep)
     if n_boot:
         bootstrap_stability(spec, prep, g, n_boot=n_boot, cache_dir=settings.cache_dir / "discovery")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -134,7 +136,8 @@ class Session:
         if self.sim is not None:
             hist = hist.iloc[: self.live_start]
         prep = prepare(self.spec, hist)
-        g = cached_discovery(self.spec, prep, settings.n_boot)
+        # show the graph and allow fixes as soon as discovery is done; re-testing each link runs afterwards
+        g = cached_discovery(self.spec, prep, 0)
         job.progress, job.message = 0.7, "Fitting cause-and-effect equations"
         self.publish("job", job.event())
         self._fit(prep, g)
@@ -150,6 +153,19 @@ class Session:
                     if self._loop is not None:
                         self._loop.call_soon_threadsafe(_put_nowait, q, (event, data))
         job.status, job.progress, job.message = "done", 1.0, "Causal graph ready"
+        self.publish("job", job.event())
+        if settings.n_boot:
+            start_job(self, "retest", lambda j: self._retest(j, prep))
+
+    def _retest(self, job: Job, prep: Prepared) -> None:
+        """Re-test every link on resampled history (block bootstrap) and publish the graph with its stabilities."""
+        job.status, job.message = "running", f"Re-testing each link on {settings.n_boot} resampled histories"
+        self.publish("job", job.event())
+        g = cached_discovery(self.spec, prep, settings.n_boot)
+        if self.model is not None:
+            g.edges += unexplained_links(self.model, g)
+        self.add_revision(g, f"re-tested {settings.n_boot} times")
+        job.status, job.progress, job.message = "done", 1.0, "Every link re-tested"
         self.publish("job", job.event())
 
     def _fit(self, prep: Prepared, g: DiscoveredGraph) -> None:

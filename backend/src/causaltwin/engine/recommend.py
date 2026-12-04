@@ -480,7 +480,17 @@ class Recommender:
                 nxt = "Run a controlled test of this change for a few minutes before relying on it."
             elif best.confidence < MIN_CONFIDENCE:
                 abstain = True
-                reason = f"Not enough evidence: the weakest link on this fix's path holds in only {best.confidence:.0%} of re-tests."
+                path = [e for e in self.g.edges if e.id in set(best.path_edge_ids) and e.origin == "discovered"]
+                tested = [e for e in path if e.n_boot]
+                label = {n["id"]: n["label"] for n in self.g.nodes}
+                if path and len(tested) == len(path):
+                    w = min(tested, key=lambda e: e.stability)
+                    reason = (f"Not enough evidence ({best.confidence:.0%} sure): the weakest link, "
+                              f"{label.get(w.source, w.source).lower()} to {label.get(w.target, w.target).lower()}, held in "
+                              f"{round(w.stability * w.n_boot)} of {w.n_boot} re-tests on resampled history.")
+                else:
+                    reason = (f"Not enough evidence yet ({best.confidence:.0%} sure): the links on this fix's path have "
+                              "not been re-tested on resampled history.")
                 nxt = "Run a controlled test of this change for a few minutes, or collect more data."
             elif best.extrapolation:
                 (var, (_, to)), = list(best.changes.items())[:1]

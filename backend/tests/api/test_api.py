@@ -195,3 +195,25 @@ def test_break_it_lists_faults_and_validates_names(client):
     assert r.status_code == 422 and r.json()["error"]["field"] == "params.fault"
     ok = client.post(f"/api/v1/sessions/{sid}/break", json={"kind": "inject_fault", "params": {"fault": "shock"}})
     assert ok.status_code == 200 and ok.json()["message"].startswith("A hidden shock")
+
+
+@pytest.mark.slow
+def test_graph_is_usable_before_re_tests_and_re_tested_after(client):
+    """The first revision arrives without waiting for the bootstrap; a second one carries the re-test counts."""
+    old = settings.n_boot
+    settings.n_boot = 2
+    try:
+        sid = client.post("/api/v1/playground", json={"seed": 515, "n_vars": 6}).json()["session_id"]
+        first = _wait_graph(client, sid)
+        assert first["rev"] == 1 and all(e["n_boot"] == 0 for e in first["edges"] if e["origin"] == "discovered")
+        deadline = time.time() + 300
+        while time.time() < deadline:
+            hist = client.get(f"/api/v1/sessions/{sid}/graph/history").json()
+            if len(hist) >= 2:
+                break
+            time.sleep(2)
+        g = client.get(f"/api/v1/sessions/{sid}/graph").json()
+        assert g["rev"] >= 2 and any(e["n_boot"] == 2 for e in g["edges"])
+        assert g["trigger"].startswith("re-tested")
+    finally:
+        settings.n_boot = old
