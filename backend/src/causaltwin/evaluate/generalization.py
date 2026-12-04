@@ -197,11 +197,15 @@ def to_markdown(res: dict) -> str:
     s = res["summary"]
     d, f, u, cl = s["discovery"], s["fixable"], s["unfixable_by_one_lever"], s["closed_loop"]
     pc = lambda x: "–" if x is None else f"{x:.0%}"
+    hard = res["params"].get("generator") == "hard"
     return "\n".join([
-        f"# Generalisation: {s['n_systems']} random systems (seeds {res['params']['seed']}..)",
+        f"# Generalisation: {s['n_systems']} {'hard' if hard else 'random'} systems (seeds {res['params']['seed']}..)",
         "",
-        ("Systems invented at random (size, wiring, delays, nonlinear effects, levers, costs, failure rule). "
-        "No tiers, no knowledge links: everything discovered from data."),
+        ("Systems from the second, independent generator (sim/domains/hard_system.py): each has a random mix of "
+         "heavy-tailed noise, interactions and thresholds, delays up to 5 steps, feedback loops, a regime change, "
+         "extreme scales, missing data, and 30 s or hourly steps. " if hard else
+         "Systems invented at random (size, wiring, delays, nonlinear effects, levers, costs, failure rule). ")
+        + "No tiers, no knowledge links: everything discovered from data.",
         "",
         (f"Discovery vs exact truth: precision {d['precision']:.2f}, recall {d['recall']:.2f}, "
         f"ancestral precision {d['ancestral_precision']:.2f}"),
@@ -230,7 +234,8 @@ def to_markdown(res: dict) -> str:
         f"Engine errors (crashes): {s.get('engine_errors', 0)}.",
         "",
         (f"Mean time per system (generate, discover, fit, recommend, verify): {s['mean_seconds_per_system']} s. "
-        f"Command: `uv run python -m causaltwin.evaluate.generalization --n {res['params']['n']} --seed {res['params']['seed']}`"),
+        f"Command: `uv run python -m causaltwin.evaluate.generalization --n {res['params']['n']} --seed {res['params']['seed']}"
+        f"{' --generator hard' if hard else ''}`"),
         "",
     ])
 

@@ -1,0 +1,797 @@
+{
+  "params": {
+    "n": 20,
+    "seed": 7000,
+    "generator": "hard",
+    "skipped_harmless": 0
+  },
+  "summary": {
+    "n_systems": 20,
+    "discovery": {
+      "precision": 0.925,
+      "recall": 0.815,
+      "ancestral_precision": 0.939
+    },
+    "fixable": {
+      "n": 8,
+      "causal_right_lever": 0.75,
+      "ml_right_lever": 0.75,
+      "causal_mean_reduction": 0.678,
+      "ml_mean_reduction": 0.623,
+      "causal_prevented_half": 0.75,
+      "ml_prevented_half": 0.625
+    },
+    "closed_loop": {
+      "fixable": {
+        "causal": {
+          "mean_reduction": 0.697,
+          "prevented": 0.5
+        },
+        "ml": {
+          "mean_reduction": 0.584,
+          "prevented": 0.375
+        }
+      },
+      "all": {
+        "causal": {
+          "mean_reduction": 0.342,
+          "prevented": 0.2
+        },
+        "ml": {
+          "mean_reduction": 0.298,
+          "prevented": 0.15
+        }
+      }
+    },
+    "unfixable_by_one_lever": {
+      "n": 12,
+      "causal_abstained": 5,
+      "causal_mean_reduction": 0.094,
+      "ml_mean_reduction": 0.151
+    },
+    "unexplained_links": {
+      "flags": 2,
+      "truly_related": 2,
+      "systems_with_a_flag": 2
+    },
+    "mean_seconds_per_system": 31.1,
+    "ci95": {
+      "causal_prevented": [
+        0.05,
+        0.4
+      ],
+      "ml_prevented": [
+        0.0,
+        0.3
+      ],
+      "difference": [
+        0.0,
+        0.15
+      ],
+      "ancestral_precision": [
+        0.905,
+        0.97
+      ]
+    },
+    "engine_errors": 0,
+    "by_trait": {
+      "feedback": {
+        "with": {
+          "n": 10,
+          "ancestral_precision": 0.968,
+          "recall": 0.844,
+          "causal_prevented": 0.0,
+          "ml_prevented": 0.0
+        },
+        "without": {
+          "n": 10,
+          "ancestral_precision": 0.909,
+          "recall": 0.786,
+          "causal_prevented": 0.4,
+          "ml_prevented": 0.3
+        }
+      },
+      "heavy_tails": {
+        "with": {
+          "n": 9,
+          "ancestral_precision": 0.913,
+          "recall": 0.741,
+          "causal_prevented": 0.222,
+          "ml_prevented": 0.222
+        },
+        "without": {
+          "n": 11,
+          "ancestral_precision": 0.96,
+          "recall": 0.876,
+          "causal_prevented": 0.182,
+          "ml_prevented": 0.091
+        }
+      },
+      "interactions": {
+        "with": {
+          "n": 6,
+          "ancestral_precision": 0.913,
+          "recall": 0.617,
+          "causal_prevented": 0.0,
+          "ml_prevented": 0.0
+        },
+        "without": {
+          "n": 14,
+          "ancestral_precision": 0.95,
+          "recall": 0.9,
+          "causal_prevented": 0.286,
+          "ml_prevented": 0.214
+        }
+      },
+      "long_delays": {
+        "with": {
+          "n": 10,
+          "ancestral_precision": 0.942,
+          "recall": 0.76,
+          "causal_prevented": 0.3,
+          "ml_prevented": 0.3
+        },
+        "without": {
+          "n": 10,
+          "ancestral_precision": 0.935,
+          "recall": 0.87,
+          "causal_prevented": 0.1,
+          "ml_prevented": 0.0
+        }
+      },
+      "missing": {
+        "with": {
+          "n": 8,
+          "ancestral_precision": 0.948,
+          "recall": 0.727,
+          "causal_prevented": 0.375,
+          "ml_prevented": 0.25
+        },
+        "without": {
+          "n": 12,
+          "ancestral_precision": 0.933,
+          "recall": 0.874,
+          "causal_prevented": 0.083,
+          "ml_prevented": 0.083
+        }
+      },
+      "regime_change": {
+        "with": {
+          "n": 13,
+          "ancestral_precision": 0.93,
+          "recall": 0.881,
+          "causal_prevented": 0.308,
+          "ml_prevented": 0.231
+        },
+        "without": {
+          "n": 7,
+          "ancestral_precision": 0.955,
+          "recall": 0.693,
+          "causal_prevented": 0.0,
+          "ml_prevented": 0.0
+        }
+      },
+      "scales": {
+        "with": {
+          "n": 7,
+          "ancestral_precision": 0.913,
+          "recall": 0.868,
+          "causal_prevented": 0.429,
+          "ml_prevented": 0.286
+        },
+        "without": {
+          "n": 13,
+          "ancestral_precision": 0.952,
+          "recall": 0.787,
+          "causal_prevented": 0.077,
+          "ml_prevented": 0.077
+        }
+      },
+      "time_step": {
+        "with": {
+          "n": 10,
+          "ancestral_precision": 0.914,
+          "recall": 0.847,
+          "causal_prevented": 0.2,
+          "ml_prevented": 0.1
+        },
+        "without": {
+          "n": 10,
+          "ancestral_precision": 0.963,
+          "recall": 0.783,
+          "causal_prevented": 0.2,
+          "ml_prevented": 0.2
+        }
+      }
+    }
+  },
+  "systems": [
+    {
+      "seed": 7000,
+      "n_vars": 9,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "v3"
+      ],
+      "causal_reduction": 0.397,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 0.397,
+      "causal_loop_failing": 58,
+      "ml_loop_failing": 57,
+      "seconds": 18.4,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "heavy_tails",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7001,
+      "n_vars": 8,
+      "precision": 0.875,
+      "recall": 1.0,
+      "ancestral_precision": 0.875,
+      "failing_no_action": 58,
+      "effective": [
+        "v2",
+        "v3"
+      ],
+      "causal_lever": [
+        "v2",
+        "v3"
+      ],
+      "causal_reduction": 1.0,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v2"
+      ],
+      "ml_reduction": 0.914,
+      "causal_loop_failing": 0,
+      "ml_loop_failing": 24,
+      "seconds": 20.9,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "missing",
+        "regime_change",
+        "scales",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7002,
+      "n_vars": 11,
+      "precision": 1.0,
+      "recall": 0.818,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 52,
+      "effective": [
+        "v2",
+        "v3"
+      ],
+      "causal_lever": [
+        "v2"
+      ],
+      "causal_reduction": 0.769,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v2"
+      ],
+      "ml_reduction": 1.0,
+      "causal_loop_failing": 1,
+      "ml_loop_failing": 0,
+      "seconds": 39.4,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "long_delays",
+        "regime_change",
+        "scales"
+      ]
+    },
+    {
+      "seed": 7003,
+      "n_vars": 11,
+      "precision": 1.0,
+      "recall": 0.786,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 56,
+      "effective": [],
+      "causal_lever": [
+        "v1"
+      ],
+      "causal_reduction": 0.018,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v1"
+      ],
+      "ml_reduction": 0.411,
+      "causal_loop_failing": 51,
+      "ml_loop_failing": 56,
+      "seconds": 51.7,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "interactions",
+        "missing"
+      ]
+    },
+    {
+      "seed": 7004,
+      "n_vars": 9,
+      "precision": 1.0,
+      "recall": 0.8,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "v1"
+      ],
+      "causal_reduction": 0.0,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v1"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 58,
+      "ml_loop_failing": 58,
+      "seconds": 32.3,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "interactions",
+        "missing",
+        "regime_change"
+      ]
+    },
+    {
+      "seed": 7005,
+      "n_vars": 10,
+      "precision": 0.857,
+      "recall": 0.923,
+      "ancestral_precision": 0.929,
+      "failing_no_action": 51,
+      "effective": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "causal_lever": [
+        "v3",
+        "v2"
+      ],
+      "causal_reduction": 1.0,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 1.0,
+      "causal_loop_failing": 0,
+      "ml_loop_failing": 0,
+      "seconds": 33.8,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "heavy_tails",
+        "long_delays",
+        "missing",
+        "regime_change"
+      ]
+    },
+    {
+      "seed": 7006,
+      "n_vars": 10,
+      "precision": 0.909,
+      "recall": 1.0,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 37,
+      "effective": [
+        "v1",
+        "v3"
+      ],
+      "causal_lever": [
+        "v3"
+      ],
+      "causal_reduction": 0.973,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 0.973,
+      "causal_loop_failing": 1,
+      "ml_loop_failing": 3,
+      "seconds": 46.3,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "heavy_tails",
+        "long_delays",
+        "missing",
+        "regime_change",
+        "scales",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7007,
+      "n_vars": 10,
+      "precision": 0.889,
+      "recall": 1.0,
+      "ancestral_precision": 0.889,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "v2"
+      ],
+      "causal_reduction": 0.259,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v2"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 43,
+      "ml_loop_failing": 57,
+      "seconds": 32.7,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "heavy_tails",
+        "regime_change",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7008,
+      "n_vars": 11,
+      "precision": 1.0,
+      "recall": 0.923,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "v2"
+      ],
+      "causal_reduction": 0.0,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v2"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 58,
+      "ml_loop_failing": 58,
+      "seconds": 36.5,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "long_delays",
+        "scales"
+      ]
+    },
+    {
+      "seed": 7009,
+      "n_vars": 9,
+      "precision": 0.8,
+      "recall": 0.533,
+      "ancestral_precision": 0.8,
+      "failing_no_action": 55,
+      "effective": [
+        "v1"
+      ],
+      "causal_lever": [
+        "v2"
+      ],
+      "causal_reduction": 0.055,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v1"
+      ],
+      "ml_reduction": 0.8,
+      "causal_loop_failing": 55,
+      "ml_loop_failing": 11,
+      "seconds": 28.8,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "heavy_tails",
+        "interactions",
+        "long_delays",
+        "regime_change",
+        "scales"
+      ]
+    },
+    {
+      "seed": 7010,
+      "n_vars": 11,
+      "precision": 0.667,
+      "recall": 0.462,
+      "ancestral_precision": 0.778,
+      "failing_no_action": 56,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 56,
+      "ml_loop_failing": 56,
+      "seconds": 32.4,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "heavy_tails",
+        "interactions",
+        "missing",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7011,
+      "n_vars": 10,
+      "precision": 0.909,
+      "recall": 0.833,
+      "ancestral_precision": 0.909,
+      "failing_no_action": 49,
+      "effective": [],
+      "causal_lever": [
+        "v2"
+      ],
+      "causal_reduction": 0.122,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v2"
+      ],
+      "ml_reduction": 0.347,
+      "causal_loop_failing": 33,
+      "ml_loop_failing": 32,
+      "seconds": 57.1,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7012,
+      "n_vars": 10,
+      "precision": 1.0,
+      "recall": 0.923,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "v2"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 58,
+      "ml_loop_failing": 58,
+      "seconds": 25.1,
+      "unexplained_flags": 1,
+      "unexplained_truly_related": 1,
+      "traits": [
+        "feedback",
+        "regime_change"
+      ]
+    },
+    {
+      "seed": 7013,
+      "n_vars": 7,
+      "precision": 1.0,
+      "recall": 0.875,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 44,
+      "effective": [
+        "v3"
+      ],
+      "causal_lever": [
+        "v3"
+      ],
+      "causal_reduction": 0.727,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 0.114,
+      "causal_loop_failing": 12,
+      "ml_loop_failing": 36,
+      "seconds": 29.8,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "long_delays",
+        "regime_change",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7014,
+      "n_vars": 8,
+      "precision": 0.875,
+      "recall": 0.778,
+      "ancestral_precision": 0.875,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 0.328,
+      "causal_loop_failing": 58,
+      "ml_loop_failing": 39,
+      "seconds": 18.8,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "long_delays",
+        "regime_change",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7015,
+      "n_vars": 7,
+      "precision": 1.0,
+      "recall": 0.625,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [
+        "v2",
+        "v3"
+      ],
+      "causal_lever": [
+        "v3",
+        "v1"
+      ],
+      "causal_reduction": 0.897,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v1"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 6,
+      "ml_loop_failing": 58,
+      "seconds": 17.6,
+      "unexplained_flags": 1,
+      "unexplained_truly_related": 1,
+      "traits": [
+        "feedback",
+        "heavy_tails",
+        "long_delays",
+        "missing",
+        "time_step"
+      ]
+    },
+    {
+      "seed": 7016,
+      "n_vars": 8,
+      "precision": 0.9,
+      "recall": 0.9,
+      "ancestral_precision": 0.9,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [
+        "v3"
+      ],
+      "causal_reduction": 0.328,
+      "causal_abstained": false,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 0.328,
+      "causal_loop_failing": 24,
+      "ml_loop_failing": 24,
+      "seconds": 27.0,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "feedback",
+        "interactions",
+        "regime_change",
+        "scales"
+      ]
+    },
+    {
+      "seed": 7017,
+      "n_vars": 7,
+      "precision": 1.0,
+      "recall": 0.222,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 54,
+      "effective": [
+        "v2"
+      ],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "v1"
+      ],
+      "ml_reduction": 0.185,
+      "causal_loop_failing": 54,
+      "ml_loop_failing": 44,
+      "seconds": 15.3,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "heavy_tails",
+        "interactions",
+        "long_delays",
+        "missing"
+      ]
+    },
+    {
+      "seed": 7018,
+      "n_vars": 11,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ancestral_precision": 1.0,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "v3"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 58,
+      "ml_loop_failing": 58,
+      "seconds": 28.6,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "regime_change"
+      ]
+    },
+    {
+      "seed": 7019,
+      "n_vars": 9,
+      "precision": 0.818,
+      "recall": 0.9,
+      "ancestral_precision": 0.818,
+      "failing_no_action": 58,
+      "effective": [],
+      "causal_lever": [],
+      "causal_reduction": 0.0,
+      "causal_abstained": true,
+      "ml_lever": [
+        "v2"
+      ],
+      "ml_reduction": 0.0,
+      "causal_loop_failing": 58,
+      "ml_loop_failing": 58,
+      "seconds": 28.7,
+      "unexplained_flags": 0,
+      "unexplained_truly_related": 0,
+      "traits": [
+        "heavy_tails",
+        "long_delays",
+        "regime_change",
+        "scales",
+        "time_step"
+      ]
+    }
+  ],
+  "errors": []
+}
