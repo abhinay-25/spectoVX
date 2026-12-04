@@ -11,9 +11,9 @@ function Picker({ label, value, items, onChange }: {
   return (
     <Select.Root value={value} onValueChange={onChange}>
       <Select.Trigger aria-label={label}
-        className="flex items-center gap-2 border border-rule bg-sheet px-3 py-1 text-sm rounded-[var(--radius-ctl)] hover:border-ink-2">
+        className="flex max-w-[260px] items-center gap-2 whitespace-nowrap border border-rule bg-sheet px-3 py-1 text-sm rounded-[var(--radius-ctl)] hover:border-ink-2">
         <span className="text-ink-2">{label}</span>
-        <Select.Value />
+        <span className="truncate"><Select.Value /></span>
         <Select.Icon className="text-ink-2" aria-hidden>▾</Select.Icon>
       </Select.Trigger>
       <Select.Portal>
@@ -34,11 +34,11 @@ function Picker({ label, value, items, onChange }: {
 
 export function TopBar() {
   const { systemId, scenarioId, live, setLive, streamStatus, view, setView, setStory, sessionId, resetLive, playground,
-    enterPlayground, leavePlayground } = useApp()
+    enterPlayground, leavePlayground, uploaded } = useApp()
   const [inventing, setInventing] = useState<string | null>(null)
   const pickSystem = async (id: string) => {
     const sc = await api.scenarios(id)
-    if (playground) { leavePlayground(id, sc[0]?.id ?? ''); return }
+    if (playground || uploaded) { leavePlayground(id, sc[0]?.id ?? ''); return }
     resetLive()
     useApp.setState({ systemId: id, scenarioId: sc[0]?.id ?? '', graph: null })
   }
@@ -62,13 +62,15 @@ export function TopBar() {
   }
   const systems = useQuery({ queryKey: ['systems'], queryFn: api.systems })
   // invented systems stay out of the picker unless one is running now
-  const systemItems = (systems.data ?? []).filter((s) => !s.id.startsWith('random_') || s.id === systemId)
-  const scenarios = useQuery({ queryKey: ['scenarios', systemId], queryFn: () => api.scenarios(systemId), enabled: !playground })
+  const systemItems = (systems.data ?? []).filter((s) => (s.has_simulator && !s.id.startsWith('random_')) || s.id === systemId)
+  const scenarios = useQuery({ queryKey: ['scenarios', systemId], queryFn: () => api.scenarios(systemId), enabled: !playground && !uploaded })
   return (
-    <header className="flex items-center gap-4 border-b border-rule px-5 py-2.5">
+    <header className="flex items-center gap-4 whitespace-nowrap border-b border-rule px-5 py-2.5">
       <h1 className="text-lg font-semibold tracking-tight">CausalTwin</h1>
       <Picker label="System" value={systemId} items={systemItems} onChange={pickSystem} />
-      {playground
+      {uploaded
+        ? <span className="text-sm text-ink-2">Your data, <span className="num text-ink">{uploaded.rows}</span> rows</span>
+        : playground
         ? <span className="text-sm text-ink-2">Invented incident, seed <span className="num text-ink">{playground.seed}</span></span>
         : <Picker label="Scenario" value={scenarioId} items={scenarios.data ?? []} onChange={pickScenario} />}
       {MODE === 'live' && view === 'room' && (
@@ -79,25 +81,29 @@ export function TopBar() {
       )}
       {inventing && <span className="text-sm text-ink-2" role="status">{inventing}</span>}
       <nav aria-label="Views" className="ml-2 flex text-sm">
-        {(['room', 'results'] as const).map((v) => (
+        {(['room', 'data', 'results'] as const).map((v) => (
           <button key={v} type="button" aria-current={view === v ? 'page' : undefined} onClick={() => setView(v)}
             className={`border-b-2 px-3 py-1 ${view === v ? 'border-ink' : 'border-transparent text-ink-2 hover:text-ink'}`}>
-            {v === 'room' ? 'Control room' : 'Results'}
+            {v === 'room' ? 'Control room' : v === 'data' ? 'Your data' : 'Results'}
           </button>
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-3 text-sm">
-        {view === 'room' && <button type="button" onClick={() => setStory(0)} className="underline underline-offset-2">Walk me through it</button>}
-        {view === 'room' && <button type="button" onClick={reset} className="text-ink-2 underline underline-offset-2">Reset scenario</button>}
+        {view === 'room' && !uploaded && !playground && <button type="button" onClick={() => setStory(0)} className="underline underline-offset-2">Walk me through it</button>}
+        {view === 'room' && !uploaded && <button type="button" onClick={reset} className="text-ink-2 underline underline-offset-2">Reset scenario</button>}
         {MODE === 'fixtures' && <span className="text-ink-2">Recorded session</span>}
-        <span className="flex items-center gap-1.5 text-ink-2" aria-live="polite">
-          <span className={`inline-block size-2 rounded-full ${streamStatus === 'open' && live ? 'bg-ok' : 'bg-corr'}`} />
-          {streamStatus === 'retrying' ? 'Reconnecting' : live ? 'Live' : 'Paused'}
-        </span>
-        <button type="button" onClick={() => setLive(!live)}
-          className="border border-rule bg-sheet px-3 py-1 rounded-[var(--radius-ctl)] hover:border-ink-2">
-          {live ? 'Pause' : 'Resume'}
-        </button>
+        {!uploaded && (
+          <>
+            <span className="flex items-center gap-1.5 text-ink-2" aria-live="polite">
+              <span className={`inline-block size-2 rounded-full ${streamStatus === 'open' && live ? 'bg-ok' : 'bg-corr'}`} />
+              {streamStatus === 'retrying' ? 'Reconnecting' : live ? 'Live' : 'Paused'}
+            </span>
+            <button type="button" onClick={() => setLive(!live)}
+              className="border border-rule bg-sheet px-3 py-1 rounded-[var(--radius-ctl)] hover:border-ink-2">
+              {live ? 'Pause' : 'Resume'}
+            </button>
+          </>
+        )}
       </div>
     </header>
   )

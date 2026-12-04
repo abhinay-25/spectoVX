@@ -31,7 +31,7 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T19 | "Explain to me" button (LLM rephrases audit trace, grounded) | optional | todo | only if T08/T13/T17/T18 safe |
 | T20 | Extras plan + robustness gate | gate | done | all results on engine c1a22d9; fixtures re-recorded; deps cleaned |
 | T21 | Random-system playground in the UI | extra | done | POST /playground + answer key; verified in a browser |
-| T22 | Bring your own data (CSV + spec builder) | extra | todo | after gate |
+| T22 | Bring your own data (CSV + spec builder) | extra | done | Your data page: example CSV, guessed roles, failure-rule readout; verified in a browser (coolant flow 18 to 29 on the pump example) |
 | T23 | Incident report export | extra | done | markdown postmortem from session data; Recommendation API now carries mode, root, rejected levers, escalations, time |
 | T24 | Scalability benchmark | extra | done | 10-40 variables: discovery 1.7-77 s, accuracy steady (docs/results/benchmark.md) |
 

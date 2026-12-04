@@ -2,8 +2,8 @@
   "_fixture": true,
   "items": [
     {
-      "recommendation_id": "rec-7485cc64",
-      "created_at": "2026-12-04T04:52:40+00:00",
+      "recommendation_id": "rec-3ba84ed3",
+      "created_at": "2026-12-04T06:27:01+00:00",
       "evidence_edges": [
         "payment_replicas__payment_latency_ms__1",
         "payment_latency_ms__p99_latency_ms__0",
@@ -63,9 +63,9 @@
           "reason": "changing it within its allowed step lowers risk by < 5%"
         }
       ],
-      "chosen_option_id": "opt-abf2e7",
+      "chosen_option_id": "opt-a0187e",
       "outcome": null,
-      "time_taken_s": 4.48
+      "time_taken_s": 4.6
     }
   ]
 }

@@ -70,7 +70,7 @@ export const EventNode = memo(function EventNode({ data }: NodeProps) {
           fill={d.value ? 'var(--color-ink)' : 'var(--color-sheet)'}
           stroke={d.value ? 'var(--color-ink)' : 'var(--color-ink-2)'} strokeWidth={1.25} />
       </svg>
-      <div className="absolute top-full left-1/2 mt-0.5 w-[96px] -translate-x-1/2 text-center text-xs leading-tight text-ink-2">
+      <div className="absolute top-full left-0 mt-0.5 w-[96px] text-left text-xs leading-tight text-ink-2">
         <span className="bg-sheet px-0.5">{d.label}</span>
       </div>
       <Handle type="source" position={Position.Right} style={hidden} />

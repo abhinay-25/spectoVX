@@ -11,7 +11,8 @@ import { WhatIf } from './components/rail/WhatIf'
 import { Results } from './components/Results'
 import { Story } from './components/Story'
 import { AnswerKey } from './components/rail/AnswerKey'
-import { PLAYGROUND_SCENARIO, useApp } from './state/store'
+import { PLAYGROUND_SCENARIO, UPLOAD_SCENARIO, useApp } from './state/store'
+import { YourData } from './components/YourData'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } })
 
@@ -19,7 +20,7 @@ function useSession() {
   const { systemId, scenarioId, setSession, sessionId, setGraph, addTick, setRisk, setStreamStatus, graph: current } = useApp()
   const qc = useQueryClient()
   useEffect(() => {
-    if (scenarioId === PLAYGROUND_SCENARIO) return   // the playground call already created the session
+    if (scenarioId === PLAYGROUND_SCENARIO || scenarioId === UPLOAD_SCENARIO) return   // created by the playground or upload call
     let cancelled = false
     api.startSession(systemId, scenarioId).then((id) => { if (!cancelled) setSession(id) })
     return () => { cancelled = true }
@@ -48,11 +49,11 @@ function useSession() {
 function Shell() {
   useSession()
   const view = useApp((s) => s.view)
-  if (view === 'results') {
+  if (view === 'results' || view === 'data') {
     return (
       <div className="grid h-full grid-rows-[auto_1fr]">
         <TopBar />
-        <Results />
+        {view === 'results' ? <Results /> : <YourData />}
       </div>
     )
   }

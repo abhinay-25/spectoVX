@@ -108,7 +108,7 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
   const color = d.emphasis === 'act' ? 'var(--color-act)'
     : d.kind === 'correlation_only' ? 'var(--color-corr)'
     : d.kind === 'hidden_confounder' ? 'var(--color-ink-2)'
-    : d.kind === 'undirected' ? 'var(--color-ink)'
+    : d.kind === 'undirected' ? 'var(--color-ink-2)'
     : 'var(--color-cause)'
   const marker = d.kind === 'causal' ? (d.emphasis === 'act' ? 'url(#arrow-act)' : 'url(#arrow-cause)')
     : d.kind === 'correlation_only' ? 'url(#arrow-corr)' : undefined
@@ -118,8 +118,8 @@ export const LinkEdge = memo(function LinkEdge(p: EdgeProps) {
     <>
       <BaseEdge id={p.id} path={path} markerEnd={marker}
         style={{
-          stroke: color, strokeWidth: d.kind === 'correlation_only' ? 1.25 : width(d.strength),
-          strokeDasharray: d.kind === 'correlation_only' || d.kind === 'hidden_confounder' ? '4 3' : undefined,
+          stroke: color, strokeWidth: d.kind === 'correlation_only' || d.kind === 'undirected' ? 1.25 : d.kind === 'hidden_confounder' ? 1.5 : width(d.strength),
+          strokeDasharray: d.kind === 'correlation_only' ? '4 3' : d.kind === 'hidden_confounder' ? '1 3' : undefined,
           opacity: d.dim ? 0.15 : weak ? 0.55 : 1, transition: 'opacity 160ms',
         }} />
       {d.pulse && <PulseOverlay path={path} pulse={d.pulse} />}

@@ -1,9 +1,19 @@
+import { reachesFailure } from '../../lib/graph'
+import { useQuery } from '@tanstack/react-query'
+import { api } from '../../api/client'
 import { useApp } from '../../state/store'
 import { fmt, pct } from '../../lib/format'
 
 /** Side by side: what a predictive model blames vs what the causal graph says actually causes failure. */
 export function Compare() {
-  const { baseline, rec, graph } = useApp()
+  const { baseline, rec, graph, sessionId } = useApp()
+  const mlChanges = baseline ? Object.fromEntries(Object.entries(baseline.naive_fix.changes).map(([k, c]) => [k, c.to])) : {}
+  // the ML model's own fix, run through the causal model: a forecast anyone can compare with the engine's fix
+  const mlForecast = useQuery({
+    queryKey: ['whatif-ml', sessionId, rec?.id, JSON.stringify(mlChanges)],
+    queryFn: () => api.whatIf(sessionId!, mlChanges),
+    enabled: !!sessionId && !!rec && Object.keys(mlChanges).length > 0,
+  })
   if (!baseline || !rec) return null
   const label = (id: string) => graph?.nodes.find((n) => n.id === id)?.label ?? id
   const top = baseline.shap_ranking.slice(0, 3)
@@ -13,6 +23,7 @@ export function Compare() {
   const chain = path.length ? [path[0]!.source, ...path.map((e) => e!.target)] : []
   const causalLever = best ? Object.keys(best.changes)[0] : null
   const mlChange = baseline.naive_fix.changes[mlLever]
+  const mlReaches = reachesFailure(graph, mlLever)   // decides what we may say about its fix
   const corr = graph?.edges.find((e) => e.kind === 'correlation_only' && (e.source === mlLever || e.target === mlLever))
   return (
     <section aria-label="ML model compared with causal analysis" className="border-t border-rule py-4">
@@ -42,12 +53,20 @@ export function Compare() {
           {!chain.length && <p className="mt-2 text-sm text-ink-2">No reliable causal path found.</p>}
         </div>
       </div>
-      {causalLever && mlLever !== causalLever && (
+      {causalLever && mlLever && mlLever !== causalLever && (
         <p className="mt-3 text-sm">
-          The ML model blames {label(mlLever).toLowerCase()} because it rises and falls with failures
-          {corr ? ` (correlation ${corr.strength.toFixed(2)})` : ''}. Changing it does not cause failures to stop.
-          The cause runs through {label(causalLever).toLowerCase()}.
+          {mlReaches
+            ? <>{label(mlLever)} does affect failure in the causal graph, so what matters is the direction and size of the change.</>
+            : <>The ML model picks {label(mlLever).toLowerCase()} because it rises and falls with failures
+              {corr ? ` (correlation ${corr.strength.toFixed(2)})` : ''}, but it has no causal path to failure.</>}
+          {mlForecast.data && best && (
+            <> Run through the causal model, the ML model&rsquo;s fix leaves the risk at <span className="num">{pct(mlForecast.data.risk_after)}</span>;
+              the engine&rsquo;s fix brings it to <span className="num">{pct(best.risk_after)}</span>.</>
+          )}
         </p>
+      )}
+      {causalLever && mlLever === causalLever && (
+        <p className="mt-3 text-sm">Both pick {label(causalLever).toLowerCase()}; the causal engine also says how far to move it and how sure it is.</p>
       )}
     </section>
   )

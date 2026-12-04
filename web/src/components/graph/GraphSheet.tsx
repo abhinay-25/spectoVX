@@ -31,7 +31,7 @@ function TitleBlock({ g }: { g: CausalGraph }) {
   )
 }
 
-function Legend() {
+function Legend({ kinds }: { kinds: Set<string> }) {
   const item = (svg: React.ReactNode, text: string) => (
     <span className="flex items-center gap-1.5">{svg}<span>{text}</span></span>
   )
@@ -42,6 +42,8 @@ function Legend() {
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-2">
       {item(line('var(--color-cause)'), 'Causes')}
       {item(line('var(--color-corr)', '4 3'), 'Only correlated')}
+      {kinds.has('undirected') && item(line('var(--color-ink-2)'), 'Linked, direction unknown')}
+      {kinds.has('hidden_confounder') && item(line('var(--color-ink-2)', '1 3'), 'Shared hidden cause')}
       {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="var(--color-sheet)" stroke="var(--color-ink)" /><line x1={1} x2={13} y1={7} y2={7} stroke="var(--color-ink)" /></svg>, 'You can change it')}
       {item(<svg width={14} height={14} aria-hidden><circle cx={7} cy={7} r={6} fill="none" stroke="var(--color-ink)" /><circle cx={7} cy={7} r={4} fill="none" stroke="var(--color-ink)" /></svg>, 'Outside your control')}
     </div>
@@ -166,7 +168,7 @@ function Sheet() {
           <h2 className="text-base font-medium">What causes failure</h2>
           <IncidentBanner />
         </div>
-        <Legend />
+        <Legend kinds={new Set(graph?.edges.map((e) => e.kind) ?? [])} />
         <label className="ml-auto flex cursor-pointer items-center gap-2 text-sm text-ink-2">
           <input type="checkbox" checked={showCorr} onChange={(e) => setShowCorr(e.target.checked)} className="accent-[var(--color-cause)]" />
           Show correlations
@@ -192,7 +194,7 @@ function Sheet() {
         )}
         {graph && (
           <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
-            fitView fitViewOptions={{ padding: { top: 0.06, left: 0.1, bottom: 0.1, right: 0.09 } }} minZoom={0.4} maxZoom={1.6}
+            fitView fitViewOptions={{ padding: { top: 0.06, left: 0.16, bottom: 0.1, right: 0.09 } }} minZoom={0.4} maxZoom={1.6}
             nodesConnectable={false} elementsSelectable
             onNodeClick={(_, n) => select(selectedNode === n.id ? null : n.id)}
             onPaneClick={() => select(null)}

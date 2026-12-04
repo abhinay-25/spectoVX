@@ -33,7 +33,7 @@ function Sure({ o }: { o: InterventionOption }) {
 
 /** The recommended fix, the ML model's fix, and what happened when each was applied. */
 export function FixPanel() {
-  const { sessionId, rec, setRec, baseline, setBaseline, verify, playing, graph, risk, job, systemId } = useApp()
+  const { sessionId, rec, setRec, baseline, setBaseline, verify, playing, graph, risk, job, systemId, uploaded } = useApp()
   const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
   const report = () => {
     const s = useApp.getState()
@@ -91,7 +91,13 @@ export function FixPanel() {
           {rec.next_step && <p className="text-ink-2">Next step: {rec.next_step}</p>}
         </div>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
+      {uploaded && best && (
+        <p className="mt-3 border-l-2 border-act pl-3 text-sm">
+          This is your recorded history, not a simulator, so the fix cannot be tried here. Test it the safe way first:
+          one machine or one shift, then compare with the forecast above.
+        </p>
+      )}
+      <div className={`mt-3 flex flex-wrap gap-2 ${uploaded ? 'hidden' : ''}`}>
         {best && (
           <button type="button" disabled={apply.isPending || !!playing} onClick={() => apply.mutate('causal')}
             className="rounded-[var(--radius-ctl)] bg-act px-4 py-2 text-sm font-medium text-white disabled:opacity-50">

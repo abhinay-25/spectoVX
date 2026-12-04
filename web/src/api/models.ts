@@ -21,6 +21,7 @@ export type JobEvent = Sch['JobEvent']
 export type ApiErrorBody = Sch['ErrorBody']
 export type TruthScore = Sch['TruthScore']
 export type PlaygroundCreated = Sch['PlaygroundCreated']
+export type UploadResult = Sch['UploadResult']
 
 export type StreamEvent =
   | { event: 'tick'; data: TickEvent }

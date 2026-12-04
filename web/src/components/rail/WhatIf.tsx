@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api/client'
 import type { WhatIfResult } from '../../api/models'
-import { pct } from '../../lib/format'
+import { fmt, pct } from '../../lib/format'
 import { useApp } from '../../state/store'
 
 function useDebounced<T>(value: T, ms: number) {
@@ -66,7 +66,7 @@ export function WhatIf() {
               <div className="flex justify-between text-sm">
                 <label id={`lbl-${v.id}`}>{v.label}</label>
                 <span className="num">
-                  {pending[v.id] !== undefined ? <><span className="text-ink-2">{Math.round(current)} to </span><span className="text-act">{Math.round(value)}</span></> : Math.round(value)}
+                  {pending[v.id] !== undefined ? <><span className="text-ink-2">{fmt(current)} to </span><span className="text-act">{fmt(value)}</span></> : fmt(value)}
                   <span className="text-ink-2"> {v.unit}</span>
                 </span>
               </div>

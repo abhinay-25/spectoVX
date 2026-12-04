@@ -74,6 +74,7 @@ def main_() -> None:
         dump("audit.json", c.get(f"/api/v1/sessions/{sid}/audit").json())
         base = c.get(f"/api/v1/sessions/{sid}/baseline").json()
         ml_changes = {k: v["to"] for k, v in base["naive_fix"]["changes"].items()}
+        dump("whatif_baseline.json", c.post(f"/api/v1/sessions/{sid}/whatif", json={"interventions": ml_changes}).json())
         dump("verify_causal.json", c.post(f"/api/v1/sessions/{sid}/verify",
                                           json={"option": "causal", "changes": changes}).json())
         c.post(f"/api/v1/sessions/{sid}/reset")

@@ -5,7 +5,7 @@
 import type { SystemSpec } from './spec'
 import type {
   BaselineResult, CausalGraph, GraphRevision, Recommendation, ResultsBundle, ScenarioSummary, StreamEvent,
-  SystemSummary, VerifyResult, WhatIfResult, ApiErrorBody, PlaygroundCreated, TruthScore,
+  SystemSummary, VerifyResult, WhatIfResult, ApiErrorBody, PlaygroundCreated, TruthScore, UploadResult,
 } from './models'
 
 export const MODE: 'fixtures' | 'live' = import.meta.env.VITE_API_MODE === 'live' ? 'live' : 'fixtures'
@@ -86,7 +86,13 @@ export const api = {
     return http('GET', `/sessions/${sid}/graph/history`)
   },
   async whatIf(sid: string, interventions: Record<string, number>): Promise<WhatIfResult> {
-    if (MODE === 'fixtures') { await latency(); return { ...fixture<WhatIfResult>('whatif.json'), interventions } }
+    if (MODE === 'fixtures') {
+      await latency()
+      // the recording holds two what-ifs: the engine's fix and the ML model's fix; other slider moves reuse the first
+      const ml = fixture<BaselineResult>('baseline.json').naive_fix.changes
+      const isMl = Object.keys(interventions).length > 0 && Object.entries(interventions).every(([k, v]) => ml[k]?.to === v)
+      return { ...fixture<WhatIfResult>(isMl ? 'whatif_baseline.json' : 'whatif.json'), interventions }
+    }
     return http('POST', `/sessions/${sid}/whatif`, { interventions, horizon_steps: 15 })
   },
   async recommend(sid: string, targetRisk = 0.2): Promise<Recommendation> {
@@ -107,6 +113,21 @@ export const api = {
   async reset(sid: string): Promise<void> {
     if (MODE === 'fixtures') { await latency(); return }
     await http('POST', `/sessions/${sid}/reset`)
+  },
+  /** Register a system spec (JSON is valid YAML). Live mode only. */
+  async createSystem(spec: object): Promise<string> {
+    if (MODE === 'fixtures') throw new ApiError(409, { code: 'needs_live', message: 'Learning from your data needs the live server.' } as ApiErrorBody)
+    return (await http<{ id: string }>('POST', '/systems', spec)).id
+  },
+  /** Upload history for a registered system; the server cleans it and starts learning. */
+  async upload(systemId: string, csv: string): Promise<UploadResult> {
+    if (MODE === 'fixtures') throw new ApiError(409, { code: 'needs_live', message: 'Learning from your data needs the live server.' } as ApiErrorBody)
+    const form = new FormData()
+    form.append('file', new Blob([csv], { type: 'text/csv' }), 'data.csv')
+    const res = await fetch(`${BASE}/systems/${systemId}/data`, { method: 'POST', body: form })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) throw new ApiError(res.status, ((json as { error?: ApiErrorBody }).error ?? { code: 'http_' + res.status, message: res.statusText }) as ApiErrorBody)
+    return json as UploadResult
   },
   /** Invent a random system on the server and start a live session on it (live mode only). */
   async playground(seed?: number, nVars?: number): Promise<PlaygroundCreated> {
