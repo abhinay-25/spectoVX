@@ -45,10 +45,11 @@ function Board({ sb }: { sb: Scoreboard }) {
       </table>
       <table className="num mt-4 w-full border-collapse text-left text-sm">
         <thead><tr className="border-b border-ink"><th className="py-2 font-medium">Fault</th><th className="py-2 font-medium">Incidents</th>
-          <th className="py-2 font-medium">Fixable by one lever</th><th className="py-2 font-medium text-cause">Causal prevented</th><th className="py-2 font-medium text-ink-2">ML prevented</th></tr></thead>
+          <th className="py-2 font-medium">Fixable by one lever</th><th className="py-2 font-medium text-cause">Causal prevented</th><th className="py-2 font-medium text-ink-2">ML prevented</th>
+          {w && <th className="py-2 font-medium text-cause">Causal, watching</th>}</tr></thead>
         <tbody>{Object.entries(sb.summary.by_fault).map(([f, v]) => (
           <tr key={f} className="border-b border-rule">
-            <td className="py-2 font-sans">{name(f)}</td><td>{v.n}</td><td>{v.fixable_by_a_lever}</td><td>{v.causal_prevented}</td><td className="text-ink-2">{v.ml_prevented}</td>
+            <td className="py-2 font-sans">{name(f)}</td><td>{v.n}</td><td>{v.fixable_by_a_lever}</td><td>{v.causal_prevented}</td><td className="text-ink-2">{v.ml_prevented}</td>{w && <td>{v.causal_monitor_prevented ?? '–'}</td>}
           </tr>
         ))}</tbody>
       </table>

@@ -105,7 +105,14 @@ All runs on the same code (commit `c1a22d9`). Better value in bold. Outcomes mea
 
 ### How it scales
 <!-- BENCHMARK -->
-_No benchmark yet._
+| Variables | Discovery (s) | Model fit (s) | Recommendation (s) | Precision | Recall | Ancestral precision |
+|---|---|---|---|---|---|---|
+| 10 | 1.74 | 4.79 | 1.143 | 0.85 | 0.90 | 0.85 |
+| 20 | 19.843 | 10.65 | 1.38 | 0.83 | 0.78 | 0.86 |
+| 30 | 37.727 | 16.7 | 3.68 | 0.77 | 0.86 | 0.83 |
+| 40 | 77.36 | 22.3 | 10.773 | 0.85 | 0.89 | 0.88 |
+
+Random systems, 3 per size, same history length; machine: x86_64, Linux.
 <!-- /BENCHMARK -->
 
 **Honest limits.** Three "capacity knob affects its own latency" links are given as engineering knowledge

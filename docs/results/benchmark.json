@@ -1,0 +1,181 @@
+{
+  "params": {
+    "sizes": [
+      10,
+      20,
+      30,
+      40
+    ],
+    "seeds_per_size": 3,
+    "seed0": 5000,
+    "machine": "x86_64, Linux"
+  },
+  "by_size": {
+    "10": {
+      "discovery_s": 1.74,
+      "fit_s": 4.79,
+      "recommend_s": 1.143,
+      "precision": 0.85,
+      "recall": 0.9,
+      "ancestral_precision": 0.85
+    },
+    "20": {
+      "discovery_s": 19.843,
+      "fit_s": 10.65,
+      "recommend_s": 1.38,
+      "precision": 0.835,
+      "recall": 0.777,
+      "ancestral_precision": 0.856
+    },
+    "30": {
+      "discovery_s": 37.727,
+      "fit_s": 16.7,
+      "recommend_s": 3.68,
+      "precision": 0.769,
+      "recall": 0.857,
+      "ancestral_precision": 0.827
+    },
+    "40": {
+      "discovery_s": 77.36,
+      "fit_s": 22.3,
+      "recommend_s": 10.773,
+      "precision": 0.855,
+      "recall": 0.891,
+      "ancestral_precision": 0.877
+    }
+  },
+  "runs": [
+    {
+      "n_vars": 10,
+      "seed": 6000,
+      "n_steps": 6018,
+      "discovery_s": 1.45,
+      "fit_s": 4.89,
+      "recommend_s": 1.52,
+      "precision": 0.8,
+      "recall": 0.8,
+      "ancestral_precision": 0.8
+    },
+    {
+      "n_vars": 10,
+      "seed": 6001,
+      "n_steps": 6018,
+      "discovery_s": 1.78,
+      "fit_s": 4.68,
+      "recommend_s": 0.52,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ancestral_precision": 1.0
+    },
+    {
+      "n_vars": 10,
+      "seed": 6002,
+      "n_steps": 6018,
+      "discovery_s": 1.99,
+      "fit_s": 4.8,
+      "recommend_s": 1.39,
+      "precision": 0.75,
+      "recall": 0.9,
+      "ancestral_precision": 0.75
+    },
+    {
+      "n_vars": 20,
+      "seed": 7000,
+      "n_steps": 6018,
+      "discovery_s": 11.24,
+      "fit_s": 10.74,
+      "recommend_s": 2.25,
+      "precision": 0.935,
+      "recall": 0.806,
+      "ancestral_precision": 0.935
+    },
+    {
+      "n_vars": 20,
+      "seed": 7001,
+      "n_steps": 6018,
+      "discovery_s": 36.04,
+      "fit_s": 11.79,
+      "recommend_s": 0.49,
+      "precision": 0.844,
+      "recall": 0.75,
+      "ancestral_precision": 0.844
+    },
+    {
+      "n_vars": 20,
+      "seed": 7002,
+      "n_steps": 6018,
+      "discovery_s": 12.25,
+      "fit_s": 9.42,
+      "recommend_s": 1.4,
+      "precision": 0.727,
+      "recall": 0.774,
+      "ancestral_precision": 0.788
+    },
+    {
+      "n_vars": 30,
+      "seed": 8000,
+      "n_steps": 6018,
+      "discovery_s": 25.01,
+      "fit_s": 18.33,
+      "recommend_s": 4.76,
+      "precision": 0.81,
+      "recall": 0.981,
+      "ancestral_precision": 0.873
+    },
+    {
+      "n_vars": 30,
+      "seed": 8001,
+      "n_steps": 6018,
+      "discovery_s": 39.75,
+      "fit_s": 14.68,
+      "recommend_s": 2.69,
+      "precision": 0.792,
+      "recall": 0.809,
+      "ancestral_precision": 0.854
+    },
+    {
+      "n_vars": 30,
+      "seed": 8002,
+      "n_steps": 6018,
+      "discovery_s": 48.42,
+      "fit_s": 17.09,
+      "recommend_s": 3.59,
+      "precision": 0.705,
+      "recall": 0.782,
+      "ancestral_precision": 0.754
+    },
+    {
+      "n_vars": 40,
+      "seed": 9000,
+      "n_steps": 6018,
+      "discovery_s": 94.51,
+      "fit_s": 21.66,
+      "recommend_s": 3.78,
+      "precision": 0.91,
+      "recall": 0.91,
+      "ancestral_precision": 0.91
+    },
+    {
+      "n_vars": 40,
+      "seed": 9001,
+      "n_steps": 6018,
+      "discovery_s": 47.28,
+      "fit_s": 20.35,
+      "recommend_s": 22.11,
+      "precision": 0.863,
+      "recall": 0.94,
+      "ancestral_precision": 0.904
+    },
+    {
+      "n_vars": 40,
+      "seed": 9002,
+      "n_steps": 6018,
+      "discovery_s": 90.29,
+      "fit_s": 24.89,
+      "recommend_s": 6.43,
+      "precision": 0.792,
+      "recall": 0.824,
+      "ancestral_precision": 0.818
+    }
+  ]
+}

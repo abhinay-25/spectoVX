@@ -5,7 +5,7 @@ import numpy as np
 
 
 def test_versions_print():
-    for pkg in ["tigramite", "lightgbm", "shap", "dowhy", "scikit-learn", "pydantic", "fastapi", "duckdb"]:
+    for pkg in ["tigramite", "lightgbm", "shap", "scikit-learn", "pydantic", "fastapi"]:
         print(pkg, md.version(pkg))
 
 

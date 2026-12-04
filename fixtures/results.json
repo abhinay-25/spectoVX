@@ -1,6 +1,6250 @@
 {
   "_fixture": true,
-  "scoreboards": [],
+  "scoreboards": [
+    {
+      "params": {
+        "domain": "cloud_checkout",
+        "n_requested": 24,
+        "seed": 1,
+        "n_boot": 10,
+        "attempts": 2,
+        "observe_min": 4,
+        "page_delay_min": 8,
+        "target_risk": 0.2,
+        "harmless_skipped": 4,
+        "monitoring": {
+          "check_every_min": 4,
+          "window_min": 40
+        }
+      },
+      "runtime_s": {
+        "graph": 13.7,
+        "total": 1092.2
+      },
+      "summary": {
+        "n_incidents": 20,
+        "causal": {
+          "prevented_rate": 0.65,
+          "mean_failure_reduction": 0.692,
+          "wrong_lever_rate": 0.111,
+          "acted_rate": 0.9,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": 15.24
+        },
+        "baseline": {
+          "prevented_rate": 0.0,
+          "mean_failure_reduction": 0.001,
+          "wrong_lever_rate": 1.0,
+          "acted_rate": 1.0,
+          "abstain_rate": null,
+          "mean_time_to_recommendation_s": null
+        },
+        "by_fault": {
+          "bad_deploy_query": {
+            "n": 8,
+            "causal_prevented": 5,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 8,
+            "causal_monitor_prevented": 5
+          },
+          "cache_flush_storm": {
+            "n": 4,
+            "causal_prevented": 4,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 4,
+            "causal_monitor_prevented": 4
+          },
+          "payment_provider_slowdown": {
+            "n": 7,
+            "causal_prevented": 4,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 7,
+            "causal_monitor_prevented": 5
+          },
+          "traffic_surge": {
+            "n": 1,
+            "causal_prevented": 0,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 1,
+            "causal_monitor_prevented": 1
+          }
+        },
+        "causal_monitoring": {
+          "prevented_rate": 0.75,
+          "mean_failure_reduction": 0.769,
+          "wrong_lever_rate": 0.1,
+          "acted_rate": 1.0,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": null
+        }
+      },
+      "incidents": [
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1272,
+          "severity": 1.06,
+          "failing_no_action": 4,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 900.0
+              },
+              "predicted_risk": 0.17,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.005,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 18.47,
+          "ml_failing": 4,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 1,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 900.0
+              },
+              "predicted_risk": 0.17,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.005,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 752,
+          "severity": 1.26,
+          "failing_no_action": 5,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 5,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 15.43,
+          "ml_failing": 5,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 2,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 66.0
+              },
+              "predicted_risk": 0.08,
+              "abstain_flag": false,
+              "minutes_after_page": 36
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1263,
+          "severity": 1.12,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "cache_ttl_s"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 550.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 15.31,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 1,
+          "causal_monitor_levers": [
+            "cache_ttl_s"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 550.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1194,
+          "severity": 1.2,
+          "failing_no_action": 40,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 40,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 16.07,
+          "ml_failing": 38,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 2,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 12.0
+              },
+              "predicted_risk": 0.445,
+              "abstain_flag": true,
+              "minutes_after_page": 8
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1215,
+          "severity": 1.19,
+          "failing_no_action": 38,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 39,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "predicted_risk": 0.905,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 60.0
+              },
+              "predicted_risk": 0.175,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 16.34,
+          "ml_failing": 37,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 39,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "predicted_risk": 0.905,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 60.0
+              },
+              "predicted_risk": 0.175,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1251,
+          "severity": 1.07,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 2,
+          "causal_levers": [
+            "cache_ttl_s",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.08,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.89,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 2,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.08,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1233,
+          "severity": 1.06,
+          "failing_no_action": 31,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 15.61,
+          "ml_failing": 31,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1287,
+          "severity": 1.3,
+          "failing_no_action": 6,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 8,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "predicted_risk": 0.89,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 60.0
+              },
+              "predicted_risk": 0.125,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 15.59,
+          "ml_failing": 6,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 8,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "predicted_risk": 0.89,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 60.0
+              },
+              "predicted_risk": 0.125,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1247,
+          "severity": 1.08,
+          "failing_no_action": 33,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 8.0
+              },
+              "predicted_risk": 0.05,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 17.27,
+          "ml_failing": 33,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 8.0
+              },
+              "predicted_risk": 0.05,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 12.0
+              },
+              "predicted_risk": 0.495,
+              "abstain_flag": true,
+              "minutes_after_page": 20
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1224,
+          "severity": 1.29,
+          "failing_no_action": 39,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 13.22,
+          "ml_failing": 39,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1185,
+          "severity": 1.02,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 17,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 16.98,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 17,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.14,
+              "abstain_flag": false,
+              "minutes_after_page": 8
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1269,
+          "severity": 1.26,
+          "failing_no_action": 56,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.52,
+          "ml_failing": 56,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 20.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 1,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1237,
+          "severity": 1.3,
+          "failing_no_action": 27,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "predicted_risk": 0.165,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 12.69,
+          "ml_failing": 27,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "predicted_risk": 0.165,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1237,
+          "severity": 1.03,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 5,
+          "causal_levers": [
+            "cache_ttl_s"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.005,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 550.0
+              },
+              "predicted_risk": 0.03,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.58,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 5,
+          "causal_monitor_levers": [
+            "cache_ttl_s"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.005,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 550.0
+              },
+              "predicted_risk": 0.03,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1256,
+          "severity": 1.17,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0,
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.225,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 13.57,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0,
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.225,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1257,
+          "severity": 1.24,
+          "failing_no_action": 15,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "predicted_risk": 0.105,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 13.14,
+          "ml_failing": 15,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "predicted_risk": 0.105,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1201,
+          "severity": 1.25,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 58,
+          "causal_levers": [
+            "cache_ttl_s",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.775,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 16.68,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 58,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 425.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.775,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1199,
+          "severity": 1.21,
+          "failing_no_action": 42,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.08,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.87,
+          "ml_failing": 44,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 28.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 18.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.08,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1265,
+          "severity": 1.19,
+          "failing_no_action": 25,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 12.55,
+          "ml_failing": 25,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1240,
+          "severity": 1.22,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 6,
+          "causal_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "predicted_risk": 0.045,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0,
+                "db_pool_size": 106.0
+              },
+              "predicted_risk": 0.375,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 17.12,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 29.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 6,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "predicted_risk": 0.045,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0,
+                "db_pool_size": 106.0
+              },
+              "predicted_risk": 0.375,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        }
+      ]
+    },
+    {
+      "params": {
+        "domain": "cloud_checkout",
+        "n_requested": 24,
+        "seed": 2,
+        "n_boot": 10,
+        "attempts": 2,
+        "observe_min": 4,
+        "page_delay_min": 8,
+        "target_risk": 0.2,
+        "harmless_skipped": 12,
+        "monitoring": {
+          "check_every_min": 4,
+          "window_min": 40
+        }
+      },
+      "runtime_s": {
+        "graph": 13.6,
+        "total": 407.2
+      },
+      "summary": {
+        "n_incidents": 12,
+        "causal": {
+          "prevented_rate": 0.083,
+          "mean_failure_reduction": 0.468,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 0.917,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": 14.47
+        },
+        "baseline": {
+          "prevented_rate": 0.417,
+          "mean_failure_reduction": 0.453,
+          "wrong_lever_rate": 0.455,
+          "acted_rate": 1.0,
+          "abstain_rate": null,
+          "mean_time_to_recommendation_s": null
+        },
+        "by_fault": {
+          "bad_deploy_query": {
+            "n": 4,
+            "causal_prevented": 1,
+            "ml_prevented": 4,
+            "fixable_by_a_lever": 4,
+            "causal_monitor_prevented": 2
+          },
+          "cache_flush_storm": {
+            "n": 2,
+            "causal_prevented": 0,
+            "ml_prevented": 1,
+            "fixable_by_a_lever": 2,
+            "causal_monitor_prevented": 0
+          },
+          "payment_provider_slowdown": {
+            "n": 1,
+            "causal_prevented": 0,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 1,
+            "causal_monitor_prevented": 1
+          },
+          "traffic_surge": {
+            "n": 5,
+            "causal_prevented": 0,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 4,
+            "causal_monitor_prevented": 0
+          }
+        },
+        "causal_monitoring": {
+          "prevented_rate": 0.25,
+          "mean_failure_reduction": 0.518,
+          "wrong_lever_rate": 0.091,
+          "acted_rate": 1.0,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": null
+        }
+      },
+      "incidents": [
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1225,
+          "severity": 1.15,
+          "failing_no_action": 34,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 23,
+          "causal_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 373.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "predicted_risk": 0.035,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 17.34,
+          "ml_failing": 20,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 23,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 373.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "predicted_risk": 0.035,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1243,
+          "severity": 1.3,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 37,
+          "causal_levers": [
+            "db_pool_size",
+            "web_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.25,
+          "ml_failing": 4,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 37,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "web_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 1244,
+          "severity": 1.2,
+          "failing_no_action": 46,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 15,
+          "causal_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 66.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 15.53,
+          "ml_failing": 46,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 50.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 15,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 66.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 1246,
+          "severity": 1.27,
+          "failing_no_action": 48,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 10,
+          "causal_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 79.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 15.25,
+          "ml_failing": 48,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 50.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 10,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 79.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 1203,
+          "severity": 1.2,
+          "failing_no_action": 58,
+          "effective_levers": [],
+          "causal_failing": 58,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "predicted_risk": 0.015,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 62.0
+              },
+              "predicted_risk": 0.055,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 15.53,
+          "ml_failing": 58,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 50.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 58,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "predicted_risk": 0.015,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 62.0
+              },
+              "predicted_risk": 0.055,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1259,
+          "severity": 1.13,
+          "failing_no_action": 47,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 58,
+          "causal_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 66.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 84.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.74,
+          "ml_failing": 0,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 58,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 66.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 84.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1243,
+          "severity": 1.07,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 22,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.58,
+          "ml_failing": 0,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 5,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0,
+                "cache_ttl_s": 900.0
+              },
+              "predicted_risk": 0.37,
+              "abstain_flag": true,
+              "minutes_after_page": 8
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 1264,
+          "severity": 1.07,
+          "failing_no_action": 26,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 4,
+          "causal_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 97.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.045,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 11.81,
+          "ml_failing": 26,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 4,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 97.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.045,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1236,
+          "severity": 1.28,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 4,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 15.72,
+          "ml_failing": 4,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 4,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 86.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1207,
+          "severity": 1.29,
+          "failing_no_action": 43,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 16,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 8.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.01,
+          "ml_failing": 36,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 89.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 3,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 8.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 16
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1263,
+          "severity": 1.22,
+          "failing_no_action": 9,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 9,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 12.48,
+          "ml_failing": 0,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 78.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 9,
+          "causal_monitor_levers": [
+            "cache_ttl_s"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 807.0
+              },
+              "predicted_risk": 0.185,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 890.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 1210,
+          "severity": 1.1,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 19,
+          "causal_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 96.0
+              },
+              "predicted_risk": 0.045,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 12.36,
+          "ml_failing": 58,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 78.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 120.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 19,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 96.0
+              },
+              "predicted_risk": 0.045,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 9.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        }
+      ]
+    },
+    {
+      "params": {
+        "domain": "cloud_checkout",
+        "n_requested": 24,
+        "seed": 3,
+        "n_boot": 10,
+        "attempts": 2,
+        "observe_min": 4,
+        "page_delay_min": 8,
+        "target_risk": 0.2,
+        "harmless_skipped": 7,
+        "monitoring": {
+          "check_every_min": 4,
+          "window_min": 40
+        }
+      },
+      "runtime_s": {
+        "graph": 20.1,
+        "total": 724.0
+      },
+      "summary": {
+        "n_incidents": 17,
+        "causal": {
+          "prevented_rate": 0.294,
+          "mean_failure_reduction": 0.389,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 0.529,
+          "abstain_rate": 0.235,
+          "mean_time_to_recommendation_s": 13.46
+        },
+        "baseline": {
+          "prevented_rate": 0.059,
+          "mean_failure_reduction": 0.006,
+          "wrong_lever_rate": 0.882,
+          "acted_rate": 1.0,
+          "abstain_rate": null,
+          "mean_time_to_recommendation_s": null
+        },
+        "by_fault": {
+          "bad_deploy_query": {
+            "n": 2,
+            "causal_prevented": 1,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 2,
+            "causal_monitor_prevented": 1
+          },
+          "cache_flush_storm": {
+            "n": 4,
+            "causal_prevented": 1,
+            "ml_prevented": 1,
+            "fixable_by_a_lever": 4,
+            "causal_monitor_prevented": 1
+          },
+          "payment_provider_slowdown": {
+            "n": 9,
+            "causal_prevented": 3,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 9,
+            "causal_monitor_prevented": 4
+          },
+          "traffic_surge": {
+            "n": 2,
+            "causal_prevented": 0,
+            "ml_prevented": 0,
+            "fixable_by_a_lever": 2,
+            "causal_monitor_prevented": 0
+          }
+        },
+        "causal_monitoring": {
+          "prevented_rate": 0.353,
+          "mean_failure_reduction": 0.576,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 0.765,
+          "abstain_rate": 0.235,
+          "mean_time_to_recommendation_s": null
+        }
+      },
+      "incidents": [
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1215,
+          "severity": 1.06,
+          "failing_no_action": 34,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 96.0
+              },
+              "predicted_risk": 0.005,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.07,
+          "ml_failing": 35,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 23.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 13.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 96.0
+              },
+              "predicted_risk": 0.005,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1217,
+          "severity": 1.13,
+          "failing_no_action": 44,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 4,
+          "causal_levers": [
+            "cache_ttl_s",
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 30.0,
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.175,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 630.0,
+                "db_pool_size": 100.0
+              },
+              "predicted_risk": 0.33,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 16.57,
+          "ml_failing": 45,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 17.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 27.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 4,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "cache_ttl_s": 30.0,
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.175,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 630.0,
+                "db_pool_size": 100.0
+              },
+              "predicted_risk": 0.33,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1245,
+          "severity": 1.21,
+          "failing_no_action": 37,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 37,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 11.27,
+          "ml_failing": 58,
+          "ml_levers": [
+            "db_pool_size",
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 16.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 3,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.28,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1223,
+          "severity": 1.21,
+          "failing_no_action": 41,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 32,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 16.1,
+          "ml_failing": 45,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 19.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 18.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 32,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1245,
+          "severity": 1.1,
+          "failing_no_action": 26,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 3,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 11.0
+              },
+              "predicted_risk": 0.13,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 16.39,
+          "ml_failing": 27,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 20.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 3,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "payment_replicas": 11.0
+              },
+              "predicted_risk": 0.13,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1255,
+          "severity": 1.2,
+          "failing_no_action": 21,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 21,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 11.48,
+          "ml_failing": 0,
+          "ml_levers": [
+            "db_pool_size",
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 66.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 27.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 8,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 56.0
+              },
+              "predicted_risk": 0.03,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 448.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1293,
+          "severity": 1.03,
+          "failing_no_action": 5,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.035,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 12.84,
+          "ml_failing": 7,
+          "ml_levers": [
+            "db_pool_size",
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 16.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 89.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "payment_replicas",
+            "web_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.035,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "predicted_risk": 0.23,
+              "abstain_flag": true,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1232,
+          "severity": 1.11,
+          "failing_no_action": 41,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.145,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 13.02,
+          "ml_failing": 48,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 27.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 10.0
+              },
+              "predicted_risk": 0.145,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1241,
+          "severity": 1.06,
+          "failing_no_action": 38,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 38,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": true,
+          "causal_time_s": 13.67,
+          "ml_failing": 48,
+          "ml_levers": [
+            "db_pool_size"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 27.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 38,
+          "causal_monitor_levers": [],
+          "causal_monitor_changes": [],
+          "causal_monitor_abstained": true
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1250,
+          "severity": 1.11,
+          "failing_no_action": 35,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 20,
+          "causal_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 25.0
+              },
+              "predicted_risk": 0.14,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.51,
+          "ml_failing": 33,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 21.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 20,
+          "causal_monitor_levers": [
+            "db_pool_size",
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "db_pool_size": 25.0
+              },
+              "predicted_risk": 0.14,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 1235,
+          "severity": 1.25,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 58,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": true,
+          "causal_time_s": 13.02,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 20.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 16.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 58,
+          "causal_monitor_levers": [],
+          "causal_monitor_changes": [],
+          "causal_monitor_abstained": true
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1279,
+          "severity": 1.07,
+          "failing_no_action": 33,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "db_pool_size"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 95.0
+              },
+              "predicted_risk": 0.06,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.75,
+          "ml_failing": 33,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 20.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 95.0
+              },
+              "predicted_risk": 0.06,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1193,
+          "severity": 1.14,
+          "failing_no_action": 38,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 38,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 11.25,
+          "ml_failing": 38,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 22.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 16.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 4,
+          "causal_monitor_levers": [
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 100.0
+              },
+              "predicted_risk": 0.14,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "cache_flush_storm",
+          "at_minute_of_day": 1228,
+          "severity": 1.17,
+          "failing_no_action": 33,
+          "effective_levers": [
+            "db_pool_size"
+          ],
+          "causal_failing": 33,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 11.55,
+          "ml_failing": 15,
+          "ml_levers": [
+            "db_pool_size",
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 59.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 16.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 8,
+          "causal_monitor_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 66.0
+              },
+              "predicted_risk": 0.085,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "cache_ttl_s": 450.0
+              },
+              "predicted_risk": 0.015,
+              "abstain_flag": true,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "traffic_surge",
+          "at_minute_of_day": 1219,
+          "severity": 1.0,
+          "failing_no_action": 56,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 56,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": true,
+          "causal_time_s": 11.85,
+          "ml_failing": 58,
+          "ml_levers": [
+            "db_pool_size",
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "db_pool_size": 10.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 20.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 56,
+          "causal_monitor_levers": [],
+          "causal_monitor_changes": [],
+          "causal_monitor_abstained": true
+        },
+        {
+          "fault": "bad_deploy_query",
+          "at_minute_of_day": 1217,
+          "severity": 1.07,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "cache_ttl_s",
+            "db_pool_size"
+          ],
+          "causal_failing": 58,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": true,
+          "causal_time_s": 12.31,
+          "ml_failing": 58,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 15.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "web_replicas": 5.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 58,
+          "causal_monitor_levers": [],
+          "causal_monitor_changes": [],
+          "causal_monitor_abstained": true
+        },
+        {
+          "fault": "payment_provider_slowdown",
+          "at_minute_of_day": 1250,
+          "severity": 1.24,
+          "failing_no_action": 24,
+          "effective_levers": [
+            "payment_replicas"
+          ],
+          "causal_failing": 20,
+          "causal_levers": [
+            "payment_replicas"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.085,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 14.19,
+          "ml_failing": 21,
+          "ml_levers": [
+            "web_replicas"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "web_replicas": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 20,
+          "causal_monitor_levers": [
+            "payment_replicas"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "payment_replicas": 6.0
+              },
+              "predicted_risk": 0.085,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        }
+      ]
+    },
+    {
+      "params": {
+        "domain": "factory_cell",
+        "n_requested": 24,
+        "seed": 1,
+        "n_boot": 10,
+        "attempts": 2,
+        "observe_min": 4,
+        "page_delay_min": 8,
+        "target_risk": 0.2,
+        "harmless_skipped": 12,
+        "monitoring": {
+          "check_every_min": 4,
+          "window_min": 40
+        }
+      },
+      "runtime_s": {
+        "graph": 3.6,
+        "total": 385.9
+      },
+      "summary": {
+        "n_incidents": 12,
+        "causal": {
+          "prevented_rate": 0.417,
+          "mean_failure_reduction": 0.486,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 0.5,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": 8.74
+        },
+        "baseline": {
+          "prevented_rate": 0.917,
+          "mean_failure_reduction": 0.922,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 1.0,
+          "abstain_rate": null,
+          "mean_time_to_recommendation_s": null
+        },
+        "by_fault": {
+          "pump_degradation": {
+            "n": 12,
+            "causal_prevented": 5,
+            "ml_prevented": 11,
+            "fixable_by_a_lever": 12,
+            "causal_monitor_prevented": 11
+          }
+        },
+        "causal_monitoring": {
+          "prevented_rate": 0.917,
+          "mean_failure_reduction": 0.966,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 1.0,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": null
+        }
+      },
+      "incidents": [
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 834,
+          "severity": 1.2,
+          "failing_no_action": 42,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.4658203125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 9.99,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.4658203125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 28.417840719223022
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 876,
+          "severity": 1.11,
+          "failing_no_action": 40,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 40,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 6.92,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 1,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 29.173828125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 7756.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 24
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 945,
+          "severity": 1.19,
+          "failing_no_action": 45,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 25.8369140625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 11.61,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 25.8369140625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 30.0
+              },
+              "predicted_risk": 0.105,
+              "abstain_flag": false,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 963,
+          "severity": 1.06,
+          "failing_no_action": 40,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.1240234375
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 11.12,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.1240234375
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 27.817683219909668
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 8
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 1017,
+          "severity": 1.3,
+          "failing_no_action": 38,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.1591796875
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 10.94,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.1591796875
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 27.177493572235107
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 8
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 887,
+          "severity": 1.08,
+          "failing_no_action": 39,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 39,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 7.18,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 2,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 8750.0
+              },
+              "predicted_risk": 0.045,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 27.732421875
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 24
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 954,
+          "severity": 1.29,
+          "failing_no_action": 43,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 43,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 7.67,
+          "ml_failing": 40,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 10542.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 8816.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 3,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 8750.0
+              },
+              "predicted_risk": 0.04,
+              "abstain_flag": false,
+              "minutes_after_page": 16
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 29.1240234375
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 915,
+          "severity": 1.02,
+          "failing_no_action": 34,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 4,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.5185546875
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 10.86,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.5185546875
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 27.674132823944092
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 999,
+          "severity": 1.26,
+          "failing_no_action": 42,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 42,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 5.2,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 3,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 8750.0
+              },
+              "predicted_risk": 0.04,
+              "abstain_flag": false,
+              "minutes_after_page": 16
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 29.1123046875
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 896,
+          "severity": 1.17,
+          "failing_no_action": 42,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 42,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 7.15,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 5,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 8250.0
+              },
+              "predicted_risk": 0.03,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 27.791015625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 24
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 841,
+          "severity": 1.25,
+          "failing_no_action": 43,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 25.3125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 10.59,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 25.3125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 30.0
+              },
+              "predicted_risk": 0.13,
+              "abstain_flag": false,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 995,
+          "severity": 1.19,
+          "failing_no_action": 41,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 41,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 5.65,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 3,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 29.3291015625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 7969.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 24
+            }
+          ],
+          "causal_monitor_abstained": false
+        }
+      ]
+    },
+    {
+      "params": {
+        "domain": "factory_cell",
+        "n_requested": 24,
+        "seed": 2,
+        "n_boot": 10,
+        "attempts": 2,
+        "observe_min": 4,
+        "page_delay_min": 8,
+        "target_risk": 0.2,
+        "harmless_skipped": 0,
+        "monitoring": {
+          "check_every_min": 4,
+          "window_min": 40
+        }
+      },
+      "runtime_s": {
+        "graph": 3.6,
+        "total": 690.8
+      },
+      "summary": {
+        "n_incidents": 24,
+        "causal": {
+          "prevented_rate": 0.958,
+          "mean_failure_reduction": 0.954,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 0.958,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": 8.57
+        },
+        "baseline": {
+          "prevented_rate": 1.0,
+          "mean_failure_reduction": 0.998,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 1.0,
+          "abstain_rate": null,
+          "mean_time_to_recommendation_s": null
+        },
+        "by_fault": {
+          "ambient_heatwave": {
+            "n": 6,
+            "causal_prevented": 6,
+            "ml_prevented": 6,
+            "fixable_by_a_lever": 6,
+            "causal_monitor_prevented": 6
+          },
+          "dull_tool": {
+            "n": 10,
+            "causal_prevented": 10,
+            "ml_prevented": 10,
+            "fixable_by_a_lever": 10,
+            "causal_monitor_prevented": 10
+          },
+          "pump_degradation": {
+            "n": 8,
+            "causal_prevented": 7,
+            "ml_prevented": 8,
+            "fixable_by_a_lever": 8,
+            "causal_monitor_prevented": 8
+          }
+        },
+        "causal_monitoring": {
+          "prevented_rate": 1.0,
+          "mean_failure_reduction": 0.998,
+          "wrong_lever_rate": 0.0,
+          "acted_rate": 1.0,
+          "abstain_rate": 0.0,
+          "mean_time_to_recommendation_s": null
+        }
+      },
+      "incidents": [
+        {
+          "fault": "ambient_heatwave",
+          "at_minute_of_day": 955,
+          "severity": 1.15,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "feed_rate"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.0728515625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 6.16,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "feed_rate"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.0728515625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "ambient_heatwave",
+          "at_minute_of_day": 913,
+          "severity": 1.29,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "feed_rate"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.059924316406250004
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 6.89,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "feed_rate"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.059924316406250004
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 963,
+          "severity": 1.05,
+          "failing_no_action": 53,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 18.23291015625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 7184.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 10.97,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3500.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 18.23291015625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 7184.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 973,
+          "severity": 1.3,
+          "failing_no_action": 55,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.934814453125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 9.58,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.934814453125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 28.123879373073578
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "ambient_heatwave",
+          "at_minute_of_day": 884,
+          "severity": 1.2,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.125,
+                "spindle_speed_rpm": 7000.0
+              },
+              "predicted_risk": 0.175,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 7.67,
+          "ml_failing": 0,
+          "ml_levers": [
+            "coolant_flow_lpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.125,
+                "spindle_speed_rpm": 7000.0
+              },
+              "predicted_risk": 0.175,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 16.7607421875
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 886,
+          "severity": 1.27,
+          "failing_no_action": 29,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 20.45947265625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 8.76,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 6458.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3311.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 20.45947265625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 25.628034710884094
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 918,
+          "severity": 1.11,
+          "failing_no_action": 57,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7750.0
+              },
+              "predicted_risk": 0.075,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "feed_rate": 0.06944580078125001
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 9.09,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 1,
+          "causal_monitor_levers": [
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7750.0
+              },
+              "predicted_risk": 0.075,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "feed_rate": 0.06944580078125001
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 843,
+          "severity": 1.2,
+          "failing_no_action": 51,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 18.339111328125
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 5750.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 9.22,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 1,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 18.339111328125
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 5750.0
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 993,
+          "severity": 1.0,
+          "failing_no_action": 48,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 18.38671875
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 8301.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 8.28,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 18.38671875
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 8301.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 989,
+          "severity": 1.13,
+          "failing_no_action": 53,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 1,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.279052734375
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 8.96,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.279052734375
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 30.0
+              },
+              "predicted_risk": 0.2,
+              "abstain_flag": false,
+              "minutes_after_page": 24
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 973,
+          "severity": 1.07,
+          "failing_no_action": 52,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 2,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.24267578125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 9.8,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 23.24267578125
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 29.267516613006592
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 16
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 904,
+          "severity": 1.07,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7734.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 10.73,
+          "ml_failing": 2,
+          "ml_levers": [
+            "coolant_flow_lpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 13.583333333333334
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 28.583333333333336
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7734.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 6233.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 8
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 852,
+          "severity": 1.09,
+          "failing_no_action": 53,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.26806640625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 9.47,
+          "ml_failing": 0,
+          "ml_levers": [
+            "coolant_flow_lpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 30.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 24.26806640625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 5869.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 24
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 876,
+          "severity": 1.28,
+          "failing_no_action": 57,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 25.890380859375
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 7.96,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7042.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3042.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 25.890380859375
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 29.105034112930298
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 8
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 964,
+          "severity": 1.16,
+          "failing_no_action": 57,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 17.17822265625
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 8.54,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 17.17822265625
+              },
+              "predicted_risk": 0.095,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "ambient_heatwave",
+          "at_minute_of_day": 880,
+          "severity": 1.29,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.125,
+                "spindle_speed_rpm": 7000.0
+              },
+              "predicted_risk": 0.075,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 8.69,
+          "ml_failing": 1,
+          "ml_levers": [
+            "coolant_flow_lpm",
+            "feed_rate"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "feed_rate": 0.05
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.125,
+                "spindle_speed_rpm": 7000.0
+              },
+              "predicted_risk": 0.075,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 17.56640625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 24
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 868,
+          "severity": 1.12,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "feed_rate"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.125
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 8.81,
+          "ml_failing": 0,
+          "ml_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "feed_rate"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.125
+              },
+              "predicted_risk": 0.0,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 989,
+          "severity": 1.14,
+          "failing_no_action": 54,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7750.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 8.82,
+          "ml_failing": 0,
+          "ml_levers": [
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.05
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7750.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 7625.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 16
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "ambient_heatwave",
+          "at_minute_of_day": 860,
+          "severity": 1.3,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "feed_rate"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.05
+              },
+              "predicted_risk": 0.105,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 5.96,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "feed_rate"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.05
+              },
+              "predicted_risk": 0.105,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 847,
+          "severity": 1.29,
+          "failing_no_action": 54,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 8249.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 24.51708984375
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 10.95,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5292.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 8249.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 24.51708984375
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "ambient_heatwave",
+          "at_minute_of_day": 993,
+          "severity": 1.22,
+          "failing_no_action": 58,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "feed_rate"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.05435791015625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 6.49,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "feed_rate"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "feed_rate": 0.05435791015625
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": true,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "dull_tool",
+          "at_minute_of_day": 940,
+          "severity": 1.1,
+          "failing_no_action": 56,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "spindle_speed_rpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7250.0
+              },
+              "predicted_risk": 0.085,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 9.87,
+          "ml_failing": 0,
+          "ml_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "spindle_speed_rpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 7250.0
+              },
+              "predicted_risk": 0.085,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 6590.0
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 20
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 921,
+          "severity": 1.02,
+          "failing_no_action": 51,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 51,
+          "causal_levers": [],
+          "causal_changes": [],
+          "causal_abstained": false,
+          "causal_time_s": 6.3,
+          "ml_failing": 0,
+          "ml_levers": [
+            "coolant_flow_lpm",
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "shap_direction"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 1,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 15.0029296875
+              },
+              "predicted_risk": 0.08,
+              "abstain_flag": false,
+              "minutes_after_page": 4
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 25.01684260368347
+              },
+              "predicted_risk": 0.1,
+              "abstain_flag": false,
+              "minutes_after_page": 12
+            }
+          ],
+          "causal_monitor_abstained": false
+        },
+        {
+          "fault": "pump_degradation",
+          "at_minute_of_day": 836,
+          "severity": 1.13,
+          "failing_no_action": 56,
+          "effective_levers": [
+            "coolant_flow_lpm",
+            "feed_rate",
+            "spindle_speed_rpm"
+          ],
+          "causal_failing": 0,
+          "causal_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "predicted_risk": 0.11,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            }
+          ],
+          "causal_abstained": false,
+          "causal_time_s": 7.73,
+          "ml_failing": 0,
+          "ml_levers": [
+            "spindle_speed_rpm"
+          ],
+          "ml_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "spindle_speed_rpm": 5000.0
+              },
+              "method": "model_search"
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "spindle_speed_rpm": 3000.0
+              },
+              "method": "shap_direction"
+            }
+          ],
+          "causal_monitor_failing": 0,
+          "causal_monitor_levers": [
+            "coolant_flow_lpm"
+          ],
+          "causal_monitor_changes": [
+            {
+              "attempt": 1,
+              "changes": {
+                "coolant_flow_lpm": 27.0
+              },
+              "predicted_risk": 0.11,
+              "abstain_flag": false,
+              "minutes_after_page": 0
+            },
+            {
+              "attempt": 2,
+              "changes": {
+                "coolant_flow_lpm": 30.0
+              },
+              "predicted_risk": 0.19,
+              "abstain_flag": false,
+              "minutes_after_page": 16
+            }
+          ],
+          "causal_monitor_abstained": false
+        }
+      ]
+    }
+  ],
   "generalization": {
     "n_systems": 40,
     "discovery": {
@@ -17,18 +6261,87 @@
       "causal_prevented_half": 0.706,
       "ml_prevented_half": 0.471
     },
+    "closed_loop": {
+      "fixable": {
+        "causal": {
+          "mean_reduction": 0.694,
+          "prevented": 0.471
+        },
+        "ml": {
+          "mean_reduction": 0.439,
+          "prevented": 0.235
+        }
+      },
+      "all": {
+        "causal": {
+          "mean_reduction": 0.319,
+          "prevented": 0.2
+        },
+        "ml": {
+          "mean_reduction": 0.221,
+          "prevented": 0.1
+        }
+      }
+    },
     "unfixable_by_one_lever": {
       "n": 23,
       "causal_abstained": 11,
       "causal_mean_reduction": 0.038,
       "ml_mean_reduction": 0.016
     },
-    "mean_seconds_per_system": 11.6,
+    "mean_seconds_per_system": 22.5,
     "engine_errors": 0,
     "params": {
       "n": 40,
       "seed": 2000,
       "skipped_harmless": 0
+    }
+  },
+  "benchmark": {
+    "params": {
+      "sizes": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "seeds_per_size": 3,
+      "seed0": 5000,
+      "machine": "x86_64, Linux"
+    },
+    "by_size": {
+      "10": {
+        "discovery_s": 1.74,
+        "fit_s": 4.79,
+        "recommend_s": 1.143,
+        "precision": 0.85,
+        "recall": 0.9,
+        "ancestral_precision": 0.85
+      },
+      "20": {
+        "discovery_s": 19.843,
+        "fit_s": 10.65,
+        "recommend_s": 1.38,
+        "precision": 0.835,
+        "recall": 0.777,
+        "ancestral_precision": 0.856
+      },
+      "30": {
+        "discovery_s": 37.727,
+        "fit_s": 16.7,
+        "recommend_s": 3.68,
+        "precision": 0.769,
+        "recall": 0.857,
+        "ancestral_precision": 0.827
+      },
+      "40": {
+        "discovery_s": 77.36,
+        "fit_s": 22.3,
+        "recommend_s": 10.773,
+        "precision": 0.855,
+        "recall": 0.891,
+        "ancestral_precision": 0.877
+      }
     }
   }
 }

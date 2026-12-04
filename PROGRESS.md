@@ -29,11 +29,11 @@ Submission closes 6 Dec 2026 (exact time: see NEEDS_FROM_HUMAN.md). Target: subm
 | T17 | README, demo script, final QA | must | in progress | README auto-filled from docs/results; deploy not required by the form |
 | T18 | Submission pack: deck (PDF on Drive), form text, AI checklist numbers, video ≤ 5 min | must | todo | |
 | T19 | "Explain to me" button (LLM rephrases audit trace, grounded) | optional | todo | only if T08/T13/T17/T18 safe |
-| T20 | Extras plan + robustness gate (tasks/T20-extras-plan.md) | gate | in progress | waiting on final scoreboards (frozen code) |
-| T21 | Random-system playground in the UI | extra | done (pending gate) | POST /playground + answer key; verified in a browser: seed 961847, 11/11 true links, mitigation 94% to 49% |
+| T20 | Extras plan + robustness gate | gate | done | all results on engine c1a22d9; fixtures re-recorded; deps cleaned |
+| T21 | Random-system playground in the UI | extra | done | POST /playground + answer key; verified in a browser |
 | T22 | Bring your own data (CSV + spec builder) | extra | todo | after gate |
 | T23 | Incident report export | extra | done | markdown postmortem from session data; Recommendation API now carries mode, root, rejected levers, escalations, time |
-| T24 | Scalability benchmark | extra | todo | after gate |
+| T24 | Scalability benchmark | extra | done | 10-40 variables: discovery 1.7-77 s, accuracy steady (docs/results/benchmark.md) |
 
 Status values: todo, in progress, done, blocked (say why), cut (say why).
 
@@ -53,16 +53,13 @@ Never cut: T08 verify + scoreboard, T13, T17, T18.
 Always record (for the AI checklist slide): runtime of every engine stage, end-to-end latency, peak memory, hardware.
 
 ## Last session
-- Date/time: 2026-12-04 09:00 IST
-- Done: contract test fixed (no hidden_confounder from PCMCI+); MoveMemory escalation in engine + scoreboard +
-  live session; generalisation closed-loop check; playground API/UI (T21) verified in a browser; README honesty
-  fixes (bold the better side, real demo numbers from fixtures, accurate dependency list); unused web deps removed.
-- Running: scripts/run_final_results.sh (generalisation, cloud seeds 1-3, factory seeds 1-2) on engine commit fab9203,
-  log /tmp/ctscratch/final_results.log. Resumable: if the machine restarted, just run it again.
-- Next exact steps: (1) when runs finish: python scripts/update_readme_results.py; record_session.py (full) and
-  --results-only; commit. (2) uv remove dowhy duckdb psutil; fast + slow suites; CI green. (3) close the T20 gate
-  checklist. (4) extras T23 incident report, T24 scale benchmark.
-- Test output summary: fast suite 113 passed; web typecheck, lint, build clean; playground slow test passed.
+- Date/time: 2026-12-04 11:30 IST
+- Done: closed-loop move-size learning (MoveMemory); scoreboard paged + monitoring protocols; final results for cloud
+  seeds 1-3, factory seeds 1-2, 40 random systems, benchmark, all on engine c1a22d9 (scripts/run_final_results.sh);
+  playground (T21), incident report (T23), benchmark (T24); README tables auto-filled with the better side in bold;
+  unused deps removed (dowhy, duckdb, psutil, visx, motion); fixtures re-recorded; CI green.
+- Next: slow suite rerun; T25 (LPCMCI / Explain button) only if time; then T18 submission pack (deck, video, form).
+- Test output summary: fast suite 113 passed; contract tests pass on re-recorded fixtures; web typecheck/lint/build clean.
 
 ## Known issues / open questions
 - Reactive on-call loop does not make payment_replicas look bad in raw data (corr -0.10). Autoscaler trap is the strong one. T06 must report the baseline honestly; if ML picks the right lever in the payment scenario, say so and show where it fails (scoreboard).

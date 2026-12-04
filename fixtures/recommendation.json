@@ -1,10 +1,10 @@
 {
   "_fixture": true,
-  "id": "rec-5b187c14",
+  "id": "rec-7485cc64",
   "target_risk": 0.2,
   "options": [
     {
-      "id": "opt-71f815",
+      "id": "opt-abf2e7",
       "changes": {
         "payment_replicas": {
           "from": 5.0,
@@ -26,5 +26,23 @@
   ],
   "abstain": false,
   "abstain_reason": null,
-  "next_step": null
+  "next_step": null,
+  "mode": "risk",
+  "root": null,
+  "rejected": [
+    {
+      "var": "web_replicas",
+      "reason": "changing it within its allowed step lowers risk by < 5%"
+    },
+    {
+      "var": "db_pool_size",
+      "reason": "changing it within its allowed step lowers risk by < 5%"
+    },
+    {
+      "var": "cache_ttl_s",
+      "reason": "changing it within its allowed step lowers risk by < 5%"
+    }
+  ],
+  "escalated": [],
+  "time_taken_s": 4.48
 }
