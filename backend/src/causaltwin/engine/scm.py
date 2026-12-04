@@ -309,6 +309,41 @@ class StructuralModel:
             clone.models[node] = new
         return clone
 
+    def variant(self, nodes: set[str], rows: tuple[float, float] | None = None, scramble: set[str] | None = None,
+                seed: int = 0, block: int = 360) -> StructuralModel:
+        """Same equations (inputs, model type, space), refitted for `nodes` only; other nodes keep their models.
+
+        rows: fit on a share of history, e.g. (0, 0.5) for the first half (does the effect hold on each half?).
+        scramble: block-shuffle these inputs' history before fitting (placebo: does the effect vanish when their
+        real history is replaced by their own values in random order?).
+        """
+        with threadpool_limits(limits=1):
+            rng = np.random.default_rng(seed)
+            clone = StructuralModel.__new__(StructuralModel)
+            clone.__dict__.update(self.__dict__)
+            clone.models = dict(self.models)
+            for node in nodes:
+                nm = self.models.get(node)
+                if nm is None:
+                    continue
+                X, y = self._design(node, nm.inputs, nm.space)
+                n = len(y)
+                if scramble:
+                    cols = [k for k, (src, _, kind) in enumerate(nm.inputs) if src in scramble and kind != "window"]
+                    if cols:
+                        X = X.copy()
+                        starts = rng.permutation(np.arange(0, n, block))
+                        order = np.concatenate([np.arange(st, min(st + block, n)) for st in starts])
+                        X[:, cols] = X[order][:, cols]
+                lo, hi = (0, n) if rows is None else (int(rows[0] * n), int(rows[1] * n))
+                mdl = self._new(nm.kind, seed)
+                mdl.fit(X[lo:hi], y[lo:hi])
+                new = NodeModel(node, nm.inputs, mdl, nm.kind, nm.space, nm.r2, nm.resid_sd, nm.resid_rho,
+                                nm.big_rho, nm.big_threshold)
+                new.resid_tail = nm.resid_tail  # type: ignore[attr-defined]
+                clone.models[node] = new
+            return clone
+
     @staticmethod
     def _new(kind: str, seed: int):
         """ridge: linear. hgb: boosting with default leaves. hgb_fine: small leaves, so rare incident rows

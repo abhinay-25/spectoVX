@@ -733,6 +733,7 @@ export interface components {
             path_edge_ids: string[];
             /** Explanation */
             explanation: string;
+            refutation?: components["schemas"]["Refutation"] | null;
         };
         /** JobCreated */
         JobCreated: {
@@ -844,6 +845,38 @@ export interface components {
             escalated?: string[];
             /** Time Taken S */
             time_taken_s?: number | null;
+        };
+        /**
+         * Refutation
+         * @description Checks that try to knock the top fix down before it is shown.
+         */
+        Refutation: {
+            /** Checked */
+            checked: boolean;
+            /** Passed */
+            passed: boolean;
+            /** Note */
+            note: string;
+            /**
+             * Knowledge Link
+             * @default false
+             */
+            knowledge_link: boolean;
+            /**
+             * Effect
+             * @description How far the fix pulls failure metrics back (standardised).
+             */
+            effect?: number | null;
+            /**
+             * Placebo Effect
+             * @description The same, with the levers' history scrambled.
+             */
+            placebo_effect?: number | null;
+            /**
+             * Half Effects
+             * @description The same, fitted on each usable half.
+             */
+            half_effects?: number[];
         };
         /** RejectedLever */
         RejectedLever: {

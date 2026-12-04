@@ -168,6 +168,17 @@ class Change(_M):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
 
+class Refutation(_M):
+    """Checks that try to knock the top fix down before it is shown."""
+    checked: bool
+    passed: bool
+    note: str
+    knowledge_link: bool = False
+    effect: float | None = Field(None, description="How far the fix pulls failure metrics back (standardised).")
+    placebo_effect: float | None = Field(None, description="The same, with the levers' history scrambled.")
+    half_effects: list[float] = Field(default_factory=list, description="The same, fitted on each usable half.")
+
+
 class InterventionOption(_M):
     id: str
     changes: dict[str, Change]
@@ -178,6 +189,7 @@ class InterventionOption(_M):
     extrapolation: bool
     path_edge_ids: list[str]
     explanation: str
+    refutation: Refutation | None = None
 
 
 class RejectedLever(_M):

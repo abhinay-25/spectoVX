@@ -2152,6 +2152,16 @@
           "explanation": {
             "type": "string",
             "title": "Explanation"
+          },
+          "refutation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Refutation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2449,6 +2459,68 @@
           "abstain"
         ],
         "title": "Recommendation"
+      },
+      "Refutation": {
+        "properties": {
+          "checked": {
+            "type": "boolean",
+            "title": "Checked"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "knowledge_link": {
+            "type": "boolean",
+            "title": "Knowledge Link",
+            "default": false
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect",
+            "description": "How far the fix pulls failure metrics back (standardised)."
+          },
+          "placebo_effect": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placebo Effect",
+            "description": "The same, with the levers' history scrambled."
+          },
+          "half_effects": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Half Effects",
+            "description": "The same, fitted on each usable half."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checked",
+          "passed",
+          "note"
+        ],
+        "title": "Refutation",
+        "description": "Checks that try to knock the top fix down before it is shown."
       },
       "RejectedLever": {
         "properties": {

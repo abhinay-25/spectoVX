@@ -82,6 +82,12 @@ export function FixPanel() {
           </p>
           <p className="mt-2 text-sm"><span className="text-ink-2">Why this fix: </span>{best.explanation}</p>
           <Sure o={best} />
+          {best.refutation?.checked && (
+            <p className="mt-1 text-sm">
+              <span className="text-ink-2">Checked: </span>
+              <span className={best.refutation.passed ? '' : 'text-risk'}>{best.refutation.note}</span>
+            </p>
+          )}
           {best.extrapolation && <p className="mt-1 text-sm text-risk">This setting is outside anything seen in the data.</p>}
         </>
       ) : null}

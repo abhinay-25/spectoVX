@@ -62,7 +62,9 @@ interface WhatIfResult { interventions: Record<string, number>; horizon_steps: n
   extrapolation: { var: string; value: number; observed_min: number; observed_max: number }[]; }
 interface InterventionOption { id: string; changes: Record<string, { from: number; to: number }>;
   cost: number; risk_before: number; risk_after: number; confidence: number;
-  extrapolation: boolean; path_edge_ids: string[]; explanation: string; }
+  extrapolation: boolean; path_edge_ids: string[]; explanation: string;
+  refutation: { checked: boolean; passed: boolean; note: string; knowledge_link: boolean; effect: number | null;
+    placebo_effect: number | null; half_effects: number[] } | null; /* top option only: placebo + half-data checks */ }
 interface Recommendation { id: string; target_risk: number; options: InterventionOption[];
   abstain: boolean; abstain_reason: string | null; next_step: string | null;
   mode: "risk" | "severity"; root: string | null; /* severity: active incident; root = most upstream abnormal variable */

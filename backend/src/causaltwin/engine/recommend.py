@@ -27,7 +27,11 @@ ENSEMBLE_QUANTILE = 0.8    # ...and for a pessimistic member of the bootstrap en
 SAFETY = 0.5               # size fixes to reach half the target risk: an engineering margin for model error
 ACTIVE_WINDOW, ACTIVE_MIN = 3, 2   # failing in >= 2 of the last 3 minutes = an incident is active now
 ANOMALY_Z = 4.0            # robust z-score above which a variable counts as abnormal right now
-SHORT_STEPS = 4            # in active-incident mode, levers are judged on their near-term effect
+SHORT_STEPS = 4
+REFUTE_PLACEBO = 0.5       # a placebo may keep at most half the effect
+REFUTE_HALVES = 0.33       # each half of history must show at least a third of the effect
+REFUTED_CONFIDENCE = 0.6   # confidence is cut when a check fails
+MIN_LEVER_MOVES = 5        # a half of history is used for the stability check only if the lever changed this often            # in active-incident mode, levers are judged on their near-term effect
 
 
 def _duration(steps: int, time_step: str) -> str:
@@ -51,6 +55,7 @@ class Option:
     extrapolation: bool
     path_edge_ids: list[str]
     explanation: str
+    refutation: dict | None = None   # placebo and half-data checks on this option's effect (top option only)
 
 
 @dataclass
@@ -72,7 +77,8 @@ class Recommender:
     def __init__(self, model: StructuralModel, graph: DiscoveredGraph, horizon: int | None = None,
                  n_samples: int = 200, seed: int = 0, settle: int = 2,
                  edge_reliability: dict[str, float] | None = None, robust_noise: float = ROBUST_NOISE,
-                 ensemble: list[StructuralModel] | None = None, min_moves: dict[str, float] | None = None):
+                 ensemble: list[StructuralModel] | None = None, min_moves: dict[str, float] | None = None,
+                 refute_top: bool = True):
         self.m, self.g = model, graph
         self.spec = model.spec
         self.H = horizon or self.spec.failure.horizon_steps
@@ -80,6 +86,7 @@ class Recommender:
         self.robust_noise = robust_noise
         self.ensemble = ensemble or []
         self.reliability = edge_reliability or {}
+        self.refute_top = refute_top
         self.min_moves = min_moves or {}          # learn.MoveMemory: lever -> signed size of a move that fell short
         self.escalated: set[str] = set()
         self.current = {v.id: float(model.prep.raw[v.id].iloc[-1]) for v in self.spec.variables}
@@ -110,14 +117,64 @@ class Recommender:
         """
         key = tuple(sorted((k, round(v, 6)) for k, v in changes.items()))
         if key not in self._sev_cache:
-            r = self.m.simulate(self.H, changes, self.S, self.seed)
-            if self.root:
-                z = r.z[self.root][:, self.settle - 1: self.settle - 1 + SHORT_STEPS]
-                self._sev_cache[key] = float(np.mean(z)) * self.root_sign
-            else:
-                self._sev_cache[key] = _severity(self.spec, r, self.settle)
+            self._sev_cache[key] = self._severity_from(self.m.simulate(self.H, changes, self.S, self.seed))
             self.n_evals += 1
         return self._sev_cache[key]
+
+    def _severity_from(self, r: Rollout) -> float:
+        if self.root:
+            z = r.z[self.root][:, self.settle - 1: self.settle - 1 + SHORT_STEPS]
+            return float(np.mean(z)) * self.root_sign
+        return _margin(self.spec, self.m.prep, r, self.settle)
+
+    # ---- refutation: try to knock the top fix down before showing it --------------------------------
+    def _margin(self, model: StructuralModel, changes: dict[str, float]) -> float:
+        """How far past their limits the failure metrics sit, on the model's standardised scale (worst condition,
+        averaged over samples and steps; above 0 means failing). Smooth, unlike a failure probability that
+        jumps from 1 to 0, and safe for limits of any sign."""
+        r = model.simulate(self.H, changes, self.S, self.seed)
+        return _margin(self.spec, model.prep, r, self.settle)
+
+    def refute(self, option: Option) -> dict:
+        """Placebo: scramble the lever's history (in blocks) and refit the equations on the fix's path; a real
+        effect should mostly vanish. Halves: refit them on each half of history; the fix should still help in
+        both. Only the path's equations are refitted, with their chosen model types, so this takes seconds."""
+        ch = {v: to for v, (_, to) in option.changes.items()}
+        paths = [self.best_path(v) or [] for v in ch]   # every lever's own path, not only the weakest one shown
+        nodes = {e.target for p in paths for e in p} - {FAILURE_NODE}
+        effect = lambda m: self._margin(m, {}) - self._margin(m, ch)   # positive = the fix helps
+        full = effect(self.m)
+        names = [self.spec.var(v).label.lower() for v in ch]
+        label = " and ".join(names)
+        if full <= 1e-6:
+            return {"checked": False, "passed": True, "note": "no effect to check"}
+        placebo = effect(self.m.variant(nodes, scramble=set(ch), seed=self.seed))
+        placebo_ok = placebo <= REFUTE_PLACEBO * full
+        # a half of history in which the lever hardly moved says nothing about it: skip it rather than fail it
+        moves = np.any([np.diff(self.m.prep.raw[v].to_numpy()) != 0 for v in ch], axis=0)
+        mid = len(moves) // 2
+        usable = [(0.0, 0.5)] * (int(moves[:mid].sum()) >= MIN_LEVER_MOVES) + [(0.5, 1.0)] * (int(moves[mid:].sum()) >= MIN_LEVER_MOVES)
+        halves = [effect(self.m.variant(nodes, rows=h, seed=self.seed)) for h in usable]
+        halves_ok = not halves or min(halves) >= REFUTE_HALVES * full
+        halves_txt = ("holds on each half of the history" if len(halves) == 2 else
+                      f"holds on the half of history where {label} changed enough to tell" if halves else
+                      f"could not be checked on halves of the history ({label} changed too rarely)")
+        if placebo_ok and halves_ok:
+            whose = f"{label}'s history is" if len(names) == 1 else f"the history of {label} is"
+            note = f"The effect disappears when {whose} scrambled, and {halves_txt}."
+        elif not placebo_ok:
+            note = (f"Scrambling {label}'s history leaves {placebo / full:.0%} of the effect, so it may not come "
+                    f"from {label} itself.")
+        else:
+            note = (f"The effect is not stable across the history: on one half it is only "
+                    f"{max(min(halves), 0) / full:.0%} of the full estimate.")
+        # a link the person gave as knowledge is theirs to vouch for: report what the data say, do not overrule it
+        given = any(p and p[0].origin == "knowledge" for p in paths)
+        if given and not (placebo_ok and halves_ok):
+            note = f"This fix relies on a link from your knowledge; the data alone do not confirm it. {note}"
+        return {"checked": True, "passed": bool((placebo_ok and halves_ok) or given), "knowledge_link": given,
+                "effect": round(full, 4),
+                "placebo_effect": round(placebo, 4), "half_effects": [round(h, 4) for h in halves], "note": note}
 
     def _effect_sign(self, var: str) -> float | None:
         """Sign of var's effect on failure along its strongest causal path (product of link signs)."""
@@ -393,19 +450,23 @@ class Recommender:
             options.sort(key=lambda o: (o.risk_after > target_risk,
                                         o.cost if o.risk_after <= target_risk else o.risk_after))
         options = options[:3]
+        if options and self.refute_top:
+            options[0].refutation = self.refute(options[0])
+            if not options[0].refutation["passed"]:
+                options[0].confidence = round(options[0].confidence * REFUTED_CONFIDENCE, 3)
         abstain, reason, nxt = False, None, None
         if self.mode == "severity" and options:
             abstain = True
             where = (f" The problem is in {self.spec.var(self.root).label.lower()}, which is far from normal right now."
                      if self.root else "")
-            reason = ("Checkout is failing now, but our model expects it to recover by itself, and the history cannot "
-                      "confirm that: in past incidents people always stepped in." + where +
+            reason = (f"{self.spec.failure.label} now, but our model expects it to recover by itself, and the history "
+                      "cannot confirm that: in past incidents people always stepped in." + where +
                       " This change acts on it most directly, so it is our best mitigation.")
             nxt = "Apply it, watch the next few minutes, and escalate if failures continue."
         elif not options:
             abstain = True
             reason = "No controllable change lowers the risk. The cause may be outside your levers or not in the data."
-            nxt = "Check for a hidden factor (host, network, provider) and collect data on it."
+            nxt = "Look for a factor that is not in the data or not under your control, and collect data on it."
         else:
             best = options[0]
             if best.risk_after > target_risk:
@@ -413,6 +474,10 @@ class Recommender:
                 reason = (f"No change we tested brings risk below {target_risk:.0%}; the best option leaves it at "
                           f"{best.risk_after:.0%}.")
                 nxt = "Apply the best option as mitigation and escalate; the cause may be partly outside your levers."
+            elif best.refutation and not best.refutation["passed"]:
+                abstain = True
+                reason = "The fix did not survive a check. " + best.refutation["note"]
+                nxt = "Run a controlled test of this change for a few minutes before relying on it."
             elif best.confidence < MIN_CONFIDENCE:
                 abstain = True
                 reason = f"Not enough evidence: the weakest link on this fix's path holds in only {best.confidence:.0%} of re-tests."
@@ -449,11 +514,13 @@ def _ancestors(g: DiscoveredGraph, node: str | None) -> set[str]:
     return out
 
 
-def _severity(spec, r: Rollout, settle: int) -> float:
-    """How far failure metrics sit relative to their limits, averaged over samples and steps (1.0 = at the limit)."""
+def _margin(spec, prep, r: Rollout, settle: int) -> float:
+    """Distance of the worst failure metric past its limit, standardised scale, mean over samples and steps."""
     worst = None
     for c in spec.failure.any_of:
-        v = np.maximum(r.raw[c.var][:, settle:], 1e-9)
-        ratio = v / c.value if c.op in (">", ">=") else c.value / v
-        worst = ratio if worst is None else np.maximum(worst, ratio)
+        lim = float(prep.transform(c.var, [c.value])[0])
+        d = r.z[c.var][:, settle:] - lim
+        if c.op in ("<", "<="):
+            d = -d
+        worst = d if worst is None else np.maximum(worst, d)
     return float(np.mean(worst))

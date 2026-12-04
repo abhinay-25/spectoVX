@@ -41,6 +41,7 @@ def option(o) -> S.InterventionOption:
         cost=o.cost, risk_before=min(o.risk_before, 1.0), risk_after=min(o.risk_after, 1.0),
         confidence=o.confidence, extrapolation=o.extrapolation, path_edge_ids=o.path_edge_ids,
         explanation=o.explanation,
+        refutation=S.Refutation(**o.refutation) if getattr(o, "refutation", None) else None,
     )
 
 

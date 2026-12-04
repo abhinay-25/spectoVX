@@ -121,3 +121,31 @@ def test_a_move_that_fell_short_is_never_repeated_smaller():
     rec, _ = _rec(spec, df, min_moves={"k": -3.0})
     assert next(o for o in rec.options if "k" in o.changes).changes["k"][1] > 5
     assert rec.audit["escalated_after_shortfall"] == []
+
+
+def test_refutation_passes_a_real_lever():
+    rec, _ = _rec(_spec(), _data())
+    ref = rec.options[0].refutation
+    assert ref["checked"] and ref["passed"] and ref["placebo_effect"] < 0.5 * ref["effect"]
+
+
+def test_refutation_catches_a_lever_that_stopped_working():
+    """The knob mattered in the first half of history and not since: the fix is refuted, not recommended."""
+    rng = np.random.default_rng(3)
+    n = 5000
+    u, k, d, y = (np.zeros(n) for _ in range(4))
+    k[0], d[0] = 5, 5
+    for t in range(1, n):
+        u[t] = 0.9 * u[t - 1] + rng.normal(0, 0.45)
+        k[t] = k[t - 1] if rng.random() > 0.03 else rng.integers(0, 11)
+        d[t] = np.clip(5 + 2.0 * u[t - 1] + rng.normal(0, 0.3), 0, 10)
+        effect = -0.9 if t < n // 2 else 0.0
+        y[t] = 1.2 * u[t - 1] + effect * (k[t - 1] - 5) + rng.normal(0, 0.4)
+    df = pd.DataFrame({"u": u, "k": k, "d": d, "y": y})
+    df.loc[df.index[-6:], ["u", "y", "k"]] = [3.0, 3.8, 5.0]
+    rec, _ = _rec(_spec(), df)
+    k_opts = [o for o in rec.options if "k" in o.changes]
+    assert k_opts   # measured 4 Dec: still proposed on the full history (effect 0.23), so the check must catch it
+    ref = k_opts[0].refutation
+    assert ref and not ref["passed"] and rec.abstain
+    assert ref["half_effects"][1] < 0.33 * ref["effect"] < ref["half_effects"][0]   # recent half: the knob stopped

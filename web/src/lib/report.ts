@@ -99,6 +99,7 @@ export function buildReport(x: ReportInput): string {
     add(`Forecast: failure risk ${pct(best.risk_before)} to ${pct(best.risk_after)} over the next ` +
       `${stepsAsTime(x.spec.failure.horizon_steps, x.spec.time_step)}. Cost ${best.cost.toFixed(2)}. Confidence ${pct(best.confidence)}.`)
     if (best.extrapolation) add('Caveat: the recommended setting is outside the range seen in the data.')
+    if (best.refutation?.checked) add(`Check before showing it: ${best.refutation.note}`)
   } else {
     add('No fix recommended.')
   }
