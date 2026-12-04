@@ -51,4 +51,9 @@ jobs:
           docker compose up -d api
           for i in $(seq 1 60); do curl -fs localhost:8000/api/v1/systems && break; sleep 2; done
           curl -fs localhost:8000/api/v1/systems | grep -q cloud_checkout
-          docker compose down
+      - name: API logs (always shown)
+        if: always()
+        run: docker compose logs api | tail -60
+      - name: Stop
+        if: always()
+        run: docker compose down
