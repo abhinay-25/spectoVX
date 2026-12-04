@@ -23,4 +23,4 @@ Unexplained links flagged: 8 in 6 systems; 8 of them are related in the true wir
 
 Engine errors (crashes): 0.
 
-Mean time per system (generate, discover, fit, recommend, verify): 24.6 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`
+Mean time per system (generate, discover, fit, recommend, verify): 24.0 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`

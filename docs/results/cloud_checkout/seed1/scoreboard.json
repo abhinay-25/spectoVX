@@ -22,7 +22,7 @@
       "wrong_lever_rate": 0.111,
       "acted_rate": 0.9,
       "abstain_rate": 0.0,
-      "mean_time_to_recommendation_s": 17.73
+      "mean_time_to_recommendation_s": 20.35
     },
     "baseline": {
       "prevented_rate": 0.0,
@@ -104,7 +104,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 21.22,
+      "causal_time_s": 23.16,
       "ml_failing": 4,
       "ml_levers": [
         "web_replicas"
@@ -164,7 +164,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 15.66,
+      "causal_time_s": 16.33,
       "ml_failing": 5,
       "ml_levers": [
         "web_replicas"
@@ -229,7 +229,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.25,
+      "causal_time_s": 21.03,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -281,7 +281,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 14.66,
+      "causal_time_s": 18.86,
       "ml_failing": 38,
       "ml_levers": [
         "web_replicas"
@@ -361,7 +361,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.01,
+      "causal_time_s": 23.55,
       "ml_failing": 37,
       "ml_levers": [
         "web_replicas"
@@ -443,7 +443,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.62,
+      "causal_time_s": 21.1,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -508,7 +508,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.64,
+      "causal_time_s": 20.87,
       "ml_failing": 31,
       "ml_levers": [
         "web_replicas"
@@ -579,7 +579,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.72,
+      "causal_time_s": 20.3,
       "ml_failing": 6,
       "ml_levers": [
         "web_replicas"
@@ -650,7 +650,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.23,
+      "causal_time_s": 17.59,
       "ml_failing": 33,
       "ml_levers": [
         "web_replicas"
@@ -714,7 +714,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.65,
+      "causal_time_s": 19.67,
       "ml_failing": 39,
       "ml_levers": [
         "web_replicas"
@@ -770,7 +770,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 20.06,
+      "causal_time_s": 20.89,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -853,7 +853,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.78,
+      "causal_time_s": 18.84,
       "ml_failing": 56,
       "ml_levers": [
         "web_replicas"
@@ -925,7 +925,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.04,
+      "causal_time_s": 17.62,
       "ml_failing": 27,
       "ml_levers": [
         "web_replicas"
@@ -990,7 +990,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.05,
+      "causal_time_s": 20.1,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -1057,7 +1057,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.89,
+      "causal_time_s": 19.58,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -1114,7 +1114,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.05,
+      "causal_time_s": 17.11,
       "ml_failing": 15,
       "ml_levers": [
         "web_replicas"
@@ -1180,7 +1180,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 22.16,
+      "causal_time_s": 25.35,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -1252,7 +1252,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 18.64,
+      "causal_time_s": 21.95,
       "ml_failing": 44,
       "ml_levers": [
         "web_replicas"
@@ -1314,7 +1314,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 15.64,
+      "causal_time_s": 17.25,
       "ml_failing": 25,
       "ml_levers": [
         "web_replicas"
@@ -1381,7 +1381,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 20.64,
+      "causal_time_s": 25.8,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -1432,7 +1432,7 @@
     }
   ],
   "runtime_s": {
-    "graph": 14.2,
-    "total": 1206.0
+    "graph": 15.3,
+    "total": 1362.1
   }
 }

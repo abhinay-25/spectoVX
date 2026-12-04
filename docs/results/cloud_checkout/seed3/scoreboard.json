@@ -22,7 +22,7 @@
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.529,
       "abstain_rate": 0.235,
-      "mean_time_to_recommendation_s": 14.33
+      "mean_time_to_recommendation_s": 15.42
     },
     "baseline": {
       "prevented_rate": 0.059,
@@ -93,7 +93,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.82,
+      "causal_time_s": 18.88,
       "ml_failing": 35,
       "ml_levers": [
         "web_replicas"
@@ -168,7 +168,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.0,
+      "causal_time_s": 19.85,
       "ml_failing": 45,
       "ml_levers": [
         "web_replicas"
@@ -231,7 +231,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.88,
+      "causal_time_s": 12.27,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size",
@@ -294,7 +294,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 17.99,
+      "causal_time_s": 20.27,
       "ml_failing": 45,
       "ml_levers": [
         "web_replicas"
@@ -365,7 +365,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.98,
+      "causal_time_s": 20.18,
       "ml_failing": 27,
       "ml_levers": [
         "web_replicas"
@@ -424,7 +424,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.23,
+      "causal_time_s": 11.92,
       "ml_failing": 0,
       "ml_levers": [
         "db_pool_size",
@@ -497,7 +497,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.59,
+      "causal_time_s": 14.58,
       "ml_failing": 7,
       "ml_levers": [
         "db_pool_size",
@@ -570,7 +570,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 14.52,
+      "causal_time_s": 15.28,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -620,7 +620,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 13.58,
+      "causal_time_s": 15.28,
       "ml_failing": 48,
       "ml_levers": [
         "db_pool_size"
@@ -680,7 +680,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.71,
+      "causal_time_s": 17.21,
       "ml_failing": 33,
       "ml_levers": [
         "web_replicas"
@@ -740,7 +740,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 12.8,
+      "causal_time_s": 14.9,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -791,7 +791,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.46,
+      "causal_time_s": 17.22,
       "ml_failing": 33,
       "ml_levers": [
         "web_replicas"
@@ -841,7 +841,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.72,
+      "causal_time_s": 11.65,
       "ml_failing": 38,
       "ml_levers": [
         "web_replicas"
@@ -891,7 +891,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 11.83,
+      "causal_time_s": 12.14,
       "ml_failing": 15,
       "ml_levers": [
         "db_pool_size",
@@ -952,7 +952,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 12.1,
+      "causal_time_s": 11.82,
       "ml_failing": 58,
       "ml_levers": [
         "db_pool_size",
@@ -992,7 +992,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": true,
-      "causal_time_s": 12.78,
+      "causal_time_s": 12.35,
       "ml_failing": 58,
       "ml_levers": [
         "web_replicas"
@@ -1042,7 +1042,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 16.69,
+      "causal_time_s": 16.4,
       "ml_failing": 21,
       "ml_levers": [
         "web_replicas"
@@ -1075,7 +1075,7 @@
     }
   ],
   "runtime_s": {
-    "graph": 18.8,
-    "total": 767.2
+    "graph": 21.4,
+    "total": 798.0
   }
 }

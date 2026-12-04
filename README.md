@@ -92,7 +92,7 @@ then `python scripts/update_readme_results.py` fills these tables from `docs/res
 | factory_cell | 1 | 12 | 92% vs 92% | **97%** vs 92% | 0% vs 0% |
 | factory_cell | 2 | 24 | 100% vs 100% | 100% vs 100% | 0% vs 0% |
 
-All runs on the same code (commit `7cd7929`). Better value in bold. Outcomes measured in the simulator over the hour after the page, against doing nothing from the same moment.
+All runs on the same code (commit `8a4f3c9`). Better value in bold. Outcomes measured in the simulator over the hour after the page, against doing nothing from the same moment.
 <!-- /SCOREBOARD -->
 
 ### Generalisation: systems nobody designed
@@ -118,10 +118,10 @@ All runs on the same code (commit `7cd7929`). Better value in bold. Outcomes mea
 <!-- BENCHMARK -->
 | Variables | Discovery (s) | Model fit (s) | Recommendation (s) | Precision | Recall | Ancestral precision |
 |---|---|---|---|---|---|---|
-| 10 | 1.92 | 5.35 | 1.56 | 0.85 | 0.90 | 0.85 |
-| 20 | 22.077 | 11.37 | 2.447 | 0.83 | 0.78 | 0.86 |
-| 30 | 43.277 | 18.087 | 6.59 | 0.77 | 0.86 | 0.83 |
-| 40 | 85.127 | 24.343 | 16.0 | 0.85 | 0.89 | 0.88 |
+| 10 | 1.71 | 4.93 | 1.35 | 0.85 | 0.90 | 0.85 |
+| 20 | 21.627 | 11.567 | 2.433 | 0.83 | 0.78 | 0.86 |
+| 30 | 42.753 | 18.627 | 6.62 | 0.77 | 0.86 | 0.83 |
+| 40 | 83.31 | 23.267 | 15.953 | 0.85 | 0.89 | 0.88 |
 
 Random systems, 3 per size, same history length; machine: x86_64, Linux.
 <!-- /BENCHMARK -->

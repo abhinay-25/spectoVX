@@ -22,7 +22,7 @@
       "wrong_lever_rate": 0.0,
       "acted_rate": 0.5,
       "abstain_rate": 0.0,
-      "mean_time_to_recommendation_s": 9.33
+      "mean_time_to_recommendation_s": 9.2
     },
     "baseline": {
       "prevented_rate": 0.917,
@@ -74,7 +74,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 11.77,
+      "causal_time_s": 11.21,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -135,7 +135,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 7.16,
+      "causal_time_s": 6.95,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -209,7 +209,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 12.98,
+      "causal_time_s": 13.24,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -282,7 +282,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 11.56,
+      "causal_time_s": 12.37,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -355,7 +355,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 11.83,
+      "causal_time_s": 11.55,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -416,7 +416,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 7.25,
+      "causal_time_s": 6.89,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -478,7 +478,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 7.82,
+      "causal_time_s": 6.96,
       "ml_failing": 40,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -552,7 +552,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 12.01,
+      "causal_time_s": 10.96,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -613,7 +613,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 5.92,
+      "causal_time_s": 5.6,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -675,7 +675,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 7.39,
+      "causal_time_s": 7.03,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -749,7 +749,7 @@
         }
       ],
       "causal_abstained": false,
-      "causal_time_s": 10.74,
+      "causal_time_s": 10.89,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -810,7 +810,7 @@
       "causal_levers": [],
       "causal_changes": [],
       "causal_abstained": false,
-      "causal_time_s": 5.57,
+      "causal_time_s": 6.7,
       "ml_failing": 0,
       "ml_levers": [
         "spindle_speed_rpm"
@@ -860,7 +860,7 @@
     }
   ],
   "runtime_s": {
-    "graph": 3.8,
-    "total": 408.5
+    "graph": 3.0,
+    "total": 403.7
   }
 }

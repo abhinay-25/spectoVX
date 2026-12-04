@@ -53,7 +53,7 @@
       "truly_related": 8,
       "systems_with_a_flag": 6
     },
-    "mean_seconds_per_system": 24.6,
+    "mean_seconds_per_system": 24.0,
     "engine_errors": 0
   },
   "systems": [
@@ -74,7 +74,7 @@
       "ml_reduction": 0.328,
       "causal_loop_failing": 58,
       "ml_loop_failing": 38,
-      "seconds": 9.2,
+      "seconds": 10.1,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -97,7 +97,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 10.1,
+      "seconds": 10.4,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -123,7 +123,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 0,
       "ml_loop_failing": 43,
-      "seconds": 32.4,
+      "seconds": 29.0,
       "unexplained_flags": 1,
       "unexplained_truly_related": 1
     },
@@ -148,7 +148,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 10,
       "ml_loop_failing": 58,
-      "seconds": 38.8,
+      "seconds": 35.3,
       "unexplained_flags": 1,
       "unexplained_truly_related": 1
     },
@@ -169,7 +169,7 @@
       "ml_reduction": -0.074,
       "causal_loop_failing": 54,
       "ml_loop_failing": 58,
-      "seconds": 17.2,
+      "seconds": 16.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -190,7 +190,7 @@
       "ml_reduction": 0.017,
       "causal_loop_failing": 58,
       "ml_loop_failing": 57,
-      "seconds": 11.6,
+      "seconds": 10.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -216,7 +216,7 @@
       "ml_reduction": -0.208,
       "causal_loop_failing": 4,
       "ml_loop_failing": 34,
-      "seconds": 10.5,
+      "seconds": 11.2,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -241,7 +241,7 @@
       "ml_reduction": 1.0,
       "causal_loop_failing": 0,
       "ml_loop_failing": 0,
-      "seconds": 21.0,
+      "seconds": 22.9,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -289,7 +289,7 @@
       "ml_reduction": 0.281,
       "causal_loop_failing": 43,
       "ml_loop_failing": 15,
-      "seconds": 38.1,
+      "seconds": 37.7,
       "unexplained_flags": 1,
       "unexplained_truly_related": 1
     },
@@ -312,7 +312,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 28.3,
+      "seconds": 27.6,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -333,7 +333,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 17.7,
+      "seconds": 16.7,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -354,7 +354,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 27.4,
+      "seconds": 26.2,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -377,7 +377,7 @@
       "ml_reduction": 0.68,
       "causal_loop_failing": 50,
       "ml_loop_failing": 16,
-      "seconds": 17.3,
+      "seconds": 17.2,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -402,7 +402,7 @@
       "ml_reduction": 0.694,
       "causal_loop_failing": 15,
       "ml_loop_failing": 15,
-      "seconds": 18.8,
+      "seconds": 19.8,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -425,7 +425,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 28.2,
+      "seconds": 27.9,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -451,7 +451,7 @@
       "ml_reduction": 0.672,
       "causal_loop_failing": 0,
       "ml_loop_failing": 18,
-      "seconds": 14.0,
+      "seconds": 14.1,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -476,7 +476,7 @@
       "ml_reduction": 0.296,
       "causal_loop_failing": 0,
       "ml_loop_failing": 38,
-      "seconds": 29.6,
+      "seconds": 28.7,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -497,7 +497,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 13.6,
+      "seconds": 13.3,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -520,7 +520,7 @@
       "ml_reduction": 0.121,
       "causal_loop_failing": 51,
       "ml_loop_failing": 51,
-      "seconds": 18.8,
+      "seconds": 16.8,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -541,7 +541,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 10.2,
+      "seconds": 8.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -591,7 +591,7 @@
       "ml_reduction": 0.279,
       "causal_loop_failing": 15,
       "ml_loop_failing": 31,
-      "seconds": 60.2,
+      "seconds": 60.1,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -612,7 +612,7 @@
       "ml_reduction": 0.023,
       "causal_loop_failing": 44,
       "ml_loop_failing": 43,
-      "seconds": 25.4,
+      "seconds": 23.6,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -635,7 +635,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 54,
       "ml_loop_failing": 58,
-      "seconds": 16.4,
+      "seconds": 15.7,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -660,7 +660,7 @@
       "ml_reduction": 0.103,
       "causal_loop_failing": 36,
       "ml_loop_failing": 40,
-      "seconds": 30.4,
+      "seconds": 29.2,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -685,7 +685,7 @@
       "ml_reduction": 1.0,
       "causal_loop_failing": 0,
       "ml_loop_failing": 0,
-      "seconds": 57.2,
+      "seconds": 54.3,
       "unexplained_flags": 2,
       "unexplained_truly_related": 2
     },
@@ -710,7 +710,7 @@
       "ml_reduction": -0.036,
       "causal_loop_failing": 2,
       "ml_loop_failing": 58,
-      "seconds": 27.2,
+      "seconds": 26.9,
       "unexplained_flags": 2,
       "unexplained_truly_related": 2
     },
@@ -733,7 +733,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 52,
       "ml_loop_failing": 51,
-      "seconds": 27.5,
+      "seconds": 27.3,
       "unexplained_flags": 1,
       "unexplained_truly_related": 1
     },
@@ -756,7 +756,7 @@
       "ml_reduction": 0.052,
       "causal_loop_failing": 55,
       "ml_loop_failing": 55,
-      "seconds": 15.5,
+      "seconds": 14.7,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -777,7 +777,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 11.3,
+      "seconds": 11.0,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -798,7 +798,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 29.4,
+      "seconds": 28.7,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -821,7 +821,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 56,
       "ml_loop_failing": 58,
-      "seconds": 15.1,
+      "seconds": 14.8,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -844,7 +844,7 @@
       "ml_reduction": 0.172,
       "causal_loop_failing": 48,
       "ml_loop_failing": 57,
-      "seconds": 34.0,
+      "seconds": 31.0,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -867,7 +867,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 53,
       "ml_loop_failing": 58,
-      "seconds": 18.9,
+      "seconds": 19.3,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -890,7 +890,7 @@
       "ml_reduction": 0.674,
       "causal_loop_failing": 43,
       "ml_loop_failing": 42,
-      "seconds": 13.8,
+      "seconds": 13.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -913,7 +913,7 @@
       "ml_reduction": 0.034,
       "causal_loop_failing": 56,
       "ml_loop_failing": 58,
-      "seconds": 14.6,
+      "seconds": 13.9,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -934,7 +934,7 @@
       "ml_reduction": 0.0,
       "causal_loop_failing": 58,
       "ml_loop_failing": 58,
-      "seconds": 22.4,
+      "seconds": 23.4,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -957,7 +957,7 @@
       "ml_reduction": -0.594,
       "causal_loop_failing": 28,
       "ml_loop_failing": 30,
-      "seconds": 35.2,
+      "seconds": 36.5,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     },
@@ -982,7 +982,7 @@
       "ml_reduction": 1.0,
       "causal_loop_failing": 1,
       "ml_loop_failing": 0,
-      "seconds": 39.2,
+      "seconds": 40.2,
       "unexplained_flags": 0,
       "unexplained_truly_related": 0
     }
