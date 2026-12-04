@@ -39,3 +39,16 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build both images exactly as docker compose does
+        run: docker compose build
+      - name: Start the API and check it answers
+        run: |
+          docker compose up -d api
+          for i in $(seq 1 60); do curl -fs localhost:8000/api/v1/systems && break; sleep 2; done
+          curl -fs localhost:8000/api/v1/systems | grep -q cloud_checkout
+          docker compose down
