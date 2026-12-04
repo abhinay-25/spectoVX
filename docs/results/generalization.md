@@ -12,10 +12,10 @@ Discovery vs exact truth: precision 0.92, recall 0.79, ancestral precision 0.94
 
 Closed loop (act, observe 4 minutes, learn, act again; scoreboard rules):
 
-| Incidents | Causal: prevented | ML: prevented | Causal: mean minutes avoided | ML: mean minutes avoided |
-|---|---|---|---|---|
-| Fixable by one lever (n = 17) | 47% | 24% | 69% | 44% |
-| All (n = 40) | 20% | 10% | 32% | 22% |
+| Incidents | Causal: prevented | ML: prevented | Granger: prevented | Causal: mean minutes avoided | ML: mean minutes avoided | Granger: mean minutes avoided |
+|---|---|---|---|---|---|---|
+| Fixable by one lever (n = 17) | 47% | 24% | 65% | 69% | 44% | 86% |
+| All (n = 40) | 20% | 10% | 28% | 32% | 22% | 41% |
 
 Incidents no single lever can fix (n = 23): the engine abstained on 11; mean failing minutes avoided: causal 4%, ML 2%.
 
@@ -23,4 +23,4 @@ Unexplained links flagged: 8 in 6 systems; 8 of them are related in the true wir
 
 Engine errors (crashes): 0.
 
-Mean time per system (generate, discover, fit, recommend, verify): 24.0 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`
+Mean time per system (generate, discover, fit, recommend, verify): 28.8 s. Command: `uv run python -m causaltwin.evaluate.generalization --n 40 --seed 2000`

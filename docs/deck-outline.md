@@ -27,7 +27,10 @@ Key technologies: Tigramite PCMCI+, scikit-learn, LightGBM + SHAP baseline, Fast
 6. Recommender: cheapest change to a controllable variable that brings risk under target; robust to model error;
    refutation checks (placebo, half the data); abstains when evidence is weak.
 7. Closed loop: verify the outcome, adjust trust in each link and the size of the next move.
-8. Baseline for comparison: LightGBM + SHAP and its naive fix.
+8. Correlation vs intervention: past lever changes and every verified fix are experiments; links they confirm get a ✓.
+9. A changing system: a targeted check notices links that appeared lately and redraws the graph with what changed.
+10. Downstream effects: every node's forecast under the change, or "no change" where the lever cannot reach.
+11. Baselines for comparison: LightGBM + SHAP and its naive fix; Granger root cause.
 No LLM, 0 tokens, CPU only.
 
 ## 5. Impact and demo summary
@@ -35,7 +38,13 @@ No LLM, 0 tokens, CPU only.
 - Scoreboards, judged by the simulator's hidden truth, both protocols, ML's wins shown as plainly as ours.
 - 40 systems nobody designed: closed loop prevents 47% of fixable incidents vs 24% for ML; 0 crashes;
   94% of found links are real effects.
-- Works on any system: YAML spec, factory cell on the same code, bring-your-own CSV, invent-a-system answer key.
+- Harder data from a second, independent generator (heavy tails, interactions, feedback, regime change, scales,
+  missing data, 30 s and hourly steps): 3 seed blocks with 95% intervals (docs/results/generalization_hard.md).
+- Honest about trade-offs: Granger moves levers by their full step and prevents more on random systems, at a
+  higher cost; the engine looks for the smallest change (cost columns in every table).
+- The example sentence from the problem statement, written by the engine from its own numbers.
+- Works on any system: YAML spec, factory cell on the same code, bring-your-own CSV plus event log,
+  invent-a-system answer key, change-how-it-works mode.
 - Watch for: the orange pulse travelling the real causal path, and the risk falling when it arrives.
 
 ## 6. AI checklist

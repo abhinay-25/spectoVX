@@ -120,18 +120,24 @@ All runs on the same code (commit `8a4f3c9`). Better value in bold. Outcomes mea
 <!-- GENERALIZATION -->
 40 systems invented at random (seeds 2000+, never used during development), no tiers and no knowledge links. Engine crashes: **0**.
 
-| Measure | Causal engine vs ML baseline |
+| Measure | Causal engine vs ML baseline (Granger root cause) |
 |---|---|
 | Discovery vs exact truth (precision / recall / ancestral precision) | 0.92 / 0.79 / 0.94 (ML has no graph) |
 | One shot, fixable incidents (n = 17): picked an effective lever | 82% vs 82% |
 | One shot, fixable: avoided at least half the failing minutes | **71%** vs 47% |
 | One shot, fixable: mean failing minutes avoided | **64%** vs 42% |
-| Closed loop (2 attempts), fixable: prevented | **47%** vs 24% |
-| Closed loop (2 attempts), fixable: mean failing minutes avoided | **69%** vs 44% |
-| Closed loop (2 attempts), all incidents: prevented | **20%** vs 10% |
-| Closed loop (2 attempts), all incidents: mean failing minutes avoided | **32%** vs 22% |
+| Closed loop (2 attempts), fixable: prevented | 47% vs 24% (Granger **65%**) |
+| Closed loop (2 attempts), fixable: mean failing minutes avoided | 69% vs 44% (Granger **86%**) |
+| Closed loop (2 attempts), fixable: mean cost of the changes | **0.71** vs 0.94 (Granger 1.05) |
+| Closed loop (2 attempts), fixable: cost per incident prevented | **1.52** vs 3.98 (Granger 1.62) |
+| Closed loop (2 attempts), all incidents: prevented | 20% vs 10% (Granger **28%**) |
+| Closed loop (2 attempts), all incidents: mean failing minutes avoided | 32% vs 22% (Granger **41%**) |
+| Closed loop (2 attempts), all incidents: mean cost of the changes | **0.48** vs 0.91 (Granger 0.88) |
+| Closed loop (2 attempts), all incidents: cost per incident prevented | **2.40** vs 9.13 (Granger 3.20) |
 | Unexplained links flagged (hidden cause or missed link) | 8 in 6 systems; 8 genuinely related in the true wiring |
 | Not fixable by one lever (n = 23): engine abstained | 11 |
+
+Granger root cause moves its lever by the full allowed step every time; the engine looks for the smallest change that brings the forecast risk under target. Read prevention together with cost. Costs are in the spec's units: cost per unit of each lever's range.
 
 <!-- /GENERALIZATION -->
 

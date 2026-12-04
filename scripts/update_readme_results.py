@@ -33,6 +33,16 @@ def num_vs(c, b) -> str:
     return f"**{c:.2f}** vs {b:.2f}" if c < b else f"{c:.2f} vs **{b:.2f}**"
 
 
+def trio(c, m, g, fmt, lower_is_better: bool) -> str:
+    """'c vs m (Granger g)' with the best of the three in bold (none on a tie for first)."""
+    vals = {"c": c, "m": m, "g": g}
+    have = {k: v for k, v in vals.items() if v is not None}
+    best = (min if lower_is_better else max)(have.values())
+    winners = [k for k, v in have.items() if round(v, 2) == round(best, 2)]
+    b = lambda k: f"**{fmt(vals[k])}**" if len(winners) == 1 and winners[0] == k else fmt(vals[k])
+    return f"{b('c')} vs {b('m')}" + (f" (Granger {b('g')})" if g is not None else "")
+
+
 def scoreboard_table() -> str:
     rows, commits = [], set()
     for d in sorted(RES.glob("*/seed*/scoreboard.json")):
@@ -98,7 +108,7 @@ def generalization_block() -> str:
     d, fx, ux = s["discovery"], s["fixable"], s["unfixable_by_one_lever"]
     out = (f"{s['n_systems']} systems invented at random (seeds {r['params']['seed']}+, never used during development), "
            f"no tiers and no knowledge links. Engine crashes: **{s.get('engine_errors', 0)}**.\n\n"
-           f"| Measure | Causal engine vs ML baseline |\n|---|---|\n"
+           f"| Measure | Causal engine vs ML baseline (Granger root cause) |\n|---|---|\n"
            f"| Discovery vs exact truth (precision / recall / ancestral precision) | "
            f"{d['precision']:.2f} / {d['recall']:.2f} / {d['ancestral_precision']:.2f} (ML has no graph) |\n"
            f"| One shot, fixable incidents (n = {fx['n']}): picked an effective lever | {vs(fx['causal_right_lever'], fx['ml_right_lever'])} |\n"
@@ -108,19 +118,23 @@ def generalization_block() -> str:
     if cl and cl["fixable"]["causal"]:
         for name, k in (("fixable", "fixable"), ("all incidents", "all")):
             c, m = cl[k]["causal"], cl[k]["ml"]
-            g = cl[k].get("granger")
-            gtxt = lambda key, f=pct, g=g: f" (Granger {f(g[key])})" if g and key in g else ""
-            out += (f"| Closed loop (2 attempts), {name}: prevented | {vs(c['prevented'], m['prevented'])}{gtxt('prevented')} |\n"
-                    f"| Closed loop (2 attempts), {name}: mean failing minutes avoided | "
-                    f"{vs(c['mean_reduction'], m['mean_reduction'])}{gtxt('mean_reduction')} |\n")
-            if "mean_cost" in c and "mean_cost" in m:
-                out += (f"| Closed loop (2 attempts), {name}: mean cost of the changes | "
-                        f"{num_vs(c['mean_cost'], m['mean_cost'])}{gtxt('mean_cost', lambda x: f'{x:.2f}')} |\n")
+            g = cl[k].get("granger") or {}
+            for label, key, fmt, low in (("prevented", "prevented", pct, False),
+                                         ("mean failing minutes avoided", "mean_reduction", pct, False),
+                                         ("mean cost of the changes", "mean_cost", "{:.2f}".format, True),
+                                         ("cost per incident prevented", "cost_per_prevented", "{:.2f}".format, True)):
+                if key not in c or key not in m:
+                    continue
+                out += f"| Closed loop (2 attempts), {name}: {label} | {trio(c[key], m[key], g.get(key), fmt, low)} |\n"
     ul = s.get("unexplained_links")
     if ul:
         out += (f"| Unexplained links flagged (hidden cause or missed link) | {ul['flags']} in {ul['systems_with_a_flag']} "
                 f"systems; {ul['truly_related']} genuinely related in the true wiring |\n")
-    return out + f"| Not fixable by one lever (n = {ux['n']}): engine abstained | {ux['causal_abstained']} |\n"
+    return (out + f"| Not fixable by one lever (n = {ux['n']}): engine abstained | {ux['causal_abstained']} |\n"
+            + ("\nGranger root cause moves its lever by the full allowed step every time; the engine looks for the "
+               "smallest change that brings the forecast risk under target. Read prevention together with cost. "
+               "Costs are in the spec's units: cost per unit of each lever's range.\n"
+               if cl and cl["all"].get("granger") else ""))
 
 
 def benchmark_block() -> str:
