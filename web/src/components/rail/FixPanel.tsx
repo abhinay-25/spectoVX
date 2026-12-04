@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../../api/client'
 import { applyFix } from '../../state/actions'
 import type { InterventionOption } from '../../api/models'
-import { pct } from '../../lib/format'
+import { fmt, pct } from '../../lib/format'
 import { useApp } from '../../state/store'
 
 function labelOf(id: string) {
@@ -12,7 +12,7 @@ function labelOf(id: string) {
 }
 
 function changesText(o: InterventionOption) {
-  return Object.entries(o.changes).map(([k, c]) => `${labelOf(k)} ${c.from} to ${c.to}`).join(', ')
+  return Object.entries(o.changes).map(([k, c]) => `${labelOf(k)} ${fmt(c.from)} to ${fmt(c.to)}`).join(', ')
 }
 
 function Sure({ o }: { o: InterventionOption }) {

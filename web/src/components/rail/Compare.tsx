@@ -1,5 +1,5 @@
 import { useApp } from '../../state/store'
-import { pct } from '../../lib/format'
+import { fmt, pct } from '../../lib/format'
 
 /** Side by side: what a predictive model blames vs what the causal graph says actually causes failure. */
 export function Compare() {
@@ -27,7 +27,7 @@ export function Compare() {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-ink-2">Its fix: {label(mlLever)} {mlChange.from} to {mlChange.to}.</p>
+          <p className="mt-2 text-sm text-ink-2">Its fix: {label(mlLever)} {fmt(mlChange.from)} to {fmt(mlChange.to)}.</p>
         </div>
         <div>
           <h2 className="text-sm text-ink-2">What actually causes it</h2>

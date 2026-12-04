@@ -3,7 +3,7 @@
 # skipped (each output folder records the commit that made it), so a restarted machine picks up where it stopped.
 set -u
 cd "$(dirname "$0")/../backend"
-HEAD=$(git rev-parse --short HEAD)
+HEAD=$(git log -1 --format=%h -- src/causaltwin/engine src/causaltwin/sim src/causaltwin/evaluate ../specs)   # last commit that changed the engine, simulators or specs
 OUT=../docs/results
 done_by_head() { [ -f "$1/COMMIT" ] && [ "$(cat "$1/COMMIT")" = "$HEAD" ]; }
 
