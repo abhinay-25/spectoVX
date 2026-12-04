@@ -53,7 +53,7 @@ function Legend({ kinds }: { kinds: Set<string> }) {
 }
 
 function Sheet() {
-  const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying, job, systemId } = useApp()
+  const { graph, ticks, risk, selectedNode, select, pending, playing, playStart, rec, baseline, setPlaying, job, systemId, effects } = useApp()
   const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
   const [showCorr, setShowCorr] = useState(true)
   const [showWeak, setShowWeak] = useState(false)
@@ -133,6 +133,8 @@ function Sheet() {
   const topCorr = useMemo(() => graph?.edges.filter((e) => e.kind === 'correlation_only')
     .sort((a, b) => Math.abs(b.strength) - Math.abs(a.strength))[0]?.id, [graph])
 
+  const shifts = useMemo(() => new Map((effects?.items ?? []).map((d) => [d.var, d])), [effects])
+
   const nodes: RFNode[] = useMemo(() => {
     if (!graph || !layout) return []
     return graph.nodes.filter((n) => layout.visible.has(n.id)).map((n) => {
@@ -143,16 +145,18 @@ function Sheet() {
         emphasis: acting.has(n.id) || schedule.lever === n.id ? 'act'
           : focus?.nodes.has(n.id) && n.id !== 'failure' ? 'path' : null,
         riskLevel: n.role === 'failure' ? risk?.risk ?? 0 : undefined,
+        shift: playing ? undefined : shifts.get(n.id),
       }
       return {
         id: n.id, position: layout.pos.get(n.id) ?? { x: 0, y: 0 }, data,
         type: n.role === 'event' ? 'event' : n.role === 'failure' ? 'failure' : 'bubble',
-        ariaLabel: `${n.label}${value !== undefined && n.role !== 'event' ? `: ${value}` : ''}`,
+        ariaLabel: `${n.label}${value !== undefined && n.role !== 'event' ? `: ${value}` : ''}${data.shift
+          ? data.shift.moved ? `, forecast ${data.shift.after} with the change` : ', not affected by the change' : ''}`,
         draggable: false,
         measured: measured[n.id],
       }
     })
-  }, [graph, layout, latest, recentEvents, focus, acting, risk, schedule.lever, measured])
+  }, [graph, layout, latest, recentEvents, focus, acting, risk, schedule.lever, measured, shifts, playing])
 
   const edges: RFEdge[] = useMemo(() => {
     if (!graph || !layout) return []

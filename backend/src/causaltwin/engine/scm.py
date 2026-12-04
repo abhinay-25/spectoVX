@@ -82,6 +82,7 @@ class StructuralModel:
         raw = prep.raw
         self.observed_min = {c: float(raw[c].min()) for c in raw.columns}
         self.observed_max = {c: float(raw[c].max()) for c in raw.columns}
+        self.observed_std = {c: float(raw[c].std()) or 1.0 for c in raw.columns}
         self.period = self._period()
 
     # ---- design ---------------------------------------------------------------------------------

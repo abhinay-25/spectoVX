@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../../api/client'
 import type { WhatIfResult } from '../../api/models'
-import { fmt, pct, stepsAsTime } from '../../lib/format'
+import { fmt, lc, pct, stepsAsTime } from '../../lib/format'
 import { useApp } from '../../state/store'
 
 function useDebounced<T>(value: T, ms: number) {
@@ -33,9 +33,37 @@ function BandChart({ w, variable, label, unit, threshold, timeStep }: { w: WhatI
   )
 }
 
+/** What else the change moves, and what it leaves alone: downstream effects versus mere correlates. */
+export function Downstream({ w, labels }: { w: WhatIfResult; labels: Map<string, { label: string; unit: string }> }) {
+  const moved = (w.downstream ?? []).filter((d) => d.moved).slice(0, 4)
+  const still = (w.downstream ?? []).filter((d) => !d.moved)
+  const name = (v: string) => labels.get(v)?.label ?? v
+  if (!moved.length && !still.length) return null
+  return (
+    <div className="mt-2 text-sm">
+      {moved.length > 0 && (
+        <p>
+          <span className="text-ink-2">Further down the chain: </span>
+          {moved.map((d, i) => (
+            <span key={d.var} className="num">
+              {i > 0 && '; '}{lc(name(d.var))} {fmt(d.before)} to {fmt(d.after)}
+              {labels.get(d.var)?.unit && labels.get(d.var)!.unit !== 'ratio' ? ` ${labels.get(d.var)!.unit}` : ''}
+            </span>
+          ))}.
+        </p>
+      )}
+      {still.length > 0 && (
+        <p className="text-ink-2">
+          Not affected, because nothing links them to this lever: {still.map((d) => lc(name(d.var))).join(', ')}.
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** Drag a lever, see the forecast. Moving a slider marks that lever orange on the graph. */
 export function WhatIf() {
-  const { systemId, sessionId, ticks, pending, setPending } = useApp()
+  const { systemId, sessionId, ticks, pending, setPending, setEffects } = useApp()
   const spec = useQuery({ queryKey: ['spec', systemId], queryFn: () => api.spec(systemId) })
   const levers = useMemo(() => spec.data?.variables.filter((v) => v.role === 'controllable') ?? [], [spec.data])
   const latest = ticks[ticks.length - 1]
@@ -46,6 +74,11 @@ export function WhatIf() {
     queryFn: () => api.whatIf(sessionId!, debounced),
     enabled: !!sessionId && active,
   })
+  useEffect(() => {
+    if (active && wi.data) setEffects({ source: 'whatif', items: wi.data.downstream ?? [] })
+    else if (!active && useApp.getState().effects?.source === 'whatif') setEffects(null)
+  }, [active, wi.data, setEffects])
+  const labels = useMemo(() => new Map((spec.data?.variables ?? []).map((v) => [v.id, { label: v.label, unit: v.unit }])), [spec.data])
   const cond = spec.data?.failure.any_of[0]
   const condVar = spec.data?.variables.find((v) => v.id === cond?.var)
   return (
@@ -90,6 +123,7 @@ export function WhatIf() {
             <>
               <p className="num text-sm">Risk {pct(wi.data.risk_before)} <span className="text-ink-2">to</span> {pct(wi.data.risk_after)}</p>
               {cond && <BandChart w={wi.data} variable={cond.var} label={condVar?.label ?? cond.var} unit={condVar?.unit ?? ''} threshold={cond.value} timeStep={spec.data?.time_step} />}
+              <Downstream w={wi.data} labels={labels} />
               {wi.data.extrapolation.length > 0 && (
                 <p className="text-sm text-risk">Outside the data: {wi.data.extrapolation.map((e) => `${e.var} ${e.value} (seen ${e.observed_min}–${e.observed_max})`).join(', ')}.</p>
               )}

@@ -23,6 +23,8 @@ export type TruthScore = Sch['TruthScore']
 export type PlaygroundCreated = Sch['PlaygroundCreated']
 export type UploadResult = Sch['UploadResult']
 export type FaultOption = Sch['FaultOption']
+export type DownstreamEffect = Sch['DownstreamEffect']
+export type LeverEffect = Sch['LeverEffect']
 
 export type StreamEvent =
   | { event: 'tick'; data: TickEvent }

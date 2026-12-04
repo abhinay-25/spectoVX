@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { BaselineResult, CausalGraph, Recommendation, RiskEvent, TickEvent, VerifyResult } from '../api/models'
+import type { BaselineResult, CausalGraph, DownstreamEffect, Recommendation, RiskEvent, TickEvent, VerifyResult } from '../api/models'
 
 const MAX_TICKS = 360
 /** Scenario id used while the session runs on an invented system (the server created the session already). */
@@ -19,6 +19,7 @@ interface AppState {
   selectedNode: string | null
   selectedEdge: string | null
   pending: Record<string, number>          // what-if slider values not yet applied
+  effects: { source: 'whatif' | 'fix'; items: DownstreamEffect[] } | null   // forecast change per node, shown on the graph
   rec: Recommendation | null
   baseline: BaselineResult | null
   verify: { causal?: VerifyResult; baseline?: VerifyResult }
@@ -45,6 +46,7 @@ interface AppState {
   setRisk: (r: RiskEvent) => void
   select: (node: string | null, edge?: string | null) => void
   setPending: (v: string, x: number | null) => void
+  setEffects: (e: AppState['effects']) => void
   resetLive: () => void
   enterPlayground: (systemId: string, sessionId: string, seed: number, nVariables: number) => void
   leavePlayground: (systemId: string, scenarioId: string) => void
@@ -63,6 +65,7 @@ export const useApp = create<AppState>((set) => ({
   selectedNode: null,
   selectedEdge: null,
   pending: {},
+  effects: null,
   rec: null,
   baseline: null,
   verify: {},
@@ -93,25 +96,26 @@ export const useApp = create<AppState>((set) => ({
   addTick: (t) => set((s) => (s.live ? { ticks: [...s.ticks.slice(-MAX_TICKS + 1), t] } : s)),
   setRisk: (r) => set((s) => (s.heldRisk !== null ? s : { risk: r })),
   select: (node, edge = null) => set({ selectedNode: node, selectedEdge: edge }),
+  setEffects: (e) => set({ effects: e }),
   setPending: (v, x) => set((s) => {
     const next = { ...s.pending }
     if (x === null) delete next[v]
     else next[v] = x
     return { pending: next }
   }),
-  resetLive: () => set({ ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null }),
+  resetLive: () => set({ ticks: [], risk: null, pending: {}, effects: null, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null }),
   enterPlayground: (systemId, sessionId, seed, nVariables) => set({
     systemId, scenarioId: PLAYGROUND_SCENARIO, sessionId, graph: null, job: null, playground: { seed, nVariables }, uploaded: null,
-    ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
+    ticks: [], risk: null, pending: {}, effects: null, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
     selectedNode: null, selectedEdge: null, view: 'room',
   }),
   enterUpload: (systemId, sessionId, info) => set({
     systemId, scenarioId: UPLOAD_SCENARIO, sessionId, graph: null, job: null, playground: null, uploaded: info,
-    ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
+    ticks: [], risk: null, pending: {}, effects: null, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
     selectedNode: null, selectedEdge: null, view: 'room',
   }),
   leavePlayground: (systemId, scenarioId) => set({
     systemId, scenarioId, playground: null, uploaded: null, graph: null, job: null,
-    ticks: [], risk: null, pending: {}, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
+    ticks: [], risk: null, pending: {}, effects: null, rec: null, baseline: null, verify: {}, playing: null, heldRisk: null,
   }),
 }))

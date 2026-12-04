@@ -59,7 +59,9 @@ interface CausalGraph { system_id: string; rev: number; created_at: string;
 interface Band { t: number[]; p10: number[]; p50: number[]; p90: number[] }
 interface WhatIfResult { interventions: Record<string, number>; horizon_steps: number;
   forecasts: Record<string, Band>; risk_before: number; risk_after: number;
-  extrapolation: { var: string; value: number; observed_min: number; observed_max: number }[]; }
+  extrapolation: { var: string; value: number; observed_min: number; observed_max: number }[];
+  downstream: { var: string; before: number; after: number; change_sd: number; moved: boolean }[];
+  /* every other variable, most affected first; unreachable ones come out exactly unchanged */ }
 interface InterventionOption { id: string; changes: Record<string, { from: number; to: number }>;
   cost: number; risk_before: number; risk_after: number; confidence: number;
   extrapolation: boolean; path_edge_ids: string[]; explanation: string;

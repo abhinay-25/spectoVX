@@ -92,3 +92,33 @@ def test_with_data_reuses_equations_on_newer_data():
     assert np.allclose(newer.prep.means, prep.means)
     r = newer.simulate(5, {"k": 1.0}, 20, seed=1)
     assert r.raw["y"].shape == (20, 5)
+
+
+def test_downstream_moves_descendants_only_even_when_correlated():
+    """z is strongly correlated with the knob (operators set k from z), but setting k cannot move z."""
+    spec = load_spec(yaml.safe_dump({
+        "id": "toy2", "name": "Toy2",
+        "variables": [
+            {"id": "z", "label": "Load", "role": "measured"},
+            {"id": "k", "label": "Knob", "role": "controllable", "bounds": [-6, 6], "cost_per_unit": 1.0},
+            {"id": "y", "label": "Out", "role": "measured"},
+        ],
+        "failure": {"label": "High", "any_of": [{"var": "y", "op": ">", "value": 4.0}]},
+        "rules": {"max_lag": 2},
+    }))
+    rng = np.random.default_rng(1)
+    n = 4000
+    z, k, y = np.zeros(n), np.zeros(n), np.zeros(n)
+    for t in range(1, n):
+        z[t] = 0.9 * z[t - 1] + rng.normal(0, 0.5)
+        k[t] = k[t - 1] if rng.random() > 0.1 else float(np.clip(z[t - 1] + rng.normal(0, 0.5), -6, 6))
+        y[t] = 1.2 * k[t - 1] + rng.normal(0, 0.5)
+    df = pd.DataFrame({"z": z, "k": k, "y": y})
+    assert np.corrcoef(z, k)[0, 1] > 0.5
+    prep = prepare(spec, df)
+    model = StructuralModel(spec, prep, discover(spec, prep=prep)).fit()
+    w = what_if(model, {"k": 3.0}, horizon=8, n_samples=200, seed=0)
+    by = {d["var"]: d for d in w.downstream}
+    assert "k" not in by
+    assert by["y"]["moved"] and by["y"]["after"] > by["y"]["before"]
+    assert not by["z"]["moved"] and abs(by["z"]["change_sd"]) < 0.05

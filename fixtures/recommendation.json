@@ -1,10 +1,10 @@
 {
   "_fixture": true,
-  "id": "rec-1bd678af",
+  "id": "rec-9433d83e",
   "target_risk": 0.2,
   "options": [
     {
-      "id": "opt-5de9dc",
+      "id": "opt-e90bec",
       "changes": {
         "payment_replicas": {
           "from": 5.0,
@@ -55,6 +55,44 @@
       "reason": "changing it within its allowed step lowers risk by < 5%"
     }
   ],
+  "levers": [
+    {
+      "var": "web_replicas",
+      "from": 23.0,
+      "to": 13.0,
+      "risk_after": 1.0,
+      "effect": 0.0,
+      "verdict": "negligible",
+      "reason": "changing it within its allowed step lowers risk by < 5%"
+    },
+    {
+      "var": "payment_replicas",
+      "from": 5.0,
+      "to": 10.0,
+      "risk_after": 0.0,
+      "effect": 1.0,
+      "verdict": "recommended",
+      "reason": null
+    },
+    {
+      "var": "db_pool_size",
+      "from": 60.0,
+      "to": 10.0,
+      "risk_after": 1.0,
+      "effect": 0.0,
+      "verdict": "negligible",
+      "reason": "changing it within its allowed step lowers risk by < 5%"
+    },
+    {
+      "var": "cache_ttl_s",
+      "from": 300.0,
+      "to": 900.0,
+      "risk_after": 1.0,
+      "effect": 0.0,
+      "verdict": "negligible",
+      "reason": "changing it within its allowed step lowers risk by < 5%"
+    }
+  ],
   "escalated": [],
-  "time_taken_s": 5.72
+  "time_taken_s": 5.96
 }

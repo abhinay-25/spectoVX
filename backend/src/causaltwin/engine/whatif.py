@@ -19,6 +19,30 @@ class WhatIf:
     risk_after: float
     extrapolation: list[dict]
     clamped: list[str]
+    downstream: list[dict]
+
+
+# a node whose forecast moves less than this share of its usual spread counts as unaffected
+MOVED_SD = 0.1
+
+
+def downstream(model: StructuralModel, before, after, variables: list[str], settle: int,
+               interventions: dict[str, float]) -> list[dict]:
+    """How each variable's median forecast over the horizon changes, largest first.
+
+    With common random numbers, a variable the intervention cannot reach comes out exactly unchanged:
+    that is what tells a downstream effect from a mere correlation."""
+    out = []
+    for v in variables:
+        if v in interventions:
+            continue
+        b = float(np.median(before.raw[v][:, settle:].mean(axis=1)))
+        a = float(np.median(after.raw[v][:, settle:].mean(axis=1)))
+        sd = model.observed_std.get(v, 1.0)
+        z = (a - b) / sd
+        out.append({"var": v, "before": round(b, 3), "after": round(a, 3), "change_sd": round(z, 3),
+                    "moved": abs(z) >= MOVED_SD})
+    return sorted(out, key=lambda d: -abs(d["change_sd"]))
 
 
 def band(values: np.ndarray) -> dict[str, list]:
@@ -53,9 +77,14 @@ def what_if(model: StructuralModel, interventions: dict[str, float], horizon: in
     before = model.simulate(horizon, {}, n_samples, seed)
     after = model.simulate(horizon, interventions, n_samples, seed)
     variables = variables or [v.id for v in model.spec.variables if v.role != "exogenous"]
+    for r in (before, after):   # a signal never seen below zero (latency, a rate) is not forecast below zero
+        for v in variables:
+            if model.observed_min.get(v, -1.0) >= 0:
+                r.raw[v] = np.maximum(r.raw[v], 0.0)
     return WhatIf(
         interventions=dict(interventions), horizon_steps=horizon,
-        forecasts={v: band(after.raw[v]) for v in variables},
         risk_before=round(risk(before, settle), 3), risk_after=round(risk(after, settle), 3),
+        forecasts={v: band(after.raw[v]) for v in variables},
         extrapolation=extrapolation_report(model, interventions), clamped=after.clamped,
+        downstream=downstream(model, before, after, variables, min(settle, horizon - 1), interventions),
     )

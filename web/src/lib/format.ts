@@ -24,3 +24,8 @@ export function stepsAsTime(steps: number, timeStep = '1min'): string {
   if (sec % 60 === 0) return `${sec / 60} min`
   return `${sec} s`
 }
+
+/** Lower-case a label for use mid-sentence, keeping acronyms: "DB pool size" -> "DB pool size", "Cache TTL" -> "cache TTL". */
+export function lc(label: string): string {
+  return label.split(' ').map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase())).join(' ')
+}

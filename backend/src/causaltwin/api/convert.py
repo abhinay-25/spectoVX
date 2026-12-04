@@ -32,6 +32,7 @@ def whatif(w: WhatIf) -> S.WhatIfResult:
         forecasts={k: S.Band(**v) for k, v in w.forecasts.items()},
         risk_before=w.risk_before, risk_after=w.risk_after,
         extrapolation=[S.Extrapolation(**x) for x in w.extrapolation],
+        downstream=[S.DownstreamEffect(**x) for x in w.downstream],
     )
 
 

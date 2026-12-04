@@ -569,6 +569,28 @@ export interface components {
             /** N Boot */
             n_boot?: number | null;
         };
+        /**
+         * DownstreamEffect
+         * @description How one variable's forecast moves under the intervention (mean over the horizon, median of samples).
+         */
+        DownstreamEffect: {
+            /** Var */
+            var: string;
+            /** Before */
+            before: number;
+            /** After */
+            after: number;
+            /**
+             * Change Sd
+             * @description Change in units of the variable's usual spread (standard deviation).
+             */
+            change_sd: number;
+            /**
+             * Moved
+             * @description True when the change is at least 0.1 standard deviations.
+             */
+            moved: boolean;
+        };
         /** Edge */
         Edge: {
             /** Id */
@@ -1176,6 +1198,11 @@ export interface components {
             risk_after: number;
             /** Extrapolation */
             extrapolation: components["schemas"]["Extrapolation"][];
+            /**
+             * Downstream
+             * @description Every other variable, most affected first.
+             */
+            downstream?: components["schemas"]["DownstreamEffect"][];
         };
     };
     responses: never;

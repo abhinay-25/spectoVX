@@ -10,6 +10,7 @@ export type BubbleData = {
   dim?: boolean
   emphasis?: 'path' | 'act' | 'risk' | null
   riskLevel?: number
+  shift?: { before: number; after: number; moved: boolean }   // forecast under the what-if or the fix
 }
 
 const R = 30
@@ -22,6 +23,14 @@ function Shell({ data, children, size = 66 }: { data: BubbleData; children: Reac
     <div className="relative" style={{ width: size, height: size, opacity: data.dim ? 0.28 : 1, transition: 'opacity 160ms' }}>
       <Handle type="target" position={Position.Left} style={hidden} />
       {children}
+      {data.shift && (
+        <div className={`num absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-[11px] leading-none whitespace-nowrap ${data.shift.moved ? 'text-act-ink' : 'text-ink-2'}`}
+          data-testid="node-shift">
+          <span className="bg-sheet px-0.5">
+            {data.shift.moved ? `${data.shift.after > data.shift.before ? '▲' : '▼'} ${fmt(data.shift.after, data.unit === 'ratio' ? 'ratio' : '')}` : 'no change'}
+          </span>
+        </div>
+      )}
       <div className={`absolute top-full left-1/2 mt-0.5 -translate-x-1/2 text-center text-xs leading-tight text-ink ${data.role === "failure" ? "w-[72px]" : "w-[110px]"}`}>
         <span className="bg-sheet px-0.5">{data.label}</span>
       </div>

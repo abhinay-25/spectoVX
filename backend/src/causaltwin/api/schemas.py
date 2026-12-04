@@ -153,6 +153,15 @@ class WhatIfRequest(_M):
     horizon_steps: int = 15
 
 
+class DownstreamEffect(_M):
+    """How one variable's forecast moves under the intervention (mean over the horizon, median of samples)."""
+    var: str
+    before: float
+    after: float
+    change_sd: float = Field(description="Change in units of the variable's usual spread (standard deviation).")
+    moved: bool = Field(description="True when the change is at least 0.1 standard deviations.")
+
+
 class WhatIfResult(_M):
     interventions: dict[str, float]
     horizon_steps: int
@@ -160,6 +169,8 @@ class WhatIfResult(_M):
     risk_before: float = Field(ge=0, le=1)
     risk_after: float = Field(ge=0, le=1)
     extrapolation: list[Extrapolation]
+    downstream: list[DownstreamEffect] = Field(default_factory=list,
+                                               description="Every other variable, most affected first.")
 
 
 class Change(_M):

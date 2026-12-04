@@ -1,9 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, MODE } from '../../api/client'
 import { applyFix } from '../../state/actions'
 import type { InterventionOption, Recommendation } from '../../api/models'
-import { fmt, pct, stepsAsTime } from '../../lib/format'
+import { fmt, lc, pct, stepsAsTime } from '../../lib/format'
 import { buildReport, downloadText } from '../../lib/report'
 import { useApp } from '../../state/store'
 
@@ -28,18 +28,18 @@ function list(names: string[]) {
 
 /** The problem statement's sentence: what the fix does, and which levers would barely help. */
 function LeverSentence({ rec, o, horizon }: { rec: Recommendation; o: InterventionOption; horizon: string }) {
-  const moves = Object.entries(o.changes).map(([k, c]) => verb(c.from, c.to).replace('%s', labelOf(k).toLowerCase()))
+  const moves = Object.entries(o.changes).map(([k, c]) => verb(c.from, c.to).replace('%s', lc(labelOf(k))))
   const first = moves.join(' and ')
   const severity = rec.mode === 'severity'
   const mine = (rec.levers ?? []).filter((l) => l.var in o.changes)
   const cut = mine.length ? Math.max(...mine.map((l) => l.effect)) : null
   const effect = severity
-    ? `is predicted to ${cut != null ? `remove ${pct(cut)} of` : 'reduce'} how far ${rec.root ? labelOf(rec.root).toLowerCase() : 'the failing signal'} is from normal`
+    ? `is predicted to ${cut != null ? `remove ${pct(cut)} of` : 'reduce'} how far ${rec.root ? lc(labelOf(rec.root)) : 'the failing signal'} is from normal`
     : `is predicted to cut failure risk from ${pct(o.risk_before)} to ${pct(o.risk_after)} in ${horizon}`
   const weak = (rec.levers ?? []).filter((l) => l.verdict === 'negligible' && !(l.var in o.changes))
-  const names = weak.map((l) => labelOf(l.var).toLowerCase())
+  const names = weak.map((l) => lc(labelOf(l.var)))
   const stays = !severity && weak.every((l) => l.risk_after != null)
-    ? ` (risk stays at ${list(weak.map((l) => pct(l.risk_after!)))})` : ''
+    ? ` (risk stays at ${list([...new Set(weak.map((l) => pct(l.risk_after!)))])})` : ''
   return (
     <p className="mt-1 text-sm" data-testid="lever-sentence">
       {first.charAt(0).toUpperCase() + first.slice(1)} {effect}
@@ -86,6 +86,20 @@ export function FixPanel() {
   })
   const apply = useMutation({ mutationFn: applyFix })
   const best = rec?.options[0]
+  const fixChanges = best ? Object.fromEntries(Object.entries(best.changes).map(([k, c]) => [k, c.to])) : null
+  const fixWi = useQuery({
+    queryKey: ['whatif', sessionId, fixChanges, 'fix'],
+    queryFn: () => api.whatIf(sessionId!, fixChanges!),
+    enabled: !!sessionId && !!fixChanges,
+    staleTime: Infinity,
+  })
+  const setEffects = useApp((s) => s.setEffects)
+  const pendingCount = useApp((s) => Object.keys(s.pending).length)
+  useEffect(() => {
+    if (pendingCount) return   // a what-if in progress owns the graph
+    if (fixWi.data && best) setEffects({ source: 'fix', items: fixWi.data.downstream ?? [] })
+    else if (useApp.getState().effects?.source === 'fix') setEffects(null)
+  }, [fixWi.data, best, pendingCount, setEffects])
   if (!rec) {
     return (
       <section aria-label="Recommended fix" className="border-t border-rule py-4">

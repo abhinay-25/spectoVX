@@ -428,5 +428,49 @@
   },
   "risk_before": 1.0,
   "risk_after": 1.0,
-  "extrapolation": []
+  "extrapolation": [],
+  "downstream": [
+    {
+      "var": "web_cpu_pct",
+      "before": 55.587,
+      "after": 98.427,
+      "change_sd": 4.465,
+      "moved": true
+    },
+    {
+      "var": "error_rate_pct",
+      "before": 1.566,
+      "after": 2.373,
+      "change_sd": 2.347,
+      "moved": true
+    },
+    {
+      "var": "p99_latency_ms",
+      "before": 860.943,
+      "after": 913.93,
+      "change_sd": 0.607,
+      "moved": true
+    },
+    {
+      "var": "cache_hit_rate",
+      "before": 0.737,
+      "after": 0.737,
+      "change_sd": 0.0,
+      "moved": false
+    },
+    {
+      "var": "db_latency_ms",
+      "before": 4.651,
+      "after": 4.631,
+      "change_sd": -0.0,
+      "moved": false
+    },
+    {
+      "var": "payment_latency_ms",
+      "before": 820.899,
+      "after": 820.899,
+      "change_sd": 0.0,
+      "moved": false
+    }
+  ]
 }

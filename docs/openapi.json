@@ -1705,6 +1705,43 @@
         "type": "object",
         "title": "DiscoverRequest"
       },
+      "DownstreamEffect": {
+        "properties": {
+          "var": {
+            "type": "string",
+            "title": "Var"
+          },
+          "before": {
+            "type": "number",
+            "title": "Before"
+          },
+          "after": {
+            "type": "number",
+            "title": "After"
+          },
+          "change_sd": {
+            "type": "number",
+            "title": "Change Sd",
+            "description": "Change in units of the variable's usual spread (standard deviation)."
+          },
+          "moved": {
+            "type": "boolean",
+            "title": "Moved",
+            "description": "True when the change is at least 0.1 standard deviations."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "var",
+          "before",
+          "after",
+          "change_sd",
+          "moved"
+        ],
+        "title": "DownstreamEffect",
+        "description": "How one variable's forecast moves under the intervention (mean over the horizon, median of samples)."
+      },
       "Edge": {
         "properties": {
           "id": {
@@ -3275,6 +3312,14 @@
             },
             "type": "array",
             "title": "Extrapolation"
+          },
+          "downstream": {
+            "items": {
+              "$ref": "#/components/schemas/DownstreamEffect"
+            },
+            "type": "array",
+            "title": "Downstream",
+            "description": "Every other variable, most affected first."
           }
         },
         "additionalProperties": false,
