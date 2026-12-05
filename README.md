@@ -135,7 +135,7 @@ then `python scripts/update_readme_results.py` fills these tables from `docs/res
 | factory_cell | 1 | 42% vs **100%** | 49% vs **100%** | 0% vs 0% | **0.03** vs 0.27 |
 | factory_cell | 2 | 96% vs **100%** | 95% vs **100%** | 0% vs 0% | 0.27 vs 0.27 |
 
-All runs on the same code (commit `511d3b4`). Better value in bold. Outcomes measured in the simulator over the hour after the page, against doing nothing from the same moment.
+All runs on the same code (commit `f39786e`). Better value in bold. Outcomes measured in the simulator over the hour after the page, against doing nothing from the same moment.
 <!-- /SCOREBOARD -->
 
 ### Generalisation: systems nobody designed
@@ -300,5 +300,5 @@ Tailwind CSS, React Flow (xyflow), ELK.js, Radix UI, TanStack Query, Zustand, Ba
 simulators in this repo, plus the Server Machine Dataset (NetManAIOps, MIT licence) for the real-data check, which
 is downloaded separately and not redistributed here.
 No LLM or external AI API is used at runtime (zero tokens). The project was built during the hackathon with
-AI-assisted development (Claude, credited as co-author on the commits); design decisions and their reasons are
-logged in `docs/DECISIONS.md`.
+AI-assisted development (Claude, by Anthropic); design decisions and their reasons are logged in
+`docs/DECISIONS.md`.
