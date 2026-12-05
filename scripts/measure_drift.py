@@ -60,7 +60,7 @@ def main() -> None:
         for seed in (1, 2, 3):   # the cloud demo's rewire, on three histories
             sim, sc, _ = cloud_checkout.build_scenario("payment_slowdown_dinner", seed=seed)
             rows.append(run(sim, sc.history_steps, "payment_on_web_hosts" if rewire else None))
-        if rewire is None:       # the factory has no rewire (see DECISIONS.md); its control runs still count
+        if rewire is None:       # the factory has no rewire (see docs/DECISIONS.md); its control runs still count
             for seed in (1, 2, 3):
                 sim, sc, _ = factory_cell.build_scenario("pump_failure_afternoon", seed=seed)
                 rows.append(run(sim, sc.history_steps, None))

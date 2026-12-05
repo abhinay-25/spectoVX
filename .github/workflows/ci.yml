@@ -44,16 +44,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build both images exactly as docker compose does
-        run: docker compose build
-      - name: Start the API and check it answers
+      - name: Build the single container (API + web app)
+        run: docker build -t causaltwin .
+      - name: Start it and check the API and the web app answer
         run: |
-          docker compose up -d api
-          for i in $(seq 1 60); do curl -fs localhost:8000/api/v1/systems && break; sleep 2; done
-          curl -fs localhost:8000/api/v1/systems | grep -q cloud_checkout
-      - name: API logs (always shown)
+          docker run -d --name ct -p 7860:7860 causaltwin
+          for i in $(seq 1 60); do curl -fs localhost:7860/healthz && break; sleep 2; done
+          curl -fs localhost:7860/api/v1/systems | grep -q cloud_checkout
+          curl -fs localhost:7860/ | grep -qi "<div id=\"root\""
+      - name: Logs (always shown)
         if: always()
-        run: docker compose logs api | tail -60
-      - name: Stop
-        if: always()
-        run: docker compose down
+        run: docker logs ct 2>&1 | tail -60

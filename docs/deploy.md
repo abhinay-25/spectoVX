@@ -45,5 +45,5 @@ One-time: repository **Settings -> Pages -> Source: GitHub Actions**. Every push
 
 ## Local
 
-`docker compose up` (see README), or the `Dockerfile` at the root for the same single container as Cloud Run:
-`docker build -t causaltwin . && docker run -p 7860:7860 causaltwin`.
+The `Dockerfile` at the root builds the same single container as Cloud Run:
+`docker build -t causaltwin . && docker run -p 7860:7860 causaltwin`, then open http://localhost:7860.

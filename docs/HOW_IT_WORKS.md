@@ -160,7 +160,7 @@ cannot be identified reliably from observational data. That is an honest limitat
 
 **"Is the graph really dynamic?"** It is re-learned on a schedule, refit after every fix, and a targeted check
 notices new links: on 30 invented systems it found 28 of 30 links switched on mid-run, with false links in 2 of 30
-unchanged runs. A slowly drifting new cause is not caught by that check (stated in DECISIONS.md).
+unchanged runs. A slowly drifting new cause is not caught by that check (stated in docs/DECISIONS.md).
 
 **"Does it scale?"** Discovery cost grows with the number of variables and the lag window; see the README's honest
 limits. A 20,000-row, 40-column upload reaches its first graph in under two minutes on two cores.
