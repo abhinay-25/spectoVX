@@ -30,6 +30,11 @@ failure (recorded session, real engine output).
 | Confidence / explanation layer | causal path with delays, re-test counts, links confirmed by intervention, refutation result, extrapolation warning; the engine says when it is not sure and why |
 | Demonstration on simulated or real data | two simulated domains with hidden ground truth, two generators of systems nobody designed, real server monitoring (SMD, root cause), and your own CSV |
 
+## Deploy
+
+One container serves the API and the web app (`Dockerfile`); `docs/deploy.md` gives the one-command Google Cloud
+Run deploy and the free recorded demo on GitHub Pages.
+
 ## Run it in 2 minutes
 
 Needs Python 3.11 with [uv](https://docs.astral.sh/uv/), and Node 20+ with pnpm.

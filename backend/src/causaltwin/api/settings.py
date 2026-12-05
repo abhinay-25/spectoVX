@@ -13,7 +13,8 @@ class Settings(BaseSettings):
 
     specs_dir: Path = ROOT / "specs"
     cache_dir: Path = ROOT / "backend" / ".cache"
-    store_dir: Path = ROOT / "backend" / ".store"   # uploaded systems (spec + cleaned data), kept across restarts
+    store_dir: Path = ROOT / "backend" / ".store"
+    web_dir: Path | None = None   # a built web app to serve from "/" (one-container deploy)   # uploaded systems (spec + cleaned data), kept across restarts
     results_dir: Path = ROOT / "docs" / "results"
     speed: float = 2.0                 # simulated minutes per real second in live sessions
     n_boot: int = 10                   # bootstrap resamples for the first graph of a session (cached on disk)

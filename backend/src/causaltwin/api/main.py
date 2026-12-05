@@ -692,3 +692,10 @@ def _after_rewire(s: Session, job, label: str) -> None:
 
 app.include_router(r)
 _ = FAILURE_NODE  # re-exported for clients that import from here
+
+
+if settings.web_dir is not None and (settings.web_dir / "index.html").exists():
+    # one-container deploy: the web app on "/" beside the API on /api/v1 (mounted last, so API routes win)
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")

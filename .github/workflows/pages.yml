@@ -1,0 +1,35 @@
+# The recorded demo (no server needed) on GitHub Pages, rebuilt on every push to main.
+# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+      - run: pnpm exec vite build --base ./ --outDir dist-pages
+        working-directory: web
+        env: { VITE_API_MODE: fixtures }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web/dist-pages }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
