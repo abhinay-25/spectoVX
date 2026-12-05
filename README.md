@@ -7,6 +7,8 @@
 **AI that discovers why a system is failing, and the smallest change that stops it.**
 SNH'26, AI track, challenge SNH-AI-01 (CausalTwin: AI that discovers why a system is failing).
 
+**Try it in your browser:** [abhinay-25.github.io/spectoVX](https://abhinay-25.github.io/spectoVX/) (a session recorded from the real engine, replayed; no install). To run the live engine, see [Run it](#run-it-in-2-minutes).
+
 Most AI predicts *what* will fail. CausalTwin learns *why*: it discovers a cause-and-effect graph from monitoring
 data, simulates "what if I change X?", recommends the cheapest change to a controllable lever that brings failure
 risk under target, says how sure it is (and abstains when it is not), then checks the result and learns from it.
