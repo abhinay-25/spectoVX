@@ -287,6 +287,10 @@ Plain-language walkthrough with file pointers: **[docs/HOW_IT_WORKS.md](docs/HOW
 | Scalability & feasibility (10%) | domain = YAML spec; the unchanged engine runs a factory cell and systems nobody designed (two generators, 30 s to hourly steps, scales from thousandths to millions, missing data); 20,000 x 40 uploads; several users at once; API-first; honest limits |
 | Presentation (10%) | `docs/HOW_IT_WORKS.md`, this README, demo video |
 
+## Author
+
+Abhinay Palle ([@abhinay-25](https://github.com/abhinay-25)). Released under the MIT licence (`LICENSE`).
+
 ## Third-party technology and AI assistance (disclosure)
 Open-source libraries: Tigramite (PCMCI+), scikit-learn, LightGBM, SHAP, NumPy, pandas, SciPy, joblib,
 threadpoolctl, FastAPI, Pydantic, sse-starlette, uvicorn, structlog, Matplotlib (simulator plots only), React, Vite,
